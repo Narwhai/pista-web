@@ -12,7 +12,8 @@ import { LibraryViewComponent } from './components/library-view/library-view';
     PlayerBarComponent,
     SearchBarComponent,
     ViewControlsComponent,
-    LibraryViewComponent
+    LibraryViewComponent,
+    RouterOutlet
   ],
   templateUrl: './app.html',
   styleUrl: './app.css'

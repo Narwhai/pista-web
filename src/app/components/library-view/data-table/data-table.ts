@@ -1,4 +1,4 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LibraryService } from '../../../services/library';
 import { ViewConfigService } from '../../../services/view-config';
@@ -21,6 +21,13 @@ interface ArtistGroup {
   styleUrl: './data-table.css'
 })
 export class DataTableComponent {
+
+  // TODO: switch to using these
+  readonly #library = inject(LibraryService);
+  readonly #config = inject(ViewConfigService);
+  readonly #audio = inject(AudioService);
+
+  // TODO: move this to a service so it's reusable
   // Hierarchical grouping: Artist -> Album -> Songs
   artistGroups = computed(() => {
     const songs = this.library.songs();
@@ -392,5 +399,10 @@ export class DataTableComponent {
   getAlbumStyle(album: Album): { [key: string]: string } {
     const key = `${album.artist}|${album.name}`;
     return this.albumStyles.get(key) || {};
+  }
+
+  getArtistsString(albumArtist: string, artists: Array<string>): string {
+    let filteredList = artists.filter(x => !albumArtist.includes(x));
+    return filteredList.join(', ');
   }
 }

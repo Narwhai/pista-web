@@ -56,6 +56,8 @@
                             <button class="play-btn" (click)="playSong(song)">▶</button>
                         </td>
                         <td>{{ song.title }}</td>
+                        <!-- TODO: convert these artists to links, filtered list of their albums -->
+                        <td class="featured-artists">{{ getArtistsString(song.album_artist, song.artists) }}</td>
                         <td *ngIf="config.showDuration()" class="song-duration">{{ formatDuration(song.duration) }}</td>
                     </tr>
                 </tbody>

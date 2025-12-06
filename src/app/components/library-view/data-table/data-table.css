@@ -24,6 +24,10 @@ td.song-duration {
   padding-right: 3vw;
 }
 
+td.featured-artists {
+  color: gray;
+}
+
 tr:hover {
     background: #2a2a2a;
 }

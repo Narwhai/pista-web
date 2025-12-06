@@ -5,7 +5,7 @@ export interface Song {
   artist: string;
   album_artist: string;
   artist_sort: string;
-  artists: string;
+  artists: Array<string>;
   album: string;
   genre: string;
   year: number;
