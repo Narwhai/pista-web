@@ -1,0 +1,17 @@
+<div class="groups-container">
+    <div class="group-card" *ngFor="let group of groups()">
+        <div class="group-header">
+            <div class="art-placeholder">💿</div>
+            <div class="group-info">
+                <h3>{{ group.name }}</h3>
+                <span>{{ group.songs.length }} songs</span>
+            </div>
+        </div>
+        <div class="group-songs">
+            <div class="song-row" *ngFor="let song of group.songs" (click)="playSong(song)">
+                <span class="song-title">{{ song.title }}</span>
+                <span class="song-duration">...</span>
+            </div>
+        </div>
+    </div>
+</div>

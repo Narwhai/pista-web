@@ -1,0 +1,12 @@
+.library-container {
+    flex: 1;
+    min-height: 0;
+    /* Required for flex child to enable scrolling */
+    height: 100%;
+    /* Take full available height */
+    overflow-y: auto;
+    padding-bottom: 80px;
+    /* Space for player bar */
+    background: #121212;
+    color: white;
+}
