@@ -2,12 +2,12 @@ import { Component, inject } from '@angular/core';
 
 import { ViewConfigService } from '../../services/view-config';
 import { DataTableComponent } from './data-table/data-table';
-import { GroupViewComponent } from './group-view/group-view';
+
 
 @Component({
   selector: 'app-library-view',
   standalone: true,
-  imports: [DataTableComponent, GroupViewComponent],
+  imports: [DataTableComponent],
   templateUrl: './library-view.html',
   styleUrl: './library-view.css'
 })
