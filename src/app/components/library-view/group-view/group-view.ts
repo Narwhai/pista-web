@@ -1,4 +1,4 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 
 import { LibraryService } from '../../../services/library';
 import { ViewConfigService } from '../../../services/view-config';
@@ -18,6 +18,10 @@ interface Group {
   styleUrl: './group-view.css'
 })
 export class GroupViewComponent {
+  library = inject(LibraryService);
+  config = inject(ViewConfigService);
+  audio = inject(AudioService);
+
   groups = computed(() => {
     const songs = this.library.songs();
     const groupBy = this.config.groupBy();
@@ -39,12 +43,6 @@ export class GroupViewComponent {
 
     return result.sort((a, b) => a.name.localeCompare(b.name));
   });
-
-  constructor(
-    public library: LibraryService,
-    public config: ViewConfigService,
-    public audio: AudioService
-  ) { }
 
   playSong(song: Song) {
     this.audio.playSong(song);

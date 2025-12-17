@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 
 import { ViewConfigService, GroupBy, SortBy } from '../../services/view-config';
 import { FormsModule } from '@angular/forms';
@@ -11,7 +11,8 @@ import { FormsModule } from '@angular/forms';
   styleUrl: './view-controls.css'
 })
 export class ViewControlsComponent {
-  constructor(public config: ViewConfigService) { }
+  config = inject(ViewConfigService);
+
 
   onGroupChange(event: Event) {
     const select = event.target as HTMLSelectElement;

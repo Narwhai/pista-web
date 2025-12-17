@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Song } from '../_shared/models/song';
@@ -23,11 +23,13 @@ import { Song } from '../_shared/models/song';
   providedIn: 'root'
 })
 export class LibraryService {
+  private http = inject(HttpClient);
+
   private apiUrl = 'http://localhost:8080/api';
 
   songs = signal<Song[]>([]);
 
-  constructor(private http: HttpClient) {
+  constructor() {
     this.refreshLibrary();
   }
 

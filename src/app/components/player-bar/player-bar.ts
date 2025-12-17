@@ -1,4 +1,4 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 
 import { AudioService } from '../../services/audio';
 
@@ -10,7 +10,8 @@ import { AudioService } from '../../services/audio';
   styleUrl: './player-bar.css'
 })
 export class PlayerBarComponent {
-  constructor(public audio: AudioService) { }
+  audio = inject(AudioService);
+
 
   formatTime(seconds: number): string {
     const mins = Math.floor(seconds / 60);

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { LibraryService } from '../../services/library';
 
 @Component({
@@ -8,7 +8,8 @@ import { LibraryService } from '../../services/library';
   styleUrl: './search-bar.css'
 })
 export class SearchBarComponent {
-  constructor(private library: LibraryService) { }
+  private library = inject(LibraryService);
+
 
   onSearch(event: Event) {
     const input = event.target as HTMLInputElement;

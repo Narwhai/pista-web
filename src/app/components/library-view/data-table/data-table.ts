@@ -21,6 +21,10 @@ interface ArtistGroup {
   styleUrl: './data-table.css'
 })
 export class DataTableComponent {
+  library = inject(LibraryService);
+  config = inject(ViewConfigService);
+  audio = inject(AudioService);
+
 
   // TODO: switch to using these
   readonly #library = inject(LibraryService);
@@ -208,12 +212,6 @@ export class DataTableComponent {
     }
     return this.getSortedSongs(this.library.songs());
   });
-
-  constructor(
-    public library: LibraryService,
-    public config: ViewConfigService,
-    public audio: AudioService
-  ) { }
 
   private getSortedSongs(songs: Song[]): Song[] {
     const sorted = [...songs];

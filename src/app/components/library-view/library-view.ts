@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 
 import { ViewConfigService } from '../../services/view-config';
 import { DataTableComponent } from './data-table/data-table';
@@ -12,5 +12,5 @@ import { GroupViewComponent } from './group-view/group-view';
   styleUrl: './library-view.css'
 })
 export class LibraryViewComponent {
-  constructor(public config: ViewConfigService) { }
+  config = inject(ViewConfigService);
 }
