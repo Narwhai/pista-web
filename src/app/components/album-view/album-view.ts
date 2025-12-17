@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { Component, computed, inject, input } from "@angular/core";
 import { Album } from "../../_shared/models/album";
 import { LibraryService } from "../../services/library";
@@ -6,7 +6,7 @@ import { LibraryService } from "../../services/library";
 @Component({
   selector: 'app-album-view',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './album-view.html',
   styleUrl: './album-view.css'
 })

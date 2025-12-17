@@ -1,32 +1,32 @@
-<div class="player-bar" *ngIf="audio.currentSong() as song">
-  <div class="song-info">
-    <div class="album-art">
-      <img [src]="'http://localhost:8080/api/artwork/' + song.id"
-        (error)="$event.target.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2250%22 height=%2250%22><text x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2224%22>🎵</text></svg>'"
-        alt="Album art">
+@if (audio.currentSong(); as song) {
+  <div class="player-bar">
+    <div class="song-info">
+      <div class="album-art">
+        <img [src]="'http://localhost:8080/api/artwork/' + song.id"
+          (error)="$event.target.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2250%22 height=%2250%22><text x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2224%22>🎵</text></svg>'"
+          alt="Album art">
+      </div>
+      <div class="details">
+        <div class="title">{{ song.title }}</div>
+        <div class="artist">{{ song.artist }}</div>
+      </div>
     </div>
-    <div class="details">
-      <div class="title">{{ song.title }}</div>
-      <div class="artist">{{ song.artist }}</div>
+    <div class="controls-center">
+      <div class="controls">
+        <button class="control-btn" (click)="audio.previous()">⏮</button>
+        <button class="play-btn" (click)="audio.togglePlay()">
+          {{ audio.isPlaying() ? '⏸' : '▶' }}
+        </button>
+        <button class="control-btn" (click)="audio.next()">⏭</button>
+      </div>
+      <div class="timeline">
+        <span>{{ formatTime(audio.currentTime()) }}</span>
+        <input type="range" [min]="0" [max]="audio.duration()" [value]="audio.currentTime()" (input)="onSeek($event)">
+        <span>{{ formatTime(audio.duration()) }}</span>
+      </div>
+    </div>
+    <div class="volume-control">
+      <input type="range" min="0" max="1" step="0.01" [value]="audio.volume()" (input)="onVolumeChange($event)">
     </div>
   </div>
-
-  <div class="controls-center">
-    <div class="controls">
-      <button class="control-btn" (click)="audio.previous()">⏮</button>
-      <button class="play-btn" (click)="audio.togglePlay()">
-        {{ audio.isPlaying() ? '⏸' : '▶' }}
-      </button>
-      <button class="control-btn" (click)="audio.next()">⏭</button>
-    </div>
-    <div class="timeline">
-      <span>{{ formatTime(audio.currentTime()) }}</span>
-      <input type="range" [min]="0" [max]="audio.duration()" [value]="audio.currentTime()" (input)="onSeek($event)">
-      <span>{{ formatTime(audio.duration()) }}</span>
-    </div>
-  </div>
-
-  <div class="volume-control">
-    <input type="range" min="0" max="1" step="0.01" [value]="audio.volume()" (input)="onVolumeChange($event)">
-  </div>
-</div>
+}

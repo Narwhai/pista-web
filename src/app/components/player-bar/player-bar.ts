@@ -1,11 +1,11 @@
 import { Component, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { AudioService } from '../../services/audio';
 
 @Component({
   selector: 'app-player-bar',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './player-bar.html',
   styleUrl: './player-bar.css'
 })

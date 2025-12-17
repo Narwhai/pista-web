@@ -1,5 +1,5 @@
 import { Component, computed } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { LibraryService } from '../../../services/library';
 import { ViewConfigService } from '../../../services/view-config';
 import { AudioService } from '../../../services/audio';
@@ -13,7 +13,7 @@ interface Group {
 @Component({
   selector: 'app-group-view',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './group-view.html',
   styleUrl: './group-view.css'
 })

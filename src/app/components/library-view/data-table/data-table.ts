@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { LibraryService } from '../../../services/library';
 import { ViewConfigService } from '../../../services/view-config';
 import { AudioService } from '../../../services/audio';
@@ -16,7 +16,7 @@ interface ArtistGroup {
 @Component({
   selector: 'app-data-table',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './data-table.html',
   styleUrl: './data-table.css'
 })

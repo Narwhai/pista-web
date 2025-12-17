@@ -1,25 +1,29 @@
 <div class="view-controls">
-    <div class="view-toggle">
-        <button [class.active]="config.groupBy() !== 'none'" (click)="setViewMode('album')">Album</button>
-        <button [class.active]="config.groupBy() === 'none'" (click)="setViewMode('table')">Table</button>
-    </div>
+  <div class="view-toggle">
+    <button [class.active]="config.groupBy() !== 'none'" (click)="setViewMode('album')">Album</button>
+    <button [class.active]="config.groupBy() === 'none'" (click)="setViewMode('table')">Table</button>
+  </div>
 
-    <div class="control-group" *ngIf="config.groupBy() !== 'none'">
-        <label>Group By:</label>
-        <select [value]="config.groupBy()" (change)="onGroupChange($event)">
-            <option value="album_artist">Artist</option>
-            <option value="album">Album</option>
-            <option value="year">Year</option>
-        </select>
+  @if (config.groupBy() !== 'none') {
+    <div class="control-group">
+      <label>Group By:</label>
+      <select [value]="config.groupBy()" (change)="onGroupChange($event)">
+        <option value="album_artist">Artist</option>
+        <option value="album">Album</option>
+        <option value="year">Year</option>
+      </select>
     </div>
+  }
 
-    <div class="control-group" *ngIf="config.groupBy() === 'none'">
-        <label>Sort By:</label>
-        <select [value]="config.sortBy()" (change)="onSortChange($event)">
-            <option value="album_artist">Artist</option>
-            <option value="album">Album</option>
-            <option value="title">Title</option>
-            <option value="year">Year</option>
-        </select>
+  @if (config.groupBy() === 'none') {
+    <div class="control-group">
+      <label>Sort By:</label>
+      <select [value]="config.sortBy()" (change)="onSortChange($event)">
+        <option value="album_artist">Artist</option>
+        <option value="album">Album</option>
+        <option value="title">Title</option>
+        <option value="year">Year</option>
+      </select>
     </div>
+  }
 </div>

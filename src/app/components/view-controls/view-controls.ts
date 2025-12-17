@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ViewConfigService, GroupBy, SortBy } from '../../services/view-config';
 import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-view-controls',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './view-controls.html',
   styleUrl: './view-controls.css'
 })
