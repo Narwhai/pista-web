@@ -1,0 +1,101 @@
+@if (loading()) {
+  <div class="loading">Loading artist...</div>
+}
+
+@if (error()) {
+  <div class="error">
+    <p>{{ error() }}</p>
+    <button (click)="goBack()">← Back to Library</button>
+  </div>
+}
+
+@if (artist(); as artist) {
+  <div class="artist-view">
+    <div class="artist-header">
+      <button class="back-btn" (click)="goBack()">← Back</button>
+      <h1>{{ artist.name }}</h1>
+      <div class="artist-meta">
+        <span>{{ artist.album_count }} albums</span>
+        <span>•</span>
+        <span>{{ artist.song_count }} songs</span>
+        @if (artist.duration) {
+          <span>•</span>
+          <span>{{ formatDuration(artist.duration) }}</span>
+        }
+      </div>
+    </div>
+
+    @if (artist.albums && artist.albums.length > 0) {
+      <section class="albums-section">
+        <h2>Albums</h2>
+        <div class="albums-grid">
+          @for (album of artist.albums; track album) {
+            <div class="album-card" (click)="goToAlbum(album)">
+              <img
+                [src]="getAlbumArtworkUrl(album)"
+                (error)="$event.target.style.display='none'"
+                class="album-artwork"
+                alt=""
+              />
+              <div class="album-info">
+                <div class="album-name">{{ album.name }}</div>
+                <div class="album-meta">
+                  {{ album.year }} • {{ album.track_count }} tracks
+                </div>
+                @if (album.artists.length > 1) {
+                  <div class="album-artists">{{ formatArtistNames(album.artists) }}</div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    @if (featuredSongs() && featuredSongs().length > 0) {
+      <section class="featured-section">
+        <h2>Featured On</h2>
+        <table class="song-table">
+          <thead>
+            <tr>
+              <th class="play-col">#</th>
+              <th>Title</th>
+              <th>Album</th>
+              <th>Primary Artists</th>
+              <th>Year</th>
+              <th>Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (song of featuredSongs(); track song; let i = $index) {
+              <tr
+                (dblclick)="playSong(song, featuredSongs())"
+                [class.active]="audio.currentSong()?.id === song.id"
+              >
+                <td class="play-col">
+                  <span class="track-num">{{ i + 1 }}</span>
+                  <button class="play-btn" (click)="playSong(song, featuredSongs())">▶</button>
+                </td>
+                <td>{{ song.title }}</td>
+                <td>{{ song.album }}</td>
+                <td>
+                  @for (primaryArtist of song.primary_artists; track primaryArtist; let isLast = $last) {
+                    <a
+                      class="artist-link"
+                      (click)="navigateToArtist(primaryArtist.name); $event.stopPropagation()"
+                    >{{ primaryArtist.name }}</a>
+                    @if (!isLast) {
+                      <span> & </span>
+                    }
+                  }
+                </td>
+                <td>{{ song.year }}</td>
+                <td>{{ formatDuration(song.duration) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  </div>
+}

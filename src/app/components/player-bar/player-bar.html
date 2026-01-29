@@ -2,13 +2,15 @@
   <div class="player-bar">
     <div class="song-info">
       <div class="album-art">
-        <img [src]="'http://localhost:8080/api/artwork/' + song.id"
+        <img
+          [src]="'http://localhost:8080/api/artwork/' + song.id"
           (error)="$event.target.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2250%22 height=%2250%22><text x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 font-size=%2224%22>🎵</text></svg>'"
-          alt="Album art">
+          alt="Album art"
+        />
       </div>
       <div class="details">
         <div class="title">{{ song.title }}</div>
-        <div class="artist">{{ song.artist }}</div>
+        <div class="artist">{{ formatArtistNames(song.primary_artists) }}</div>
       </div>
     </div>
     <div class="controls-center">

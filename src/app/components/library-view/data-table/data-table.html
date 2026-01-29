@@ -22,19 +22,22 @@
       </thead>
       <tbody>
         @for (song of sortedSongs(); track song; let i = $index) {
-          <tr (dblclick)="playSong(song)"
-            [class.active]="audio.currentSong()?.id === song.id">
+          <tr (dblclick)="playSong(song)" [class.active]="audio.currentSong()?.id === song.id">
             <td class="play-col">
               <span class="track-num">{{ song.track_number }}</span>
               <button class="play-btn" (click)="playSong(song)">▶</button>
             </td>
             <td class="art-col">
-              <img [src]="getAlbumArtworkUrl(song.album_artist || song.artist, song.album)"
-                (error)="$event.target.style.display='none'" class="album-thumb" alt="">
+              <img
+                [src]="getSongAlbumArtworkUrl(song)"
+                (error)="$event.target.style.display='none'"
+                class="album-thumb"
+                alt=""
+              />
             </td>
-            <td>{{ song.title }}</td>
+            <td>{{ formatSongTitleWithFeatures(song.title, song.primary_artists, song.featured_artists) }}</td>
             @if (config.showArtist()) {
-              <td>{{ song.artist }}</td>
+              <td>{{ formatArtistNames(song.primary_artists) }}</td>
             }
             @if (config.showAlbum()) {
               <td>{{ song.album }}</td>
@@ -57,29 +60,31 @@
     @for (artistGroup of artistGroups(); track artistGroup) {
       <div class="artist-group">
         <h2 class="artist-header">{{ artistGroup.name }}</h2>
-        <!-- <div *ngFor="let album of artistGroup.albums" class="album-section" [ngStyle]="getAlbumStyle(album)"> -->
         @for (album of artistGroup.albums; track album) {
           <div class="album-section">
             <div class="album-header">
-              <img [src]="getAlbumArtworkUrl(album.artist, album.name)" (error)="$event.target.style.display='none'"
-                (load)="onImageLoad($event, album)" crossorigin="anonymous" class="album-art-large" alt="">
+              <img
+                [src]="getAlbumArtworkUrl(album.id!)"
+                (error)="$event.target.style.display='none'"
+                (load)="onImageLoad($event, album)"
+                crossorigin="anonymous"
+                class="album-art-large"
+                alt=""
+              />
               <div class="album-info">
-                <h3>{{ album.artist }} - {{ album.name }}</h3>
+                <h3>{{ formatArtistNames(album.artists) }} - {{ album.name }}</h3>
                 <span class="album-year">{{ album.year }}</span>
               </div>
             </div>
             <table class="song-table">
               <tbody>
                 @for (song of album.songs; track song) {
-                  <tr (dblclick)="playSong(song)"
-                    [class.active]="audio.currentSong()?.id === song.id">
+                  <tr (dblclick)="playSong(song)" [class.active]="audio.currentSong()?.id === song.id">
                     <td class="play-col">
                       <span class="track-num">{{ song.track_number }}</span>
                       <button class="play-btn" (click)="playSong(song)">▶</button>
                     </td>
-                    <td>{{ song.title }}</td>
-                    <!-- TODO: convert these artists to links, filtered list of their albums -->
-                    <td class="featured-artists">{{ getArtistsString(song.album_artist, song.artists) }}</td>
+                    <td>{{ formatSongTitleWithFeatures(song.title, song.primary_artists, song.featured_artists) }}</td>
                     @if (config.showDuration()) {
                       <td class="song-duration">{{ formatDuration(song.duration) }}</td>
                     }

@@ -1,14 +1,15 @@
+import { Artist } from './artist';
+
 export interface Song {
   id: number;
   path: string;
   title: string;
-  artist: string;
-  album_artist: string;
-  artist_sort: string;
-  artists: Array<string>;
+  album_id: number;
   album: string;
-  genre: string;
+  primary_artists: Artist[];
+  featured_artists: Artist[];
   year: number;
+  genre: string;
   track_number: number;
   duration: number;
   created_at: string;

@@ -1,17 +1,20 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 
 import { AudioService } from '../../services/audio';
+import { formatArtistNames } from '../../services/artist-utils';
 
 @Component({
   selector: 'app-player-bar',
   standalone: true,
   imports: [],
   templateUrl: './player-bar.html',
-  styleUrl: './player-bar.css'
+  styleUrl: './player-bar.css',
 })
 export class PlayerBarComponent {
   audio = inject(AudioService);
 
+  // Expose utility functions to template
+  formatArtistNames = formatArtistNames;
 
   formatTime(seconds: number): string {
     const mins = Math.floor(seconds / 60);
