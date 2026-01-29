@@ -157,3 +157,28 @@ tr:hover .play-btn {
     color: #aaa;
     font-size: 14px;
 }
+
+/* Clickable artist links */
+.artist-link {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.artist-link:hover {
+    color: #1db954;
+    text-decoration: underline;
+}
+
+.artist-separator {
+    color: inherit;
+}
+
+.album-name-separator {
+    color: inherit;
+}
+
+.artist-cell {
+    white-space: nowrap;
+}

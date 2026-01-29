@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { AudioService } from '../../services/audio';
 import { formatArtistNames } from '../../services/artist-utils';
@@ -12,9 +13,14 @@ import { formatArtistNames } from '../../services/artist-utils';
 })
 export class PlayerBarComponent {
   audio = inject(AudioService);
+  router = inject(Router);
 
   // Expose utility functions to template
   formatArtistNames = formatArtistNames;
+
+  navigateToArtist(artistName: string) {
+    this.router.navigate(['/artist', encodeURIComponent(artistName)]);
+  }
 
   formatTime(seconds: number): string {
     const mins = Math.floor(seconds / 60);

@@ -56,6 +56,56 @@
   gap: 1.5rem;
 }
 
+/* Featured Albums Section */
+.featured-albums {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.featured-album {
+  background: #181818;
+  border-radius: 8px;
+  padding: 1.5rem;
+}
+
+.featured-album .album-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #282828;
+}
+
+.featured-album .album-header .album-art-large {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.featured-album .album-header .album-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.featured-album .album-header .album-info h3 {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin: 0 0 0.5rem 0;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.featured-album .album-header .album-year {
+  font-size: 14px;
+  color: #b3b3b3;
+}
+
 .album-card {
   background: #181818;
   border-radius: 8px;

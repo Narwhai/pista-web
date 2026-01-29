@@ -1,4 +1,4 @@
-import { Component, inject, input, signal, OnInit } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
@@ -7,7 +7,9 @@ import { Artist } from '../../_shared/models/artist';
 import { Song } from '../../_shared/models/song';
 import { Album } from '../../_shared/models/album';
 import { AudioService } from '../../services/audio';
-import { formatArtistNames, formatSongTitleWithFeatures } from '../../services/artist-utils';
+import { ViewConfigService } from '../../services/view-config';
+import { formatArtistNames } from '../../services/artist-utils';
+import { SongTitleComponent } from '../shared/song-title/song-title';
 
 interface ArtistWithAlbums extends Artist {
   albums: Album[];
@@ -16,7 +18,7 @@ interface ArtistWithAlbums extends Artist {
 @Component({
   selector: 'app-artist-view',
   standalone: true,
-  imports: [],
+  imports: [SongTitleComponent],
   templateUrl: './artist-view.html',
   styleUrl: './artist-view.css',
 })
@@ -24,6 +26,7 @@ export class ArtistViewComponent implements OnInit {
   private http = inject(HttpClient);
   private router = inject(Router);
   audio = inject(AudioService);
+  config = inject(ViewConfigService);
 
   // Route parameter
   name = input.required<string>();
@@ -34,14 +37,61 @@ export class ArtistViewComponent implements OnInit {
   loading = signal(true);
   error = signal<string | null>(null);
 
+  // Group featured songs by album
+  featuredSongsByAlbum = computed(() => {
+    const songs = this.featuredSongs();
+    if (!songs || songs.length === 0) {
+      return [];
+    }
+
+    // Group by album_id
+    const albumMap = new Map<number, Song[]>();
+    
+    songs.forEach(song => {
+      if (!albumMap.has(song.album_id)) {
+        albumMap.set(song.album_id, []);
+      }
+      albumMap.get(song.album_id)!.push(song);
+    });
+
+    // Convert to array of album groups
+    const albumGroups: Array<{albumId: number; albumName: string; albumYear: number; primaryArtists: string; songs: Song[]}> = [];
+    
+    albumMap.forEach((songs, albumId) => {
+      const firstSong = songs[0];
+      // Sort songs by track number
+      const sortedSongs = songs.sort((a, b) => a.track_number - b.track_number);
+      
+      albumGroups.push({
+        albumId,
+        albumName: firstSong.album,
+        albumYear: firstSong.year,
+        primaryArtists: formatArtistNames(firstSong.primary_artists),
+        songs: sortedSongs
+      });
+    });
+
+    // Sort albums by year
+    return albumGroups.sort((a, b) => a.albumYear - b.albumYear);
+  });
+
   private apiUrl = 'http://localhost:8080/api';
 
   // Expose utility functions to template
   formatArtistNames = formatArtistNames;
-  formatSongTitleWithFeatures = formatSongTitleWithFeatures;
+
+  constructor() {
+    // Watch for route param changes and reload artist data
+    effect(() => {
+      const name = this.name();
+      if (name) {
+        this.loadArtist();
+      }
+    });
+  }
 
   async ngOnInit() {
-    await this.loadArtist();
+    // Initial load handled by effect
   }
 
   async loadArtist() {
@@ -74,6 +124,10 @@ export class ArtistViewComponent implements OnInit {
 
   getAlbumArtworkUrl(album: Album): string {
     return `http://localhost:8080/api/album-artwork/${album.id}`;
+  }
+
+  getFeaturedAlbumArtworkUrl(albumId: number): string {
+    return `http://localhost:8080/api/album-artwork/${albumId}`;
   }
 
   goToAlbum(album: Album) {

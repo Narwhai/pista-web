@@ -48,6 +48,22 @@
   color: #aaa;
 }
 
+.details .artist .artist-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.details .artist .artist-link:hover {
+  color: #1db954;
+  text-decoration: underline;
+}
+
+.details .artist .artist-separator {
+  color: inherit;
+}
+
 .controls-center {
   flex: 1;
   display: flex;

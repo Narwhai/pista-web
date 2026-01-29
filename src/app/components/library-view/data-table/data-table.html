@@ -35,9 +35,16 @@
                 alt=""
               />
             </td>
-            <td>{{ formatSongTitleWithFeatures(song.title, song.primary_artists, song.featured_artists) }}</td>
+            <td><app-song-title [song]="song" /></td>
             @if (config.showArtist()) {
-              <td>{{ formatArtistNames(song.primary_artists) }}</td>
+              <td class="artist-cell">
+                @for (artist of song.primary_artists; track artist; let isLast = $last) {
+                  <a class="artist-link" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
+                  @if (!isLast) {
+                    <span class="artist-separator"> & </span>
+                  }
+                }
+              </td>
             }
             @if (config.showAlbum()) {
               <td>{{ song.album }}</td>
@@ -72,7 +79,15 @@
                 alt=""
               />
               <div class="album-info">
-                <h3>{{ formatArtistNames(album.artists) }} - {{ album.name }}</h3>
+                <h3>
+                  @for (artist of album.artists; track artist; let isLast = $last) {
+                    <a class="artist-link" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
+                    @if (!isLast) {
+                      <span class="artist-separator"> & </span>
+                    }
+                  }
+                  <span class="album-name-separator"> - </span>{{ album.name }}
+                </h3>
                 <span class="album-year">{{ album.year }}</span>
               </div>
             </div>
@@ -84,7 +99,7 @@
                       <span class="track-num">{{ song.track_number }}</span>
                       <button class="play-btn" (click)="playSong(song)">▶</button>
                     </td>
-                    <td>{{ formatSongTitleWithFeatures(song.title, song.primary_artists, song.featured_artists) }}</td>
+                    <td><app-song-title [song]="song" /></td>
                     @if (config.showDuration()) {
                       <td class="song-duration">{{ formatDuration(song.duration) }}</td>
                     }

@@ -10,7 +10,14 @@
       </div>
       <div class="details">
         <div class="title">{{ song.title }}</div>
-        <div class="artist">{{ formatArtistNames(song.primary_artists) }}</div>
+        <div class="artist">
+          @for (artist of song.primary_artists; track artist; let isLast = $last) {
+            <a class="artist-link" (click)="navigateToArtist(artist.name)">{{ artist.name }}</a>
+            @if (!isLast) {
+              <span class="artist-separator"> & </span>
+            }
+          }
+        </div>
       </div>
     </div>
     <div class="controls-center">

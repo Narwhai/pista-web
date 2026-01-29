@@ -1,4 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { LibraryService } from '../../../services/library';
 import { ViewConfigService } from '../../../services/view-config';
@@ -7,11 +8,11 @@ import {
   formatArtistNames,
   getArtistSortKey,
   getCollaborationKey,
-  formatSongTitleWithFeatures,
 } from '../../../services/artist-utils';
 import { Album } from '../../../_shared/models/album';
 import { Song } from '../../../_shared/models/song';
 import { Artist } from '../../../_shared/models/artist';
+import { SongTitleComponent } from '../../shared/song-title/song-title';
 
 interface ArtistGroup {
   name: string;
@@ -23,7 +24,7 @@ interface ArtistGroup {
 @Component({
   selector: 'app-data-table',
   standalone: true,
-  imports: [],
+  imports: [SongTitleComponent],
   templateUrl: './data-table.html',
   styleUrl: './data-table.css',
 })
@@ -31,10 +32,17 @@ export class DataTableComponent {
   library = inject(LibraryService);
   config = inject(ViewConfigService);
   audio = inject(AudioService);
+  router = inject(Router);
 
   // Expose utility functions to template
   formatArtistNames = formatArtistNames;
-  formatSongTitleWithFeatures = formatSongTitleWithFeatures;
+
+  navigateToArtist(artistName: string, event?: Event) {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.router.navigate(['/artist', encodeURIComponent(artistName)]);
+  }
 
   // Hierarchical grouping: Artist -> Album -> Songs
   artistGroups = computed(() => {
