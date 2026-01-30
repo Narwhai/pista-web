@@ -36,8 +36,8 @@
             </div>
             
             <div class="album-stats">
-              @if (album.year) {
-                <span class="stat">{{ album.year }}</span>
+              @if (album.original_date) {
+                <span class="stat">{{ album.original_date }}</span>
               }
               @if (album.track_count) {
                 <span class="stat-dot">•</span>
@@ -46,6 +46,10 @@
               @if (album.duration) {
                 <span class="stat-dot">•</span>
                 <span class="stat">{{ formatTotalDuration(album.duration) }}</span>
+              }
+              @if (album.release_type) {
+                <span class="stat-dot">•</span>
+                <span class="stat">{{ album.release_type }}</span>
               }
             </div>
             
@@ -70,6 +74,12 @@
             <tr>
               <th class="play-col">#</th>
               <th>Title</th>
+              @if (hasProducers()) {
+                <th class="producers-col">Producers</th>
+              }
+              @if (hasEngineers()) {
+                <th class="engineers-col">Engineers</th>
+              }
               <th class="format-col">Format</th>
               <th class="duration-col">Length</th>
             </tr>
@@ -85,6 +95,22 @@
                   <button class="play-btn" (click)="playSong(song)">▶</button>
                 </td>
                 <td><app-song-title [song]="song" /></td>
+                @if (hasProducers()) {
+                  <td class="producers-col">
+                    @for (producer of song.producers; track producer.id; let isLast = $last) {
+                      <a class="artist-link" (click)="navigateToArtist(producer.name, $event)">{{ producer.name }}</a>
+                      @if (!isLast) {, }
+                    }
+                  </td>
+                }
+                @if (hasEngineers()) {
+                  <td class="engineers-col">
+                    @for (engineer of song.engineers; track engineer.id; let isLast = $last) {
+                      <a class="artist-link" (click)="navigateToArtist(engineer.name, $event)">{{ engineer.name }}</a>
+                      @if (!isLast) {, }
+                    }
+                  </td>
+                }
                 <td class="format-col">{{ getFileFormat(song.path) }}</td>
                 <td class="duration-col">{{ formatDuration(song.duration) }}</td>
               </tr>
@@ -92,6 +118,12 @@
           </tbody>
         </table>
       </section>
+    }
+
+    @if (album.record_label) {
+      <div class="record-label">
+        <strong>Label:</strong> {{ album.record_label }}
+      </div>
     }
   </div>
 }

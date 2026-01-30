@@ -54,7 +54,7 @@ export function getCollaborationKey(artists: Artist[]): string {
 
   // Sort IDs to ensure consistent key regardless of artist order
   return artists
-    .map((a) => a.id)
+    .map((a) => a.id || 0)
     .sort((a, b) => a - b)
     .join('-');
 }

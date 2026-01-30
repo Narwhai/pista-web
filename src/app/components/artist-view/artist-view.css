@@ -39,12 +39,16 @@
 }
 
 .albums-section,
-.featured-section {
+.featured-section,
+.producer-section,
+.engineer-section {
   margin-bottom: 3rem;
 }
 
 .albums-section h2,
-.featured-section h2 {
+.featured-section h2,
+.producer-section h2,
+.engineer-section h2 {
   font-size: 1.5rem;
   margin-bottom: 1.5rem;
   font-weight: bold;

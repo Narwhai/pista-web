@@ -181,6 +181,42 @@
   text-align: right;
 }
 
+.producers-col {
+  width: 150px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.engineers-col {
+  width: 150px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.producers-col .artist-link,
+.engineers-col .artist-link {
+  color: #b3b3b3;
+  font-weight: normal;
+}
+
+.producers-col .artist-link:hover,
+.engineers-col .artist-link:hover {
+  color: #fff;
+}
+
+.record-label {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #282828;
+  color: #b3b3b3;
+  font-size: 14px;
+}
+
+.record-label strong {
+  color: #fff;
+  font-weight: 600;
+}
+
 .track-num {
   display: inline-block;
 }

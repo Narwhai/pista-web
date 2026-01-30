@@ -34,12 +34,36 @@ export class ArtistViewComponent implements OnInit {
   // Component state
   artist = signal<ArtistWithAlbums | null>(null);
   featuredSongs = signal<Song[]>([]);
+  producerSongs = signal<Song[]>([]);
+  engineerSongs = signal<Song[]>([]);
   loading = signal(true);
+
+  totalSongCount = computed(() => {
+    const artist = this.artist();
+    if (!artist) return 0;
+    return (artist.primary_song_count || 0) +
+           (artist.featured_song_count || 0) +
+           (artist.producer_song_count || 0) +
+           (artist.engineer_song_count || 0);
+  });
   error = signal<string | null>(null);
 
   // Group featured songs by album
   featuredSongsByAlbum = computed(() => {
-    const songs = this.featuredSongs();
+    return this.groupSongsByAlbum(this.featuredSongs());
+  });
+
+  // Group producer songs by album
+  producerSongsByAlbum = computed(() => {
+    return this.groupSongsByAlbum(this.producerSongs());
+  });
+
+  // Group engineer songs by album
+  engineerSongsByAlbum = computed(() => {
+    return this.groupSongsByAlbum(this.engineerSongs());
+  });
+
+  private groupSongsByAlbum(songs: Song[]) {
     if (!songs || songs.length === 0) {
       return [];
     }
@@ -73,7 +97,7 @@ export class ArtistViewComponent implements OnInit {
 
     // Sort albums by year
     return albumGroups.sort((a, b) => a.albumYear - b.albumYear);
-  });
+  }
 
   private apiUrl = 'http://localhost:8080/api';
 
@@ -114,6 +138,10 @@ export class ArtistViewComponent implements OnInit {
         )
       );
       this.featuredSongs.set(featured || []);
+
+      // Load producer and engineer songs
+      await this.loadProducerSongs(artistName);
+      await this.loadEngineerSongs(artistName);
     } catch (err) {
       console.error('Failed to load artist:', err);
       this.error.set('Failed to load artist information');
@@ -153,5 +181,29 @@ export class ArtistViewComponent implements OnInit {
 
   goBack() {
     this.router.navigate(['/']);
+  }
+
+  async loadProducerSongs(artistName: string) {
+    try {
+      const songs = await firstValueFrom(
+        this.http.get<Song[]>(`${this.apiUrl}/artists/${encodeURIComponent(artistName)}/as-producer`)
+      );
+      this.producerSongs.set(songs || []);
+    } catch (err) {
+      console.error('Failed to load producer songs:', err);
+      this.producerSongs.set([]);
+    }
+  }
+
+  async loadEngineerSongs(artistName: string) {
+    try {
+      const songs = await firstValueFrom(
+        this.http.get<Song[]>(`${this.apiUrl}/artists/${encodeURIComponent(artistName)}/as-engineer`)
+      );
+      this.engineerSongs.set(songs || []);
+    } catch (err) {
+      console.error('Failed to load engineer songs:', err);
+      this.engineerSongs.set([]);
+    }
   }
 }

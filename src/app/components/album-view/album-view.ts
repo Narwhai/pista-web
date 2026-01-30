@@ -116,4 +116,24 @@ export class AlbumViewComponent {
     const ext = path.split('.').pop()?.toUpperCase();
     return ext || 'Unknown';
   }
+
+  // Check if any song in the album has producers
+  hasProducers(): boolean {
+    const album = this.album();
+    if (!album || !album.songs) return false;
+    return album.songs.some(song => song.producers && song.producers.length > 0);
+  }
+
+  // Check if any song in the album has engineers
+  hasEngineers(): boolean {
+    const album = this.album();
+    if (!album || !album.songs) return false;
+    return album.songs.some(song => song.engineers && song.engineers.length > 0);
+  }
+
+  // Format artist array as clickable string
+  formatArtistsList(artists: any[]): string {
+    if (!artists || artists.length === 0) return '';
+    return artists.map(a => a.name).join(', ');
+  }
 }

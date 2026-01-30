@@ -8,6 +8,13 @@ export interface Song {
   album: string;
   primary_artists: Artist[];
   featured_artists: Artist[];
+  producers?: Artist[];
+  engineers?: Artist[];
+  disc_number?: number;
+  total_discs?: number;
+  original_date?: string;
+  record_label?: string;
+  release_type?: string;
   year: number;
   genre: string;
   track_number: number;
