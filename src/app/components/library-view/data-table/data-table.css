@@ -4,6 +4,16 @@
     font-size: 14px;
 }
 
+.duration-col {
+  width: 80px;
+  text-align: right;
+}
+
+.format-col {
+  width: 80px;
+  text-align: left;
+}
+
 th {
     text-align: left;
     padding: 10px;

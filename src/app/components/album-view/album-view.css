@@ -1,0 +1,227 @@
+.album-view {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.album-header {
+  margin-bottom: 2rem;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  color: #b3b3b3;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0.5rem 0;
+  margin-bottom: 1.5rem;
+  transition: color 0.2s;
+}
+
+.back-btn:hover {
+  color: #fff;
+}
+
+.album-info-header {
+  display: flex;
+  gap: 2rem;
+  align-items: flex-end;
+}
+
+.album-artwork-large {
+  width: 232px;
+  height: 232px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 4px 60px rgba(0, 0, 0, 0.5);
+  flex-shrink: 0;
+}
+
+.album-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.album-details h1 {
+  font-size: 3rem;
+  margin: 0 0 1rem 0;
+  font-weight: bold;
+  line-height: 1.2;
+}
+
+.album-meta {
+  color: #b3b3b3;
+  font-size: 14px;
+  margin-bottom: 1.5rem;
+}
+
+.artists {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.artist-link {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.artist-link:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
+.artist-separator {
+  color: #b3b3b3;
+}
+
+.album-stats {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.stat-dot {
+  color: #b3b3b3;
+}
+
+.genre {
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+.play-album-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #1db954;
+  color: #000;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 500px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+.play-album-btn:hover {
+  transform: scale(1.05);
+  background: #1ed760;
+}
+
+.play-icon {
+  font-size: 14px;
+}
+
+.tracklist-section {
+  margin-top: 2rem;
+}
+
+.tracklist-section h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  font-weight: bold;
+}
+
+.song-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #b3b3b3;
+}
+
+.song-table thead {
+  border-bottom: 1px solid #282828;
+}
+
+.song-table th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-weight: normal;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #b3b3b3;
+}
+
+.song-table tbody tr {
+  border-bottom: 1px solid #181818;
+  transition: background-color 0.2s;
+}
+
+.song-table tbody tr:hover {
+  background: #282828;
+}
+
+.song-table tbody tr.active {
+  background: #333;
+  color: #1db954;
+}
+
+.song-table td {
+  padding: 0.75rem 1rem;
+}
+
+.play-col {
+  width: 60px;
+  text-align: center;
+}
+
+.format-col {
+  width: 80px;
+  text-align: left;
+}
+
+.duration-col {
+  width: 80px;
+  text-align: right;
+}
+
+.track-num {
+  display: inline-block;
+}
+
+.play-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.song-table tbody tr:hover .track-num {
+  display: none;
+}
+
+.song-table tbody tr:hover .play-btn {
+  display: inline-block;
+}
+
+.loading,
+.error {
+  padding: 2rem;
+  text-align: center;
+  color: #b3b3b3;
+}
+
+.error button {
+  background: #1db954;
+  color: #fff;
+  border: none;
+  padding: 0.75rem 2rem;
+  border-radius: 20px;
+  cursor: pointer;
+  margin-top: 1rem;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.error button:hover {
+  background: #1ed760;
+}

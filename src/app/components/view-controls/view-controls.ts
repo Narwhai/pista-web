@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 
-import { ViewConfigService, GroupBy, SortBy } from '../../services/view-config';
+import { ViewConfigService, GroupBy, SortBy, GroupSortBy } from '../../services/view-config';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -22,6 +22,11 @@ export class ViewControlsComponent {
   onSortChange(event: Event) {
     const select = event.target as HTMLSelectElement;
     this.config.setSortBy(select.value as SortBy);
+  }
+
+  onGroupSortChange(event: Event) {
+    const select = event.target as HTMLSelectElement;
+    this.config.setGroupSortBy(select.value as GroupSortBy);
   }
 
   setViewMode(mode: 'table' | 'album') {

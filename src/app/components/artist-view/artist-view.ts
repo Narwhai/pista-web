@@ -132,9 +132,8 @@ export class ArtistViewComponent implements OnInit {
 
   goToAlbum(album: Album) {
     // Navigate to album detail view
-    // For now, we'll just play the first song
-    if (album.songs && album.songs.length > 0) {
-      this.audio.playSong(album.songs[0], album.songs);
+    if (album.id) {
+      this.router.navigate(['/album', album.id]);
     }
   }
 

@@ -1,19 +1,119 @@
+import { Component, effect, inject, input, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { Router } from '@angular/router';
 
-import { Component, computed, inject, input } from "@angular/core";
-import { Album } from "../../_shared/models/album";
-import { LibraryService } from "../../services/library";
+import { Album } from '../../_shared/models/album';
+import { Song } from '../../_shared/models/song';
+import { AudioService } from '../../services/audio';
+import { formatArtistNames } from '../../services/artist-utils';
+import { SongTitleComponent } from '../shared/song-title/song-title';
 
 @Component({
   selector: 'app-album-view',
   standalone: true,
-  imports: [],
+  imports: [SongTitleComponent],
   templateUrl: './album-view.html',
   styleUrl: './album-view.css'
 })
 export class AlbumViewComponent {
+  private http = inject(HttpClient);
+  private router = inject(Router);
+  audio = inject(AudioService);
 
-  readonly #libraryService = inject(LibraryService);
-  albumId = input.required<string>();
-  album = computed(() => this.#libraryService.songs().filter(x => x.album === this.albumId()));
+  // Route parameter
+  id = input.required<string>();
 
+  // Component state
+  album = signal<Album | null>(null);
+  loading = signal(true);
+  error = signal<string | null>(null);
+
+  // Expose utility functions to template
+  formatArtistNames = formatArtistNames;
+
+  private apiUrl = 'http://localhost:8080/api';
+
+  constructor() {
+    // Watch for route param changes and reload album data
+    effect(() => {
+      const id = this.id();
+      if (id) {
+        this.loadAlbum();
+      }
+    });
+  }
+
+  async loadAlbum() {
+    this.loading.set(true);
+    this.error.set(null);
+
+    try {
+      const albumId = parseInt(this.id(), 10);
+      if (isNaN(albumId)) {
+        throw new Error('Invalid album ID');
+      }
+
+      const album = await firstValueFrom(
+        this.http.get<Album>(`${this.apiUrl}/albums/detail/${albumId}`)
+      );
+      this.album.set(album);
+    } catch (err) {
+      console.error('Failed to load album:', err);
+      this.error.set('Failed to load album information');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  getAlbumArtworkUrl(albumId: number): string {
+    return `http://localhost:8080/api/album-artwork/${albumId}`;
+  }
+
+  playSong(song: Song) {
+    const album = this.album();
+    if (album && album.songs) {
+      this.audio.playSong(song, album.songs);
+    }
+  }
+
+  playAlbum() {
+    const album = this.album();
+    if (album && album.songs && album.songs.length > 0) {
+      this.audio.playSong(album.songs[0], album.songs);
+    }
+  }
+
+  formatDuration(seconds: number): string {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  formatTotalDuration(seconds: number): string {
+    const hours = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    
+    if (hours > 0) {
+      return `${hours} hr ${mins} min`;
+    }
+    return `${mins} min`;
+  }
+
+  navigateToArtist(artistName: string, event?: Event) {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.router.navigate(['/artist', artistName]);
+  }
+
+  goBack() {
+    this.router.navigate(['/']);
+  }
+
+  getFileFormat(path: string): string {
+    if (!path) return 'Unknown';
+    const ext = path.split('.').pop()?.toUpperCase();
+    return ext || 'Unknown';
+  }
 }

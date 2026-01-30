@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
-    path: 'album/{:id}',
+    path: 'album/:id',
     loadComponent: () =>
       import('./components/album-view/album-view').then((m) => m.AlbumViewComponent),
   },

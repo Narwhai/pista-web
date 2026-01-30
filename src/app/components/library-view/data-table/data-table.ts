@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { LibraryService } from '../../../services/library';
-import { ViewConfigService } from '../../../services/view-config';
+import { ViewConfigService, GroupSortBy } from '../../../services/view-config';
 import { AudioService } from '../../../services/audio';
 import {
   formatArtistNames,
@@ -112,8 +112,18 @@ export class DataTableComponent {
         });
       });
 
-      // Sort artist groups by sort key
-      artistGroups.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+      // Sort artist groups based on groupSortBy configuration
+      const groupSortBy = this.config.groupSortBy();
+      artistGroups.sort((a, b) => {
+        const valueA = this.getGroupSortValue(a, groupSortBy);
+        const valueB = this.getGroupSortValue(b, groupSortBy);
+        
+        if (typeof valueA === 'string' && typeof valueB === 'string') {
+          return valueA.localeCompare(valueB);
+        }
+        // For numeric values (year, track_count)
+        return (valueA as number) - (valueB as number);
+      });
 
       return artistGroups;
     } else if (groupBy === 'album') {
@@ -341,5 +351,27 @@ export class DataTableComponent {
   getAlbumStyle(album: Album): { [key: string]: string } {
     const key = `${formatArtistNames(album.artists)}|${album.name}`;
     return this.albumStyles.get(key) || {};
+  }
+
+  getFileFormat(path: string): string {
+    if (!path) return 'Unknown';
+    const ext = path.split('.').pop()?.toUpperCase();
+    return ext || 'Unknown';
+  }
+
+  // Helper function to get sort value based on groupSortBy configuration
+  private getGroupSortValue(group: ArtistGroup, groupSortBy: GroupSortBy): string | number {
+    switch (groupSortBy) {
+      case 'name':
+        return group.sortKey;
+      case 'year':
+        // Return the year of the first album, or 0 if no albums
+        return group.albums[0]?.year || 0;
+      case 'track_count':
+        // Sum up all songs across all albums in the group
+        return group.albums.reduce((total, album) => total + album.songs.length, 0);
+      default:
+        return group.sortKey;
+    }
   }
 }

@@ -1,0 +1,97 @@
+@if (loading()) {
+  <div class="loading">Loading album...</div>
+}
+
+@if (error()) {
+  <div class="error">
+    <p>{{ error() }}</p>
+    <button (click)="goBack()">← Back to Library</button>
+  </div>
+}
+
+@if (album(); as album) {
+  <div class="album-view">
+    <div class="album-header">
+      <button class="back-btn" (click)="goBack()">← Back</button>
+      
+      <div class="album-info-header">
+        <img
+          [src]="getAlbumArtworkUrl(album.id!)"
+          (error)="$event.target.style.display='none'"
+          class="album-artwork-large"
+          alt=""
+        />
+        
+        <div class="album-details">
+          <h1>{{ album.name }}</h1>
+          
+          <div class="album-meta">
+            <div class="artists">
+              @for (artist of album.artists; track artist.id; let isLast = $last) {
+                <a class="artist-link" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
+                @if (!isLast) {
+                  <span class="artist-separator"> & </span>
+                }
+              }
+            </div>
+            
+            <div class="album-stats">
+              @if (album.year) {
+                <span class="stat">{{ album.year }}</span>
+              }
+              @if (album.track_count) {
+                <span class="stat-dot">•</span>
+                <span class="stat">{{ album.track_count }} tracks</span>
+              }
+              @if (album.duration) {
+                <span class="stat-dot">•</span>
+                <span class="stat">{{ formatTotalDuration(album.duration) }}</span>
+              }
+            </div>
+            
+            @if (album.genre) {
+              <div class="genre">{{ album.genre }}</div>
+            }
+          </div>
+          
+          <button class="play-album-btn" (click)="playAlbum()">
+            <span class="play-icon">▶</span>
+            Play Album
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @if (album.songs && album.songs.length > 0) {
+      <section class="tracklist-section">
+        <h2>Tracklist</h2>
+        <table class="song-table">
+          <thead>
+            <tr>
+              <th class="play-col">#</th>
+              <th>Title</th>
+              <th class="format-col">Format</th>
+              <th class="duration-col">Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (song of album.songs; track song.id; let i = $index) {
+              <tr
+                (dblclick)="playSong(song)"
+                [class.active]="audio.currentSong()?.id === song.id"
+              >
+                <td class="play-col">
+                  <span class="track-num">{{ song.track_number || i + 1 }}</span>
+                  <button class="play-btn" (click)="playSong(song)">▶</button>
+                </td>
+                <td><app-song-title [song]="song" /></td>
+                <td class="format-col">{{ getFileFormat(song.path) }}</td>
+                <td class="duration-col">{{ formatDuration(song.duration) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    }
+  </div>
+}
