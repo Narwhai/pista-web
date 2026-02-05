@@ -44,6 +44,14 @@ export class DataTableComponent {
     this.router.navigate(['/artist', encodeURIComponent(artistName)]);
   }
 
+  navigateToAlbum(albumID: number | undefined, event?: Event) {
+    if (!albumID) return;
+    if (event) {
+      event.stopPropagation();
+    }
+    this.router.navigate(['/album', encodeURIComponent(albumID)]);
+  }
+
   // Hierarchical grouping: Artist -> Album -> Songs
   artistGroups = computed(() => {
     const songs = this.library.songs();
@@ -117,7 +125,7 @@ export class DataTableComponent {
       artistGroups.sort((a, b) => {
         const valueA = this.getGroupSortValue(a, groupSortBy);
         const valueB = this.getGroupSortValue(b, groupSortBy);
-        
+
         if (typeof valueA === 'string' && typeof valueB === 'string') {
           return valueA.localeCompare(valueB);
         }

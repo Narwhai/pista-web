@@ -39,7 +39,7 @@
             @if (config.showArtist()) {
               <td class="artist-cell">
                 @for (artist of song.primary_artists; track artist; let isLast = $last) {
-                  <a class="artist-link" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
+                  <a class="link" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
                   @if (!isLast) {
                     <span class="artist-separator"> & </span>
                   }
@@ -48,6 +48,9 @@
             }
             @if (config.showAlbum()) {
               <td>{{ song.album }}</td>
+              <!-- <td> -->
+              <!--   <a class="album-link" (click)="navigateToAlbum(album.id, $event)">{{ song.album }}</a> -->
+              <!-- </td> -->
             }
             @if (config.showYear()) {
               <td>{{ song.year }}</td>
@@ -81,12 +84,13 @@
               <div class="album-info">
                 <h3>
                   @for (artist of album.artists; track artist; let isLast = $last) {
-                    <a class="artist-link" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
+                    <a class="link" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
                     @if (!isLast) {
                       <span class="artist-separator"> & </span>
                     }
                   }
-                  <span class="album-name-separator"> - </span>{{ album.name }}
+                  <span class="album-name-separator"> - </span>
+                  <a class="link" (click)="navigateToAlbum(album.id, $event)">{{ album.name }}</a>
                 </h3>
                 <span class="album-year">{{ album.year }}</span>
               </div>

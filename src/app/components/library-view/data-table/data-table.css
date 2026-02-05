@@ -169,14 +169,14 @@ tr:hover .play-btn {
 }
 
 /* Clickable artist links */
-.artist-link {
+.link {
     color: inherit;
     text-decoration: none;
     cursor: pointer;
     transition: color 0.2s ease;
 }
 
-.artist-link:hover {
+.link:hover {
     color: #1db954;
     text-decoration: underline;
 }
