@@ -1,65 +1,72 @@
 @if (loading()) {
-  <div class="loading">Loading artist...</div>
+  <div class="p-8 text-center text-base-content/70">
+    <span class="loading loading-spinner loading-lg"></span>
+    <p class="mt-4">Loading artist...</p>
+  </div>
 }
 
 @if (error()) {
-  <div class="error">
-    <p>{{ error() }}</p>
-    <button (click)="goBack()">← Back to Library</button>
+  <div class="p-8 text-center">
+    <div class="alert alert-error max-w-md mx-auto">
+      <p>{{ error() }}</p>
+    </div>
+    <button class="btn btn-primary mt-4" (click)="goBack()">← Back to Library</button>
   </div>
 }
 
 @if (artist(); as artist) {
-  <div class="artist-view">
-    <div class="artist-header">
-      <button class="back-btn" (click)="goBack()">← Back</button>
-      <h1>{{ artist.name }}</h1>
-      <div class="artist-meta">
-      @if ((artist.primary_song_count || 0) > 0) {
-        <span>{{ artist.primary_song_count || 0 }} {{ (artist.primary_song_count || 0) === 1 ? 'song' : 'songs' }}</span>
-        <span>•</span>
-      }
-      @if ((artist.album_count || 0) > 0) {
-        <span>{{ artist.album_count || 0 }} {{ (artist.album_count || 0) === 1 ? 'album' : 'albums' }}</span>
-        <span>•</span>
-      }
-      @if ((artist.featured_song_count || 0) > 0) {
-        <span>{{ artist.featured_song_count || 0 }} featured</span>
-        <span>•</span>
-      }
-      @if ((artist.producer_song_count || 0) > 0) {
-        <span>{{ artist.producer_song_count || 0 }} produced</span>
-        <span>•</span>
-      }
-      @if ((artist.engineer_song_count || 0) > 0) {
-        <span>{{ artist.engineer_song_count || 0 }} engineered</span>
-        <span>•</span>
-      }
-      @if ((totalSongCount() || 0) > 0) {
+  <div class="p-8 max-w-6xl mx-auto">
+    <div class="mb-8">
+      <button class="btn btn-ghost btn-sm mb-4" (click)="goBack()">← Back</button>
+      <h1 class="text-5xl font-bold mb-2">{{ artist.name }}</h1>
+      <div class="text-base-content/70 text-sm">
+        @if ((artist.primary_song_count || 0) > 0) {
+          <span>{{ artist.primary_song_count || 0 }} {{ (artist.primary_song_count || 0) === 1 ? 'song' : 'songs' }}</span>
+          <span class="mx-1">•</span>
+        }
+        @if ((artist.album_count || 0) > 0) {
+          <span>{{ artist.album_count || 0 }} {{ (artist.album_count || 0) === 1 ? 'album' : 'albums' }}</span>
+          <span class="mx-1">•</span>
+        }
+        @if ((artist.featured_song_count || 0) > 0) {
+          <span>{{ artist.featured_song_count || 0 }} featured</span>
+          <span class="mx-1">•</span>
+        }
+        @if ((artist.producer_song_count || 0) > 0) {
+          <span>{{ artist.producer_song_count || 0 }} produced</span>
+          <span class="mx-1">•</span>
+        }
+        @if ((artist.engineer_song_count || 0) > 0) {
+          <span>{{ artist.engineer_song_count || 0 }} engineered</span>
+          <span class="mx-1">•</span>
+        }
+        @if ((totalSongCount() || 0) > 0) {
           <span>Total: {{ totalSongCount() }}</span>
         }
       </div>
     </div>
 
     @if (artist.albums && artist.albums.length > 0) {
-      <section class="albums-section">
-        <h2>Albums</h2>
-        <div class="albums-grid">
+      <section class="mb-12">
+        <h2 class="text-2xl font-bold mb-6">Albums</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
           @for (album of artist.albums; track album) {
-            <div class="album-card" (click)="goToAlbum(album)">
-              <img
-                [src]="getAlbumArtworkUrl(album)"
-                (error)="$event.target.style.display='none'"
-                class="album-artwork"
-                alt=""
-              />
-              <div class="album-info">
-                <div class="album-name">{{ album.name }}</div>
-                <div class="album-meta">
+            <div class="card bg-base-200 hover:bg-base-300 cursor-pointer transition-colors" (click)="goToAlbum(album)">
+              <figure class="px-4 pt-4">
+                <img
+                  [src]="getAlbumArtworkUrl(album)"
+                  (error)="$event.target.style.display='none'"
+                  class="w-full aspect-square object-cover rounded"
+                  alt=""
+                />
+              </figure>
+              <div class="card-body p-4">
+                <h3 class="card-title text-sm font-bold truncate">{{ album.name }}</h3>
+                <div class="text-xs text-base-content/70">
                   {{ album.year }} • {{ album.track_count }} tracks
                 </div>
                 @if (album.artists.length > 1) {
-                  <div class="album-artists">{{ formatArtistNames(album.artists) }}</div>
+                  <div class="text-xs text-base-content/70 mt-1 truncate">{{ formatArtistNames(album.artists) }}</div>
                 }
               </div>
             </div>
@@ -69,42 +76,45 @@
     }
 
     @if (featuredSongsByAlbum() && featuredSongsByAlbum().length > 0) {
-      <section class="featured-section">
-        <h2>Featured On</h2>
-        <div class="featured-albums">
+      <section class="mb-12">
+        <h2 class="text-2xl font-bold mb-6">Featured On</h2>
+        <div class="flex flex-col gap-6">
           @for (albumGroup of featuredSongsByAlbum(); track albumGroup.albumId) {
-            <div class="featured-album">
-              <div class="album-header">
+            <div class="card bg-base-200 p-6">
+              <div class="flex items-center gap-4 mb-4 pb-4 border-b border-base-300">
                 <img
                   [src]="getFeaturedAlbumArtworkUrl(albumGroup.albumId)"
                   (error)="$event.target.style.display='none'"
-                  class="album-art-large"
+                  class="w-36 h-36 object-cover rounded flex-shrink-0"
                   alt=""
                 />
-                <div class="album-info">
-                  <h3>{{ albumGroup.primaryArtists }} - {{ albumGroup.albumName }}</h3>
-                  <span class="album-year">{{ albumGroup.albumYear }}</span>
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-lg font-bold truncate">{{ albumGroup.primaryArtists }} - {{ albumGroup.albumName }}</h3>
+                  <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
                 </div>
               </div>
-              <table class="song-table">
-                <tbody>
-                  @for (song of albumGroup.songs; track song) {
-                    <tr
-                      (dblclick)="playSong(song, albumGroup.songs)"
-                      [class.active]="audio.currentSong()?.id === song.id"
-                    >
-                      <td class="play-col">
-                        <span class="track-num">{{ song.track_number }}</span>
-                        <button class="play-btn" (click)="playSong(song, albumGroup.songs)">▶</button>
-                      </td>
-                      <td><app-song-title [song]="song" /></td>
-                      @if (config.showDuration()) {
-                        <td class="song-duration">{{ formatDuration(song.duration) }}</td>
-                      }
-                    </tr>
-                  }
-                </tbody>
-              </table>
+              <div class="overflow-x-auto">
+                <table class="table table-sm w-full">
+                  <tbody>
+                    @for (song of albumGroup.songs; track song) {
+                      <tr
+                        (dblclick)="playSong(song, albumGroup.songs)"
+                        [class.bg-primary/10]="audio.currentSong()?.id === song.id"
+                        class="hover:bg-base-300 cursor-pointer group"
+                      >
+                        <td class="w-14 text-center">
+                          <span class="group-hover:hidden">{{ song.track_number }}</span>
+                          <button class="btn btn-ghost btn-xs hidden group-hover:inline-flex" (click)="playSong(song, albumGroup.songs)">▶</button>
+                        </td>
+                        <td><app-song-title [song]="song" /></td>
+                        @if (config.showDuration()) {
+                          <td class="w-20 text-right">{{ formatDuration(song.duration) }}</td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
             </div>
           }
         </div>
@@ -112,42 +122,45 @@
     }
 
     @if (producerSongsByAlbum() && producerSongsByAlbum().length > 0) {
-      <section class="producer-section">
-        <h2>As Producer</h2>
-        <div class="featured-albums">
+      <section class="mb-12">
+        <h2 class="text-2xl font-bold mb-6">As Producer</h2>
+        <div class="flex flex-col gap-6">
           @for (albumGroup of producerSongsByAlbum(); track albumGroup.albumId) {
-            <div class="featured-album">
-              <div class="album-header">
+            <div class="card bg-base-200 p-6">
+              <div class="flex items-center gap-4 mb-4 pb-4 border-b border-base-300">
                 <img
                   [src]="getFeaturedAlbumArtworkUrl(albumGroup.albumId)"
                   (error)="$event.target.style.display='none'"
-                  class="album-art-large"
+                  class="w-36 h-36 object-cover rounded flex-shrink-0"
                   alt=""
                 />
-                <div class="album-info">
-                  <h3>{{ albumGroup.primaryArtists }} - {{ albumGroup.albumName }}</h3>
-                  <span class="album-year">{{ albumGroup.albumYear }}</span>
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-lg font-bold truncate">{{ albumGroup.primaryArtists }} - {{ albumGroup.albumName }}</h3>
+                  <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
                 </div>
               </div>
-              <table class="song-table">
-                <tbody>
-                  @for (song of albumGroup.songs; track song) {
-                    <tr
-                      (dblclick)="playSong(song, albumGroup.songs)"
-                      [class.active]="audio.currentSong()?.id === song.id"
-                    >
-                      <td class="play-col">
-                        <span class="track-num">{{ song.track_number }}</span>
-                        <button class="play-btn" (click)="playSong(song, albumGroup.songs)">▶</button>
-                      </td>
-                      <td><app-song-title [song]="song" /></td>
-                      @if (config.showDuration()) {
-                        <td class="song-duration">{{ formatDuration(song.duration) }}</td>
-                      }
-                    </tr>
-                  }
-                </tbody>
-              </table>
+              <div class="overflow-x-auto">
+                <table class="table table-sm w-full">
+                  <tbody>
+                    @for (song of albumGroup.songs; track song) {
+                      <tr
+                        (dblclick)="playSong(song, albumGroup.songs)"
+                        [class.bg-primary/10]="audio.currentSong()?.id === song.id"
+                        class="hover:bg-base-300 cursor-pointer group"
+                      >
+                        <td class="w-14 text-center">
+                          <span class="group-hover:hidden">{{ song.track_number }}</span>
+                          <button class="btn btn-ghost btn-xs hidden group-hover:inline-flex" (click)="playSong(song, albumGroup.songs)">▶</button>
+                        </td>
+                        <td><app-song-title [song]="song" /></td>
+                        @if (config.showDuration()) {
+                          <td class="w-20 text-right">{{ formatDuration(song.duration) }}</td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
             </div>
           }
         </div>
@@ -155,42 +168,45 @@
     }
 
     @if (engineerSongsByAlbum() && engineerSongsByAlbum().length > 0) {
-      <section class="engineer-section">
-        <h2>As Engineer</h2>
-        <div class="featured-albums">
+      <section class="mb-12">
+        <h2 class="text-2xl font-bold mb-6">As Engineer</h2>
+        <div class="flex flex-col gap-6">
           @for (albumGroup of engineerSongsByAlbum(); track albumGroup.albumId) {
-            <div class="featured-album">
-              <div class="album-header">
+            <div class="card bg-base-200 p-6">
+              <div class="flex items-center gap-4 mb-4 pb-4 border-b border-base-300">
                 <img
                   [src]="getFeaturedAlbumArtworkUrl(albumGroup.albumId)"
                   (error)="$event.target.style.display='none'"
-                  class="album-art-large"
+                  class="w-36 h-36 object-cover rounded flex-shrink-0"
                   alt=""
                 />
-                <div class="album-info">
-                  <h3>{{ albumGroup.primaryArtists }} - {{ albumGroup.albumName }}</h3>
-                  <span class="album-year">{{ albumGroup.albumYear }}</span>
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-lg font-bold truncate">{{ albumGroup.primaryArtists }} - {{ albumGroup.albumName }}</h3>
+                  <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
                 </div>
               </div>
-              <table class="song-table">
-                <tbody>
-                  @for (song of albumGroup.songs; track song) {
-                    <tr
-                      (dblclick)="playSong(song, albumGroup.songs)"
-                      [class.active]="audio.currentSong()?.id === song.id"
-                    >
-                      <td class="play-col">
-                        <span class="track-num">{{ song.track_number }}</span>
-                        <button class="play-btn" (click)="playSong(song, albumGroup.songs)">▶</button>
-                      </td>
-                      <td><app-song-title [song]="song" /></td>
-                      @if (config.showDuration()) {
-                        <td class="song-duration">{{ formatDuration(song.duration) }}</td>
-                      }
-                    </tr>
-                  }
-                </tbody>
-              </table>
+              <div class="overflow-x-auto">
+                <table class="table table-sm w-full">
+                  <tbody>
+                    @for (song of albumGroup.songs; track song) {
+                      <tr
+                        (dblclick)="playSong(song, albumGroup.songs)"
+                        [class.bg-primary/10]="audio.currentSong()?.id === song.id"
+                        class="hover:bg-base-300 cursor-pointer group"
+                      >
+                        <td class="w-14 text-center">
+                          <span class="group-hover:hidden">{{ song.track_number }}</span>
+                          <button class="btn btn-ghost btn-xs hidden group-hover:inline-flex" (click)="playSong(song, albumGroup.songs)">▶</button>
+                        </td>
+                        <td><app-song-title [song]="song" /></td>
+                        @if (config.showDuration()) {
+                          <td class="w-20 text-right">{{ formatDuration(song.duration) }}</td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
             </div>
           }
         </div>

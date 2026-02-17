@@ -1,20 +1,24 @@
-<div class="groups-container">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 p-5">
   @for (group of groups(); track group) {
-    <div class="group-card">
-      <div class="group-header">
-        <div class="art-placeholder">💿</div>
-        <div class="group-info">
-          <h3>{{ group.name }}</h3>
-          <span>{{ group.songs.length }} songs</span>
-        </div>
-      </div>
-      <div class="group-songs">
-        @for (song of group.songs; track song) {
-          <div class="song-row" (click)="playSong(song)">
-            <span class="song-title">{{ song.title }}</span>
-            <span class="song-duration">...</span>
+    <div class="card bg-base-200 hover:bg-base-300 transition-colors cursor-pointer">
+      <div class="card-body p-4">
+        <div class="flex items-center mb-4">
+          <div class="w-14 h-14 bg-base-300 flex items-center justify-center text-2xl rounded mr-4 flex-shrink-0">
+            💿
           </div>
-        }
+          <div class="min-w-0">
+            <h3 class="card-title text-base mb-1 truncate">{{ group.name }}</h3>
+            <span class="text-xs text-base-content/70">{{ group.songs.length }} songs</span>
+          </div>
+        </div>
+        <div class="space-y-1">
+          @for (song of group.songs; track song) {
+            <div class="flex justify-between py-1 text-sm text-base-content/80 hover:text-base-content cursor-pointer" (click)="playSong(song)">
+              <span class="truncate pr-2">{{ song.title }}</span>
+              <span>...</span>
+            </div>
+          }
+        </div>
       </div>
     </div>
   }

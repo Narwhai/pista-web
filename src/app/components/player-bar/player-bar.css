@@ -1,141 +1,34 @@
-.player-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 80px;
-  background: #1e1e1e;
-  border-top: 1px solid #333;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 20px;
-  color: white;
-  z-index: 1000;
+/* Player bar uses Tailwind and DaisyUI classes only */
+
+/* Custom hover effects for range slider */
+.range::-webkit-slider-thumb {
+  transition: transform 0.2s;
+  border-radius: 50%;
+  transform-origin: center center;
+  position: relative;
+  top: 50%;
+  margin-top: 0;
+  transform: translateY(-50%);
 }
 
-.song-info {
-  display: flex;
-  align-items: center;
-  width: 250px;
+.range::-moz-range-thumb {
+  border-radius: 50%;
+  transition: transform 0.2s;
+  transform-origin: center center;
+  position: relative;
+  top: 50%;
+  margin-top: 0;
+  transform: translateY(-50%);
 }
 
-.album-art {
-  width: 50px;
-  height: 50px;
-  background: #333;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: 10px;
-  border-radius: 4px;
-  overflow: hidden;
+.range:hover::-webkit-slider-thumb {
+  transform: translateY(-50%) scale(1.2);
 }
 
-.album-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.range:hover::-moz-range-thumb {
+  transform: translateY(-50%) scale(1.2);
 }
 
-.details .title {
-  font-weight: bold;
-  font-size: 14px;
-}
-
-.details .artist {
-  font-size: 12px;
-  color: #aaa;
-}
-
-.details .artist .artist-link {
-  color: inherit;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.details .artist .artist-link:hover {
-  color: #1db954;
-  text-decoration: underline;
-}
-
-.details .artist .artist-separator {
-  color: inherit;
-}
-
-.controls-center {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 600px;
-}
-
-.buttons button {
-  background: none;
-  border: none;
-  color: white;
-  font-size: 24px;
-  cursor: pointer;
-  margin-bottom: 5px;
-}
-
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.play-btn,
-.control-btn {
-  background: none;
-  border: none;
-  color: var(--text-primary);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.1s;
-}
-
-.play-btn {
-  font-size: 32px;
-  width: 48px;
-  height: 48px;
-}
-
-.control-btn {
-  font-size: 24px;
-  opacity: 0.8;
-}
-
-.control-btn:hover {
-  opacity: 1;
-  transform: scale(1.1);
-}
-
-.play-btn:hover {
-  transform: scale(1.1);
-}
-
-.timeline {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  gap: 10px;
-  font-size: 12px;
-  color: #aaa;
-}
-
-.timeline input {
-  flex: 1;
-}
-
-.volume-control {
-  width: 200px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
+.range::-webkit-slider-runnable-track {
+  overflow: visible;
 }

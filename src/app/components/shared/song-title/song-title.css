@@ -1,11 +1,1 @@
-.artist-link {
-  color: #b3b3b3;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.artist-link:hover {
-  color: #fff;
-  text-decoration: underline;
-}
+/* Song title uses DaisyUI and Tailwind classes only */
