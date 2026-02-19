@@ -21,6 +21,12 @@ interface ArtistGroup {
   collaborationKey: string; // Unique key for artist combination
 }
 
+interface SongGroup {
+  name: string;
+  songs: Song[];
+  sortKey: string;
+}
+
 @Component({
   selector: 'app-data-table',
   standalone: true,
@@ -36,6 +42,16 @@ export class DataTableComponent {
 
   // Expose utility functions to template
   formatArtistNames = formatArtistNames;
+
+  hasProducers(): boolean {
+    const songs = this.library.songs();
+    return songs.some(song => song.producers && song.producers.length > 0);
+  }
+
+  hasEngineers(): boolean {
+    const songs = this.library.songs();
+    return songs.some(song => song.engineers && song.engineers.length > 0);
+  }
 
   navigateToArtist(artistName: string, event?: Event) {
     if (event) {
@@ -57,7 +73,7 @@ export class DataTableComponent {
     const songs = this.library.songs();
     const groupBy = this.config.groupBy();
 
-    if (groupBy === 'none') {
+    if (this.config.viewMode() !== 'album' || groupBy === 'none') {
       return []; // Handled by sortedSongs computed
     }
 
@@ -248,13 +264,110 @@ export class DataTableComponent {
     return [];
   });
 
-  // Flat sorted list for non-grouped view
+  // Flat sorted list for table view (when groupBy is 'none')
   sortedSongs = computed(() => {
-    if (this.config.groupBy() !== 'none') {
+    if (this.config.viewMode() !== 'table' || this.config.groupBy() !== 'none') {
       return [];
     }
     return this.getSortedSongs(this.library.songs());
   });
+
+  // Grouped songs for table view
+  tableGroups = computed(() => {
+    const songs = this.library.songs();
+    const groupBy = this.config.groupBy();
+
+    if (this.config.viewMode() !== 'table' || groupBy === 'none') {
+      return [];
+    }
+
+    const groupsMap = new Map<string, Song[]>();
+
+    if (groupBy === 'album_artist') {
+      songs.forEach((song) => {
+        const key = getCollaborationKey(song.primary_artists);
+        if (!groupsMap.has(key)) {
+          groupsMap.set(key, []);
+        }
+        groupsMap.get(key)!.push(song);
+      });
+    } else if (groupBy === 'album') {
+      songs.forEach((song) => {
+        const albumName = song.album || 'Unknown Album';
+        const collabKey = getCollaborationKey(song.primary_artists);
+        const key = `${albumName}|${collabKey}`;
+        if (!groupsMap.has(key)) {
+          groupsMap.set(key, []);
+        }
+        groupsMap.get(key)!.push(song);
+      });
+    } else if (groupBy === 'year') {
+      songs.forEach((song) => {
+        const key = (song.year || 0).toString();
+        if (!groupsMap.has(key)) {
+          groupsMap.set(key, []);
+        }
+        groupsMap.get(key)!.push(song);
+      });
+    }
+
+    const songGroups: SongGroup[] = [];
+    const groupSortBy = this.config.groupSortBy();
+
+    groupsMap.forEach((groupSongs, key) => {
+      const sortedSongs = this.getSortedSongs(groupSongs);
+      let name = key;
+      let sortKey = key;
+
+      if (groupBy === 'album_artist') {
+        const firstSong = sortedSongs[0];
+        name = formatArtistNames(firstSong?.primary_artists || []);
+        sortKey = getArtistSortKey(firstSong?.primary_artists || []);
+      } else if (groupBy === 'album') {
+        const parts = key.split('|');
+        name = parts[0] || 'Unknown Album';
+        sortKey = name;
+      } else if (groupBy === 'year') {
+        name = key === '0' ? 'Unknown Year' : key;
+        sortKey = name;
+      }
+
+      songGroups.push({
+        name,
+        songs: sortedSongs,
+        sortKey,
+      });
+    });
+
+    // Sort groups based on groupSortBy configuration
+    songGroups.sort((a, b) => {
+      const valueA = this.getSongGroupSortValue(a, groupSortBy, groupBy);
+      const valueB = this.getSongGroupSortValue(b, groupSortBy, groupBy);
+
+      if (typeof valueA === 'string' && typeof valueB === 'string') {
+        return valueA.localeCompare(valueB);
+      }
+      return (valueA as number) - (valueB as number);
+    });
+
+    return songGroups;
+  });
+
+  private getSongGroupSortValue(group: SongGroup, groupSortBy: GroupSortBy, groupBy: string): string | number {
+    switch (groupSortBy) {
+      case 'name':
+        return group.sortKey;
+      case 'year':
+        if (groupBy === 'year') {
+          return group.name === 'Unknown Year' ? 0 : parseInt(group.name, 10);
+        }
+        return 0;
+      case 'track_count':
+        return group.songs.length;
+      default:
+        return group.sortKey;
+    }
+  }
 
   private getSortedSongs(songs: Song[]): Song[] {
     const sorted = [...songs];
@@ -322,10 +435,13 @@ export class DataTableComponent {
   playSong(song: Song) {
     let playlist: Song[] = [];
 
-    if (this.config.groupBy() === 'none') {
-      playlist = this.sortedSongs();
+    if (this.config.viewMode() === 'table') {
+      if (this.config.groupBy() === 'none') {
+        playlist = this.sortedSongs();
+      } else {
+        playlist = this.tableGroups().flatMap((group) => group.songs);
+      }
     } else {
-      // Flatten the artist groups to create a linear playlist
       playlist = this.artistGroups().flatMap((group) =>
         group.albums.flatMap((album) => album.songs)
       );

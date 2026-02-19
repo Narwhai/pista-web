@@ -23,6 +23,10 @@ export class GroupViewComponent {
   audio = inject(AudioService);
 
   groups = computed(() => {
+    if (this.config.viewMode() !== 'album') {
+      return [];
+    }
+
     const songs = this.library.songs();
     const groupBy = this.config.groupBy();
 

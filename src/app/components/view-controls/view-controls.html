@@ -1,18 +1,22 @@
 <div class="flex gap-5 items-center px-4">
   <div class="join">
-    <button class="join-item btn btn-sm" [class.btn-primary]="config.groupBy() !== 'none'" (click)="setViewMode('album')">Album</button>
-    <button class="join-item btn btn-sm" [class.btn-primary]="config.groupBy() === 'none'" (click)="setViewMode('table')">Table</button>
+    <button class="join-item btn btn-sm" [class.btn-primary]="config.viewMode() === 'album'" (click)="setViewMode('album')">Albums</button>
+    <button class="join-item btn btn-sm" [class.btn-primary]="config.viewMode() === 'table'" (click)="setViewMode('table')">Songs</button>
   </div>
 
-  @if (config.groupBy() !== 'none') {
+  @if (config.viewMode() === 'album' || config.viewMode() === 'table') {
     <div class="flex items-center gap-2.5">
       <label class="text-sm font-medium">Group By:</label>
       <select [value]="config.groupBy()" (change)="onGroupChange($event)" class="select select-bordered select-sm bg-base-200 focus:border-primary">
+        <option value="none">None</option>
         <option value="album_artist">Artist</option>
         <option value="album">Album</option>
         <option value="year">Year</option>
       </select>
     </div>
+  }
+
+  @if (config.viewMode() === 'album') {
     <div class="flex items-center gap-2.5">
       <label class="text-sm font-medium">Sort By:</label>
       <select [value]="config.groupSortBy()" (change)="onGroupSortChange($event)" class="select select-bordered select-sm bg-base-200 focus:border-primary">
@@ -23,7 +27,7 @@
     </div>
   }
 
-  @if (config.groupBy() === 'none') {
+  @if (config.viewMode() === 'table') {
     <div class="flex items-center gap-2.5">
       <label class="text-sm font-medium">Sort By:</label>
       <select [value]="config.sortBy()" (change)="onSortChange($event)" class="select select-bordered select-sm bg-base-200 focus:border-primary">

@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 
-import { ViewConfigService, GroupBy, SortBy, GroupSortBy } from '../../services/view-config';
+import { ViewConfigService, GroupBy, SortBy, GroupSortBy, ViewMode } from '../../services/view-config';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -29,12 +29,7 @@ export class ViewControlsComponent {
     this.config.setGroupSortBy(select.value as GroupSortBy);
   }
 
-  setViewMode(mode: 'table' | 'album') {
-    console.log('mode: ', mode);
-    if (mode === 'table') {
-      this.config.setGroupBy('none');
-    } else {
-      this.config.setGroupBy(this.config.lastGroupBy());
-    }
+  setViewMode(mode: ViewMode) {
+    this.config.setViewMode(mode);
   }
 }
