@@ -1,0 +1,70 @@
+@if (loading()) {
+  <div class="p-8 text-center text-base-content/70">
+    <span class="loading loading-spinner loading-lg"></span>
+    <p class="mt-4">Loading label...</p>
+  </div>
+}
+
+@if (error()) {
+  <div class="p-8 text-center">
+    <div class="alert alert-error max-w-md mx-auto">
+      <p>{{ error() }}</p>
+    </div>
+    <button class="btn btn-primary mt-4" (click)="goBack()">← Back to Library</button>
+  </div>
+}
+
+@if (!loading()) {
+  <div class="p-8 max-w-6xl mx-auto">
+    <div class="mb-8">
+      <button class="btn btn-ghost btn-sm mb-4" (click)="goBack()">← Back</button>
+      <h1 class="text-5xl font-bold mb-2">{{ label() }}</h1>
+      <div class="text-base-content/70 text-sm">
+        @if (albums().length > 0) {
+          <span>{{ albums().length }} {{ albums().length === 1 ? 'album' : 'albums' }}</span>
+          <span class="mx-1">•</span>
+          <span>{{ getTotalTracks() }} tracks</span>
+          <span class="mx-1">•</span>
+          <span>{{ formatTotalDuration(getTotalDuration()) }}</span>
+        }
+      </div>
+    </div>
+
+    @if (albums() && albums().length > 0) {
+      <section>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+          @for (album of albums(); track album.id) {
+            <div class="card bg-base-200 hover:bg-base-300 cursor-pointer transition-colors" (click)="goToAlbum(album)">
+              <figure class="px-4 pt-4">
+                <img
+                  [src]="getAlbumArtworkUrl(album.id)"
+                  (error)="$event.target.style.display='none'"
+                  class="w-full aspect-square object-cover rounded"
+                  alt=""
+                />
+              </figure>
+              <div class="card-body p-4">
+                <h3 class="card-title text-sm font-bold truncate">{{ album.name }}</h3>
+                <div class="text-xs text-base-content/70">
+                  {{ album.year }} • {{ album.track_count }} tracks
+                </div>
+                @if (album.artists && album.artists.length > 0) {
+                  <div class="text-xs text-base-content/70 mt-1 truncate">
+                    @for (artist of album.artists; track artist.id; let isLast = $last) {
+                      <a class="hover:underline" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
+                      @if (!isLast) { <span> & </span> }
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    } @else {
+      <div class="text-center text-base-content/70 py-12">
+        <p>No albums found for this label.</p>
+      </div>
+    }
+  </div>
+}

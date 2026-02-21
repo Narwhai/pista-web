@@ -107,6 +107,13 @@ export class AlbumViewComponent {
     this.router.navigate(['/artist', artistName]);
   }
 
+  navigateToLabel(labelName: string, event?: Event) {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.router.navigate(['/label', labelName]);
+  }
+
   goBack() {
     this.router.navigate(['/']);
   }

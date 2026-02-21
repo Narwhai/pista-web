@@ -12,6 +12,11 @@ export const routes: Routes = [
       import('./components/artist-view/artist-view').then((m) => m.ArtistViewComponent),
   },
   {
+    path: 'label/:name',
+    loadComponent: () =>
+      import('./components/label-view/label-view').then((m) => m.LabelViewComponent),
+  },
+  {
     path: '',
     loadComponent: () =>
       import('./components/library-view/library-view').then((m) => m.LibraryViewComponent),
