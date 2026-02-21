@@ -10,6 +10,7 @@ export interface Song {
   featured_artists: Artist[];
   producers?: Artist[];
   engineers?: Artist[];
+  composers?: Artist[];
   disc_number?: number;
   total_discs?: number;
   original_date?: string;

@@ -36,6 +36,7 @@ export class ArtistViewComponent implements OnInit {
   featuredSongs = signal<Song[]>([]);
   producerSongs = signal<Song[]>([]);
   engineerSongs = signal<Song[]>([]);
+  composerSongs = signal<Song[]>([]);
   loading = signal(true);
 
   totalSongCount = computed(() => {
@@ -61,6 +62,11 @@ export class ArtistViewComponent implements OnInit {
   // Group engineer songs by album
   engineerSongsByAlbum = computed(() => {
     return this.groupSongsByAlbum(this.engineerSongs());
+  });
+
+  // Group composer songs by album
+  composerSongsByAlbum = computed(() => {
+    return this.groupSongsByAlbum(this.composerSongs());
   });
 
   private groupSongsByAlbum(songs: Song[]) {
@@ -142,6 +148,7 @@ export class ArtistViewComponent implements OnInit {
       // Load producer and engineer songs
       await this.loadProducerSongs(artistName);
       await this.loadEngineerSongs(artistName);
+      await this.loadComposerSongs(artistName);
     } catch (err) {
       console.error('Failed to load artist:', err);
       this.error.set('Failed to load artist information');
@@ -204,6 +211,18 @@ export class ArtistViewComponent implements OnInit {
     } catch (err) {
       console.error('Failed to load engineer songs:', err);
       this.engineerSongs.set([]);
+    }
+  }
+
+  async loadComposerSongs(artistName: string) {
+    try {
+      const songs = await firstValueFrom(
+        this.http.get<Song[]>(`${this.apiUrl}/artists/${encodeURIComponent(artistName)}/as-composer`)
+      );
+      this.composerSongs.set(songs || []);
+    } catch (err) {
+      console.error('Failed to load composer songs:', err);
+      this.composerSongs.set([]);
     }
   }
 }
