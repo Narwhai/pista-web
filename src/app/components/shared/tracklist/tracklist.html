@@ -1,0 +1,125 @@
+<div class="overflow-x-auto">
+  <table class="table table-sm w-full">
+    @if (showHeader) {
+      <thead>
+        <tr class="text-base-content/70">
+          @if (showTrackNumber) {
+            <th class="w-14 text-center">#</th>
+          }
+          <th>Title</th>
+          @for (column of columns; track column) {
+            @switch (column) {
+              @case ('duration') {
+                <th class="w-20 text-right">Length</th>
+              }
+              @case ('format') {
+                <th class="w-20">Format</th>
+              }
+              @case ('producers') {
+                @if (hasRoleData('producers')) {
+                  <th>Producers</th>
+                }
+              }
+              @case ('engineers') {
+                @if (hasRoleData('engineers')) {
+                  <th>Engineers</th>
+                }
+              }
+              @case ('composers') {
+                @if (hasRoleData('composers')) {
+                  <th>Composers</th>
+                }
+              }
+              @case ('lyricists') {
+                @if (hasRoleData('lyricists')) {
+                  <th>Lyricists</th>
+                }
+              }
+            }
+          }
+        </tr>
+      </thead>
+    }
+    <tbody>
+      @for (song of songs; track song.id; let i = $index) {
+        <tr
+          (click)="onRowClick(song)"
+          (dblclick)="onRowDoubleClick(song)"
+          [class.bg-primary/10]="isCurrentSong(song)"
+          class="hover:bg-base-200 cursor-pointer group"
+        >
+          @if (showTrackNumber) {
+            <td class="text-center relative h-10">
+              <span class="group-hover:opacity-0 transition-opacity">{{ song.track_number || i + 1 }}</span>
+              <button
+                class="btn btn-ghost btn-xs absolute inset-0 m-auto opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0 min-h-0 flex items-center justify-center"
+                (click)="onRowDoubleClick(song); $event.stopPropagation()"
+              >
+                ▶
+              </button>
+            </td>
+          }
+          <td><app-song-title [song]="song" /></td>
+          @for (column of columns; track column) {
+            @switch (column) {
+              @case ('duration') {
+                <td class="text-right">{{ formatDuration(song.duration) }}</td>
+              }
+              @case ('format') {
+                <td>{{ getFileFormat(song.path) }}</td>
+              }
+              @case ('producers') {
+                @if (hasRoleData('producers')) {
+                  <td class="text-sm whitespace-nowrap">
+                    @if (song.producers && song.producers.length > 0) {
+                      @for (producer of song.producers; track producer.id; let isLast = $last) {
+                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(producer.name, $event)">{{ producer.name }}</a>
+                        @if (!isLast) {, }
+                      }
+                    }
+                  </td>
+                }
+              }
+              @case ('engineers') {
+                @if (hasRoleData('engineers')) {
+                  <td class="text-sm whitespace-nowrap">
+                    @if (song.engineers && song.engineers.length > 0) {
+                      @for (engineer of song.engineers; track engineer.id; let isLast = $last) {
+                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(engineer.name, $event)">{{ engineer.name }}</a>
+                        @if (!isLast) {, }
+                      }
+                    }
+                  </td>
+                }
+              }
+              @case ('composers') {
+                @if (hasRoleData('composers')) {
+                  <td class="text-sm whitespace-nowrap">
+                    @if (song.composers && song.composers.length > 0) {
+                      @for (composer of song.composers; track composer.id; let isLast = $last) {
+                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(composer.name, $event)">{{ composer.name }}</a>
+                        @if (!isLast) {, }
+                      }
+                    }
+                  </td>
+                }
+              }
+              @case ('lyricists') {
+                @if (hasRoleData('lyricists')) {
+                  <td class="text-sm whitespace-nowrap">
+                    @if (song.lyricists && song.lyricists.length > 0) {
+                      @for (lyricist of song.lyricists; track lyricist.id; let isLast = $last) {
+                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(lyricist.name, $event)">{{ lyricist.name }}</a>
+                        @if (!isLast) {, }
+                      }
+                    }
+                  </td>
+                }
+              }
+            }
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

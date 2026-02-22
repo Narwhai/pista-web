@@ -74,79 +74,11 @@
     @if (album.songs && album.songs.length > 0) {
       <section class="mt-8">
         <h2 class="text-2xl font-bold mb-6">Tracklist</h2>
-        <div class="overflow-x-auto">
-          <table class="table table-sm w-full">
-            <thead>
-              <tr class="text-base-content/70">
-                <th class="w-14 text-center">#</th>
-                <th>Title</th>
-                @if (hasProducers()) {
-                  <th>Producers</th>
-                }
-                @if (hasEngineers()) {
-                  <th>Engineers</th>
-                }
-                @if (hasComposers()) {
-                  <th>Composers</th>
-                }
-                @if (hasLyricists()) {
-                  <th>Lyricists</th>
-                }
-                <th class="w-20">Format</th>
-                <th class="w-20 text-right">Length</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (song of album.songs; track song.id; let i = $index) {
-                <tr
-                  (dblclick)="playSong(song)"
-                  [class.bg-primary/10]="audio.currentSong()?.id === song.id"
-                  class="hover:bg-base-200 cursor-pointer group"
-                >
-                  <td class="text-center relative h-10">
-                    <span class="group-hover:opacity-0 transition-opacity">{{ song.track_number || i + 1 }}</span>
-                    <button class="btn btn-ghost btn-xs absolute inset-0 m-auto opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0 min-h-0 flex items-center justify-center" (click)="playSong(song)">▶</button>
-                  </td>
-                  <td><app-song-title [song]="song" /></td>
-                  @if (hasProducers()) {
-                    <td class="text-sm whitespace-nowrap">
-                      @for (producer of song.producers; track producer.id; let isLast = $last) {
-                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(producer.name, $event)">{{ producer.name }}</a>
-                        @if (!isLast) {, }
-                      }
-                    </td>
-                  }
-                  @if (hasEngineers()) {
-                    <td class="text-sm whitespace-nowrap">
-                      @for (engineer of song.engineers; track engineer.id; let isLast = $last) {
-                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(engineer.name, $event)">{{ engineer.name }}</a>
-                        @if (!isLast) {, }
-                      }
-                    </td>
-                  }
-                  @if (hasComposers()) {
-                    <td class="text-sm whitespace-nowrap">
-                      @for (composer of song.composers; track composer.id; let isLast = $last) {
-                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(composer.name, $event)">{{ composer.name }}</a>
-                        @if (!isLast) {, }
-                      }
-                    </td>
-                  }
-                  @if (hasLyricists()) {
-                    <td class="text-sm whitespace-nowrap">
-                      @for (lyricist of song.lyricists; track lyricist.id; let isLast = $last) {
-                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(lyricist.name, $event)">{{ lyricist.name }}</a>
-                        @if (!isLast) {, }
-                      }
-                    </td>
-                  }
-                  <td>{{ getFileFormat(song.path) }}</td>
-                  <td class="text-right">{{ formatDuration(song.duration) }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <app-tracklist
+          [songs]="album.songs"
+          [columns]="['producers', 'engineers', 'composers', 'lyricists', 'format', 'duration']"
+          (songDoubleClick)="playSong($event)"
+        />
       </section>
     }
 

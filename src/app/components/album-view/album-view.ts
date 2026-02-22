@@ -8,11 +8,12 @@ import { Song } from '../../_shared/models/song';
 import { AudioService } from '../../services/audio';
 import { formatArtistNames } from '../../services/artist-utils';
 import { SongTitleComponent } from '../shared/song-title/song-title';
+import { TracklistComponent } from '../shared/tracklist/tracklist';
 
 @Component({
   selector: 'app-album-view',
   standalone: true,
-  imports: [SongTitleComponent],
+  imports: [SongTitleComponent, TracklistComponent],
   templateUrl: './album-view.html',
   styleUrl: './album-view.css'
 })

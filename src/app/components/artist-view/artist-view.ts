@@ -10,6 +10,7 @@ import { AudioService } from '../../services/audio';
 import { ViewConfigService } from '../../services/view-config';
 import { formatArtistNames } from '../../services/artist-utils';
 import { SongTitleComponent } from '../shared/song-title/song-title';
+import { TracklistComponent } from '../shared/tracklist/tracklist';
 
 interface ArtistWithAlbums extends Artist {
   albums: Album[];
@@ -18,7 +19,7 @@ interface ArtistWithAlbums extends Artist {
 @Component({
   selector: 'app-artist-view',
   standalone: true,
-  imports: [SongTitleComponent],
+  imports: [SongTitleComponent, AlbumCardComponent, TracklistComponent],
   templateUrl: './artist-view.html',
   styleUrl: './artist-view.css',
 })

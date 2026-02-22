@@ -93,28 +93,12 @@
                   <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
                 </div>
               </div>
-              <div class="overflow-x-auto">
-                <table class="table table-sm w-full">
-                  <tbody>
-                    @for (song of albumGroup.songs; track song) {
-                      <tr
-                        (dblclick)="playSong(song, albumGroup.songs)"
-                        [class.bg-primary/10]="audio.currentSong()?.id === song.id"
-                        class="hover:bg-base-300 cursor-pointer group"
-                      >
-                        <td class="w-14 text-center">
-                          <span class="group-hover:hidden">{{ song.track_number }}</span>
-                          <button class="btn btn-ghost btn-xs hidden group-hover:inline-flex" (click)="playSong(song, albumGroup.songs)">▶</button>
-                        </td>
-                        <td><app-song-title [song]="song" /></td>
-                        @if (config.showDuration()) {
-                          <td class="w-20 text-right">{{ formatDuration(song.duration) }}</td>
-                        }
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
+              <app-tracklist
+                [songs]="albumGroup.songs"
+                [columns]="['duration']"
+                [showHeader]="false"
+                (songDoubleClick)="playSong($event, albumGroup.songs)"
+              />
             </div>
           }
         </div>
@@ -139,28 +123,12 @@
                   <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
                 </div>
               </div>
-              <div class="overflow-x-auto">
-                <table class="table table-sm w-full">
-                  <tbody>
-                    @for (song of albumGroup.songs; track song) {
-                      <tr
-                        (dblclick)="playSong(song, albumGroup.songs)"
-                        [class.bg-primary/10]="audio.currentSong()?.id === song.id"
-                        class="hover:bg-base-300 cursor-pointer group"
-                      >
-                        <td class="w-14 text-center">
-                          <span class="group-hover:hidden">{{ song.track_number }}</span>
-                          <button class="btn btn-ghost btn-xs hidden group-hover:inline-flex" (click)="playSong(song, albumGroup.songs)">▶</button>
-                        </td>
-                        <td><app-song-title [song]="song" /></td>
-                        @if (config.showDuration()) {
-                          <td class="w-20 text-right">{{ formatDuration(song.duration) }}</td>
-                        }
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
+              <app-tracklist
+                [songs]="albumGroup.songs"
+                [columns]="['duration']"
+                [showHeader]="false"
+                (songDoubleClick)="playSong($event, albumGroup.songs)"
+              />
             </div>
           }
         </div>
@@ -185,28 +153,12 @@
                   <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
                 </div>
               </div>
-              <div class="overflow-x-auto">
-                <table class="table table-sm w-full">
-                  <tbody>
-                    @for (song of albumGroup.songs; track song) {
-                      <tr
-                        (dblclick)="playSong(song, albumGroup.songs)"
-                        [class.bg-primary/10]="audio.currentSong()?.id === song.id"
-                        class="hover:bg-base-300 cursor-pointer group"
-                      >
-                        <td class="w-14 text-center">
-                          <span class="group-hover:hidden">{{ song.track_number }}</span>
-                          <button class="btn btn-ghost btn-xs hidden group-hover:inline-flex" (click)="playSong(song, albumGroup.songs)">▶</button>
-                        </td>
-                        <td><app-song-title [song]="song" /></td>
-                        @if (config.showDuration()) {
-                          <td class="w-20 text-right">{{ formatDuration(song.duration) }}</td>
-                        }
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
+              <app-tracklist
+                [songs]="albumGroup.songs"
+                [columns]="['duration']"
+                [showHeader]="false"
+                (songDoubleClick)="playSong($event, albumGroup.songs)"
+              />
             </div>
           }
         </div>
@@ -231,28 +183,12 @@
                   <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
                 </div>
               </div>
-              <div class="overflow-x-auto">
-                <table class="table table-sm w-full">
-                  <tbody>
-                    @for (song of albumGroup.songs; track song) {
-                      <tr
-                        (dblclick)="playSong(song, albumGroup.songs)"
-                        [class.bg-primary/10]="audio.currentSong()?.id === song.id"
-                        class="hover:bg-base-300 cursor-pointer group"
-                      >
-                        <td class="w-14 text-center">
-                          <span class="group-hover:hidden">{{ song.track_number }}</span>
-                          <button class="btn btn-ghost btn-xs hidden group-hover:inline-flex" (click)="playSong(song, albumGroup.songs)">▶</button>
-                        </td>
-                        <td><app-song-title [song]="song" /></td>
-                        @if (config.showDuration()) {
-                          <td class="w-20 text-right">{{ formatDuration(song.duration) }}</td>
-                        }
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
+              <app-tracklist
+                [songs]="albumGroup.songs"
+                [columns]="['duration']"
+                [showHeader]="false"
+                (songDoubleClick)="playSong($event, albumGroup.songs)"
+              />
             </div>
           }
         </div>
@@ -277,28 +213,12 @@
                   <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
                 </div>
               </div>
-              <div class="overflow-x-auto">
-                <table class="table table-sm w-full">
-                  <tbody>
-                    @for (song of albumGroup.songs; track song) {
-                      <tr
-                        (dblclick)="playSong(song, albumGroup.songs)"
-                        [class.bg-primary/10]="audio.currentSong()?.id === song.id"
-                        class="hover:bg-base-300 cursor-pointer group"
-                      >
-                        <td class="w-14 text-center">
-                          <span class="group-hover:hidden">{{ song.track_number }}</span>
-                          <button class="btn btn-ghost btn-xs hidden group-hover:inline-flex" (click)="playSong(song, albumGroup.songs)">▶</button>
-                        </td>
-                        <td><app-song-title [song]="song" /></td>
-                        @if (config.showDuration()) {
-                          <td class="w-20 text-right">{{ formatDuration(song.duration) }}</td>
-                        }
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
+              <app-tracklist
+                [songs]="albumGroup.songs"
+                [columns]="['duration']"
+                [showHeader]="false"
+                (songDoubleClick)="playSong($event, albumGroup.songs)"
+              />
             </div>
           }
         </div>
