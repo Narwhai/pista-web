@@ -89,6 +89,9 @@
                 @if (hasComposers()) {
                   <th>Composers</th>
                 }
+                @if (hasLyricists()) {
+                  <th>Lyricists</th>
+                }
                 <th class="w-20">Format</th>
                 <th class="w-20 text-right">Length</th>
               </tr>
@@ -125,6 +128,14 @@
                     <td class="text-sm whitespace-nowrap">
                       @for (composer of song.composers; track composer.id; let isLast = $last) {
                         <a class="link link-hover text-base-content/70" (click)="navigateToArtist(composer.name, $event)">{{ composer.name }}</a>
+                        @if (!isLast) {, }
+                      }
+                    </td>
+                  }
+                  @if (hasLyricists()) {
+                    <td class="text-sm whitespace-nowrap">
+                      @for (lyricist of song.lyricists; track lyricist.id; let isLast = $last) {
+                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(lyricist.name, $event)">{{ lyricist.name }}</a>
                         @if (!isLast) {, }
                       }
                     </td>

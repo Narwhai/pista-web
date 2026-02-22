@@ -145,6 +145,13 @@ export class AlbumViewComponent {
     return album.songs.some(song => song.composers && song.composers.length > 0);
   }
 
+  // Check if any song in the album has lyricists
+  hasLyricists(): boolean {
+    const album = this.album();
+    if (!album || !album.songs) return false;
+    return album.songs.some(song => song.lyricists && song.lyricists.length > 0);
+  }
+
   // Format artist array as clickable string
   formatArtistsList(artists: any[]): string {
     if (!artists || artists.length === 0) return '';

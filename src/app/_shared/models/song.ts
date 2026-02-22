@@ -11,6 +11,7 @@ export interface Song {
   producers?: Artist[];
   engineers?: Artist[];
   composers?: Artist[];
+  lyricists?: Artist[];
   disc_number?: number;
   total_discs?: number;
   original_date?: string;

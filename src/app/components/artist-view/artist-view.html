@@ -258,5 +258,51 @@
         </div>
       </section>
     }
+
+    @if (lyricistSongsByAlbum() && lyricistSongsByAlbum().length > 0) {
+      <section class="mb-12">
+        <h2 class="text-2xl font-bold mb-6">As Lyricist</h2>
+        <div class="flex flex-col gap-6">
+          @for (albumGroup of lyricistSongsByAlbum(); track albumGroup.albumId) {
+            <div class="card bg-base-200 p-6">
+              <div class="flex items-center gap-4 mb-4 pb-4 border-b border-base-300">
+                <img
+                  [src]="getFeaturedAlbumArtworkUrl(albumGroup.albumId)"
+                  (error)="$event.target.style.display='none'"
+                  class="w-36 h-36 object-cover rounded flex-shrink-0"
+                  alt=""
+                />
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-lg font-bold truncate">{{ albumGroup.primaryArtists }} - {{ albumGroup.albumName }}</h3>
+                  <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="table table-sm w-full">
+                  <tbody>
+                    @for (song of albumGroup.songs; track song) {
+                      <tr
+                        (dblclick)="playSong(song, albumGroup.songs)"
+                        [class.bg-primary/10]="audio.currentSong()?.id === song.id"
+                        class="hover:bg-base-300 cursor-pointer group"
+                      >
+                        <td class="w-14 text-center">
+                          <span class="group-hover:hidden">{{ song.track_number }}</span>
+                          <button class="btn btn-ghost btn-xs hidden group-hover:inline-flex" (click)="playSong(song, albumGroup.songs)">▶</button>
+                        </td>
+                        <td><app-song-title [song]="song" /></td>
+                        @if (config.showDuration()) {
+                          <td class="w-20 text-right">{{ formatDuration(song.duration) }}</td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
   </div>
 }
