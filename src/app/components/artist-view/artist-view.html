@@ -51,25 +51,7 @@
         <h2 class="text-2xl font-bold mb-6">Albums</h2>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
           @for (album of artist.albums; track album) {
-            <div class="card bg-base-200 hover:bg-base-300 cursor-pointer transition-colors" (click)="goToAlbum(album)">
-              <figure class="px-4 pt-4">
-                <img
-                  [src]="getAlbumArtworkUrl(album)"
-                  (error)="$event.target.style.display='none'"
-                  class="w-full aspect-square object-cover rounded"
-                  alt=""
-                />
-              </figure>
-              <div class="card-body p-4">
-                <h3 class="card-title text-sm font-bold truncate">{{ album.name }}</h3>
-                <div class="text-xs text-base-content/70">
-                  {{ album.year }} • {{ album.track_count }} tracks
-                </div>
-                @if (album.artists.length > 1) {
-                  <div class="text-xs text-base-content/70 mt-1 truncate">{{ formatArtistNames(album.artists) }}</div>
-                }
-              </div>
-            </div>
+            <app-album-card [album]="album" [showArtists]="true" />
           }
         </div>
       </section>

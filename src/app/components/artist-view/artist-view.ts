@@ -10,6 +10,7 @@ import { AudioService } from '../../services/audio';
 import { ViewConfigService } from '../../services/view-config';
 import { formatArtistNames } from '../../services/artist-utils';
 import { SongTitleComponent } from '../shared/song-title/song-title';
+import { AlbumCardComponent } from '../shared/album-card/album-card';
 import { TracklistComponent } from '../shared/tracklist/tracklist';
 
 interface ArtistWithAlbums extends Artist {

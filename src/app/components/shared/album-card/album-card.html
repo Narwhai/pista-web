@@ -1,0 +1,57 @@
+@if (variant === 'full') {
+  <!-- Full variant: Used in album grids -->
+  <div class="album-card card bg-base-200 hover:bg-base-300 cursor-pointer transition-all duration-200 group" (click)="onClick()">
+    <figure class="px-4 pt-4 relative">
+      <img
+        [src]="getArtworkUrl()"
+        (error)="$event.target.style.display='none'"
+        class="w-full aspect-square object-cover rounded"
+        alt=""
+      />
+      <!-- Play button overlay -->
+      <div class="play-overlay absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+        <button class="btn btn-circle btn-primary w-12 h-12 shadow-lg" (click)="onClick(); $event.stopPropagation()">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+          </svg>
+        </button>
+      </div>
+    </figure>
+    <div class="card-body p-4">
+      <h3 class="card-title text-sm font-bold truncate">{{ album.name }}</h3>
+      <div class="text-xs text-base-content/70">
+        {{ album.year }} • {{ album.track_count ?? album.songs?.length ?? 0 }} tracks
+      </div>
+      @if (showArtists && hasMultipleArtists()) {
+        <div class="text-xs text-base-content/70 mt-1 truncate">{{ formatArtistNames(album.artists) }}</div>
+      }
+    </div>
+  </div>
+} @else {
+  <!-- Compact variant: Used inline (e.g., section headers) -->
+  <div class="album-card-compact flex items-center gap-3 cursor-pointer hover:bg-base-200 p-2 rounded-lg transition-colors group" (click)="onClick()">
+    <div class="relative flex-shrink-0">
+      <img
+        [src]="getArtworkUrl()"
+        (error)="$event.target.style.display='none'"
+        class="w-12 h-12 object-cover rounded"
+        alt=""
+      />
+      <!-- Play button overlay -->
+      <div class="play-overlay-compact absolute inset-0 flex items-center justify-center bg-black/40 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-5 h-5 text-white">
+          <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+        </svg>
+      </div>
+    </div>
+    <div class="min-w-0 flex-1">
+      <h3 class="font-bold text-sm truncate">{{ album.name }}</h3>
+      <div class="text-xs text-base-content/70">
+        {{ album.year }}
+        @if (showArtists && hasMultipleArtists()) {
+          • {{ formatArtistNames(album.artists) }}
+        }
+      </div>
+    </div>
+  </div>
+}

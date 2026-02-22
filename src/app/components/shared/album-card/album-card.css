@@ -1,0 +1,25 @@
+/* Full variant - lift effect on hover */
+.album-card {
+  transform: translateY(0);
+}
+
+.album-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.15);
+}
+
+/* Play button overlay for full variant */
+.album-card .play-overlay {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 0.375rem;
+}
+
+/* Compact variant - no lift, just background change handled by Tailwind */
+.album-card-compact {
+  transform: none;
+}
+
+.album-card-compact:hover {
+  transform: none;
+  box-shadow: none;
+}
