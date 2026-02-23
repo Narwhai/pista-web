@@ -4,13 +4,12 @@ import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
 
 import { Artist } from '../../_shared/models/artist';
-import { Song } from '../../_shared/models/song';
+import { Song, CreditEntry } from '../../_shared/models/song';
 import { Album } from '../../_shared/models/album';
 import { AudioService } from '../../services/audio';
 import { ViewConfigService, ViewConfig } from '../../services/view-config';
 import { formatArtistNames } from '../../services/artist-utils';
 import { AlbumCardComponent } from '../shared/album-card/album-card';
-import { AlbumTracklistComponent } from '../shared/album-tracklist/album-tracklist';
 import { TracklistComponent } from '../shared/tracklist/tracklist';
 import { ViewControlsComponent } from '../view-controls/view-controls';
 
@@ -47,7 +46,7 @@ interface AlbumGroupHeader {
 @Component({
   selector: 'app-artist-view',
   standalone: true,
-  imports: [AlbumCardComponent, AlbumTracklistComponent, TracklistComponent, ViewControlsComponent],
+  imports: [AlbumCardComponent, TracklistComponent, ViewControlsComponent],
   templateUrl: './artist-view.html',
   styleUrl: './artist-view.css',
 })
@@ -62,11 +61,7 @@ export class ArtistViewComponent implements OnInit {
 
   // Component state
   artist = signal<ArtistWithAlbums | null>(null);
-  featuredSongs = signal<Song[]>([]);
-  producerSongs = signal<Song[]>([]);
-  engineerSongs = signal<Song[]>([]);
-  composerSongs = signal<Song[]>([]);
-  lyricistSongs = signal<Song[]>([]);
+  credits = signal<CreditEntry[]>([]);
   loading = signal(true);
 
   totalSongCount = computed(() => {
@@ -81,11 +76,7 @@ export class ArtistViewComponent implements OnInit {
 
   // View configs for each section
   albumsConfig: Signal<ViewConfig> = this.config.getConfig('artist-albums');
-  featuredConfig: Signal<ViewConfig> = this.config.getConfig('artist-featured');
-  producerConfig: Signal<ViewConfig> = this.config.getConfig('artist-producer');
-  engineerConfig: Signal<ViewConfig> = this.config.getConfig('artist-engineer');
-  composerConfig: Signal<ViewConfig> = this.config.getConfig('artist-composer');
-  lyricistConfig: Signal<ViewConfig> = this.config.getConfig('artist-lyricist');
+  creditsConfig: Signal<ViewConfig> = this.config.getConfig('artist-credits');
 
   // Helper method to sort songs based on config
   getSortedSongsForSection(songs: Song[], config: ViewConfig): Song[] {
@@ -128,11 +119,6 @@ export class ArtistViewComponent implements OnInit {
       return multiplier * comparison;
     });
   }
-
-  // Album grouping for composer section in Albums mode
-  composerAlbumGroups = computed(() => {
-    return this.getAlbumGroupsForSection(this.composerSongs(), this.composerConfig());
-  });
 
   // Helper to group albums by criteria for Albums mode
   private getAlbumGroupsForSection(songs: Song[], config: ViewConfig): AlbumGroupHeader[] {
@@ -297,63 +283,62 @@ export class ArtistViewComponent implements OnInit {
     }
   });
 
-  // Grouped and sorted song sections - each uses its own config
-  featuredSongsGrouped = computed(() => {
-    return this.groupAndSortSongs(this.featuredSongs(), this.featuredConfig());
+  // Credits section computed properties
+  creditsSongs = computed(() => {
+    return this.credits().map(entry => entry.song);
   });
 
-  producerSongsGrouped = computed(() => {
-    return this.groupAndSortSongs(this.producerSongs(), this.producerConfig());
+  creditsSongsFlat = computed(() => {
+    return this.getSortedSongsForSection(this.creditsSongs(), this.creditsConfig());
   });
 
-  engineerSongsGrouped = computed(() => {
-    return this.groupAndSortSongs(this.engineerSongs(), this.engineerConfig());
+  creditsSongsGrouped = computed(() => {
+    return this.groupAndSortSongs(this.creditsSongs(), this.creditsConfig());
   });
 
-  composerSongsGrouped = computed(() => {
-    return this.groupAndSortSongs(this.composerSongs(), this.composerConfig());
+  // Album groups for credits (for Albums mode)
+  creditsAlbumGroups = computed(() => {
+    return this.getAlbumGroupsForSection(this.creditsSongs(), this.creditsConfig());
   });
 
-  composerSongsFlat = computed(() => {
-    return this.getSortedSongsForSection(this.composerSongs(), this.composerConfig());
+  // Aggregate roles for each album in credits
+  creditsAlbumsWithRoles = computed(() => {
+    const albumGroups = this.creditsAlbumGroups();
+    const credits = this.credits();
+    
+    return albumGroups.map(group => ({
+      ...group,
+      albumGroups: group.albumGroups.map(albumGroup => {
+        // Collect all unique roles for this album
+        const allRoles = new Set<string>();
+        albumGroup.songs.forEach(song => {
+          const entry = credits.find(c => c.song.id === song.id);
+          entry?.roles.forEach(role => allRoles.add(role));
+        });
+        return {
+          ...albumGroup,
+          roles: Array.from(allRoles)
+        };
+      })
+    }));
   });
 
-  // Flat songs for other sections (for Songs mode)
-  featuredSongsFlat = computed(() => {
-    return this.getSortedSongsForSection(this.featuredSongs(), this.featuredConfig());
-  });
-
-  producerSongsFlat = computed(() => {
-    return this.getSortedSongsForSection(this.producerSongs(), this.producerConfig());
-  });
-
-  engineerSongsFlat = computed(() => {
-    return this.getSortedSongsForSection(this.engineerSongs(), this.engineerConfig());
-  });
-
-  lyricistSongsFlat = computed(() => {
-    return this.getSortedSongsForSection(this.lyricistSongs(), this.lyricistConfig());
-  });
-
-  // Album groups for other sections (for Albums mode)
-  featuredAlbumGroups = computed(() => {
-    return this.getAlbumGroupsForSection(this.featuredSongs(), this.featuredConfig());
-  });
-
-  producerAlbumGroups = computed(() => {
-    return this.getAlbumGroupsForSection(this.producerSongs(), this.producerConfig());
-  });
-
-  engineerAlbumGroups = computed(() => {
-    return this.getAlbumGroupsForSection(this.engineerSongs(), this.engineerConfig());
-  });
-
-  lyricistAlbumGroups = computed(() => {
-    return this.getAlbumGroupsForSection(this.lyricistSongs(), this.lyricistConfig());
-  });
-
-  lyricistSongsGrouped = computed(() => {
-    return this.groupAndSortSongs(this.lyricistSongs(), this.lyricistConfig());
+  // Map album groups to proper Album objects for album-card
+  creditsAlbumsForCards = computed(() => {
+    return this.creditsAlbumsWithRoles().map(group => ({
+      ...group,
+      albumGroups: group.albumGroups.map(albumGroup => ({
+        album: {
+          id: albumGroup.albumId,
+          name: albumGroup.albumName,
+          year: albumGroup.year,
+          artists: albumGroup.artists,
+          track_count: albumGroup.songs.length,
+          songs: albumGroup.songs
+        } as Album,
+        roles: albumGroup.roles
+      }))
+    }));
   });
 
   private groupAndSortSongs(songs: Song[], config: ViewConfig): SongGroup[] {
@@ -554,19 +539,8 @@ export class ArtistViewComponent implements OnInit {
       );
       this.artist.set(artist);
 
-      // Fetch featured songs
-      const featured = await firstValueFrom(
-        this.http.get<Song[]>(
-          `${this.apiUrl}/artists/${encodeURIComponent(artistName)}/featured-songs`
-        )
-      );
-      this.featuredSongs.set(featured || []);
-
-      // Load producer and engineer songs
-      await this.loadProducerSongs(artistName);
-      await this.loadEngineerSongs(artistName);
-      await this.loadComposerSongs(artistName);
-      await this.loadLyricistSongs(artistName);
+      // Load unified credits
+      await this.loadCredits(artistName);
     } catch (err) {
       console.error('Failed to load artist:', err);
       this.error.set('Failed to load artist information');
@@ -615,53 +589,16 @@ export class ArtistViewComponent implements OnInit {
     this.router.navigate(['/']);
   }
 
-  async loadProducerSongs(artistName: string) {
+  async loadCredits(artistName: string) {
     try {
-      const songs = await firstValueFrom(
-        this.http.get<Song[]>(`${this.apiUrl}/artists/${encodeURIComponent(artistName)}/as-producer`)
+      const credits = await firstValueFrom(
+        this.http.get<CreditEntry[]>(`${this.apiUrl}/artists/${encodeURIComponent(artistName)}/credits`)
       );
-      this.producerSongs.set(songs || []);
+      console.log('[artist-view] loadCredits:success', { count: credits?.length || 0 });
+      this.credits.set(credits || []);
     } catch (err) {
-      console.error('Failed to load producer songs:', err);
-      this.producerSongs.set([]);
-    }
-  }
-
-  async loadEngineerSongs(artistName: string) {
-    try {
-      const songs = await firstValueFrom(
-        this.http.get<Song[]>(`${this.apiUrl}/artists/${encodeURIComponent(artistName)}/as-engineer`)
-      );
-      this.engineerSongs.set(songs || []);
-    } catch (err) {
-      console.error('Failed to load engineer songs:', err);
-      this.engineerSongs.set([]);
-    }
-  }
-
-  async loadComposerSongs(artistName: string) {
-    try {
-      const songs = await firstValueFrom(
-        this.http.get<Song[]>(`${this.apiUrl}/artists/${encodeURIComponent(artistName)}/as-composer`)
-      );
-      this.composerSongs.set(songs || []);
-    } catch (err) {
-      console.error('Failed to load composer songs:', err);
-      this.composerSongs.set([]);
-    }
-  }
-
-  async loadLyricistSongs(artistName: string) {
-    console.log('[artist-view] loadLyricistSongs:start', { artistName });
-    try {
-      const songs = await firstValueFrom(
-        this.http.get<Song[]>(`${this.apiUrl}/artists/${encodeURIComponent(artistName)}/as-lyricist`)
-      );
-      console.log('[artist-view] loadLyricistSongs:success', { count: songs?.length || 0 });
-      this.lyricistSongs.set(songs || []);
-    } catch (err) {
-      console.error('Failed to load lyricist songs:', err);
-      this.lyricistSongs.set([]);
+      console.error('Failed to load credits:', err);
+      this.credits.set([]);
     }
   }
 }

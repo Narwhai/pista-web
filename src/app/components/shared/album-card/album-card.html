@@ -25,6 +25,13 @@
       @if (showArtists() && hasMultipleArtists()) {
         <div class="text-xs text-base-content/70 mt-1 truncate">{{ formatArtistNames(album().artists) }}</div>
       }
+      @if (tags() && tags().length > 0) {
+        <div class="flex flex-wrap gap-1 mt-2">
+          @for (tag of tags(); track tag) {
+            <span [class]="getBadgeClass(tag)">{{ tag }}</span>
+          }
+        </div>
+      }
     </div>
   </div>
 } @else {
@@ -52,6 +59,13 @@
           • {{ formatArtistNames(album().artists) }}
         }
       </div>
+      @if (tags() && tags().length > 0) {
+        <div class="flex flex-wrap gap-1 mt-1">
+          @for (tag of tags(); track tag) {
+            <span [class]="getBadgeClass(tag)">{{ tag }}</span>
+          }
+        </div>
+      }
     </div>
   </div>
 }

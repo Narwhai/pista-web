@@ -17,6 +17,7 @@ export class AlbumCardComponent {
   readonly variant = input<'full' | 'compact'>('full');
   readonly showArtists = input(false);
   readonly navigateOnClick = input(true);
+  readonly tags = input<string[]>([]);
 
   readonly albumClick = output<Album>();
 
@@ -51,5 +52,26 @@ export class AlbumCardComponent {
   hasMultipleArtists(): boolean {
     const album = this.album();
     return album.artists && album.artists.length > 1;
+  }
+
+  /**
+   * Gets the DaisyUI badge class for a role tag
+   */
+  getBadgeClass(tag: string): string {
+    const baseClass = 'badge badge-sm';
+    switch (tag.toLowerCase()) {
+      case 'producer':
+        return `${baseClass} badge-primary`;
+      case 'composer':
+        return `${baseClass} badge-secondary`;
+      case 'lyricist':
+        return `${baseClass} badge-accent`;
+      case 'engineer':
+        return `${baseClass} badge-neutral`;
+      case 'featured':
+        return `${baseClass} badge-ghost`;
+      default:
+        return `${baseClass} badge-ghost`;
+    }
   }
 }

@@ -188,6 +188,14 @@
                     }
                   </div>
                 }
+                <!-- Roles column for Credits section -->
+                @case ('roles') {
+                  <div class="whitespace-nowrap h-full flex items-center px-2 gap-1">
+                    @for (role of getRolesForSong(row.original); track role) {
+                      <span [class]="getRoleBadgeClass(role)">{{ formatRole(role) }}</span>
+                    }
+                  </div>
+                }
                 <!-- Default: just show value -->
                 @default {
                   <div class="whitespace-nowrap h-full flex items-center px-2">

@@ -24,7 +24,9 @@ import { AudioService } from '../../../services/audio';
 import { SongTitleComponent } from '../song-title/song-title';
 import { FormsModule } from '@angular/forms';
 
-export type TracklistColumn = 'cover' | 'album' | 'artist' | 'duration' | 'format' | 'producers' | 'engineers' | 'composers' | 'lyricists';
+import { CreditEntry } from '../../../_shared/models/song';
+
+export type TracklistColumn = 'cover' | 'album' | 'artist' | 'duration' | 'format' | 'producers' | 'engineers' | 'composers' | 'lyricists' | 'roles';
 
 @Component({
   selector: 'app-tracklist',
@@ -35,6 +37,7 @@ export type TracklistColumn = 'cover' | 'album' | 'artist' | 'duration' | 'forma
 })
 export class TracklistComponent {
   songs = input<Song[]>([]);
+  creditEntries = input<CreditEntry[]>([]);
   columns = input<TracklistColumn[]>(['cover', 'duration', 'format', 'producers', 'engineers', 'composers', 'lyricists']);
   showHeader = input(true);
   showTrackNumber = input(true);
@@ -307,6 +310,19 @@ export class TracklistComponent {
       });
     }
 
+    // Roles column - for Credits section
+    if (this.stableColumns().includes('roles')) {
+      defs.push({
+        id: 'roles',
+        header: 'Roles',
+        size: 120,
+        minSize: 80,
+        enableSorting: false,
+        enableResizing: true,
+        accessorFn: (row) => this.getRolesForSong(row),
+      });
+    }
+
     return defs;
   }
 
@@ -444,10 +460,49 @@ export class TracklistComponent {
   }
 
   isRoleColumn(columnId: string): boolean {
-    return ['producers', 'engineers', 'composers', 'lyricists'].includes(columnId);
+    return ['producers', 'engineers', 'composers', 'lyricists', 'roles'].includes(columnId);
   }
 
   hasRoleData(columnId: 'producers' | 'engineers' | 'composers' | 'lyricists'): boolean {
     return this.hasRoleDataComputed()[columnId];
+  }
+
+  /**
+   * Gets roles for a song from credit entries
+   */
+  getRolesForSong(song: Song): string[] {
+    const entries = this.creditEntries();
+    if (!entries || entries.length === 0) return [];
+    
+    const entry = entries.find(e => e.song.id === song.id);
+    return entry?.roles || [];
+  }
+
+  /**
+   * Gets the DaisyUI badge class for a role tag
+   */
+  getRoleBadgeClass(role: string): string {
+    const baseClass = 'badge badge-xs';
+    switch (role.toLowerCase()) {
+      case 'producer':
+        return `${baseClass} badge-primary`;
+      case 'composer':
+        return `${baseClass} badge-secondary`;
+      case 'lyricist':
+        return `${baseClass} badge-accent`;
+      case 'engineer':
+        return `${baseClass} badge-neutral`;
+      case 'featured':
+        return `${baseClass} badge-ghost`;
+      default:
+        return `${baseClass} badge-ghost`;
+    }
+  }
+
+  /**
+   * Format role for display (capitalize first letter)
+   */
+  formatRole(role: string): string {
+    return role.charAt(0).toUpperCase() + role.slice(1);
   }
 }

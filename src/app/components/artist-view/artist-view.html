@@ -66,27 +66,29 @@
       </section>
     }
 
-    @if (featuredSongsGrouped() && featuredSongsGrouped().length > 0) {
+    <!-- Unified Credits Section -->
+    @if (credits() && credits().length > 0) {
       <section class="mb-12 bg-base-200 p-6">
         <div class="flex items-center justify-between mb-6">
-          <h2 class="text-2xl font-bold">Featured On</h2>
+          <h2 class="text-2xl font-bold">Credits</h2>
           <app-view-controls
-            viewId="artist-featured"
-            [level]="featuredConfig().level"
+            viewId="artist-credits"
+            [level]="creditsConfig().level"
             [showLevelToggle]="true"
             [showGroupBy]="true"
             [showSortBy]="true"
           />
         </div>
-        @if (featuredConfig().level === 'song') {
+        @if (creditsConfig().level === 'song') {
           <!-- Songs mode: flat tracklist -->
-          @if (featuredConfig().groupBy === 'none') {
+          @if (creditsConfig().groupBy === 'none') {
             <!-- No grouping - single tracklist -->
             <div class="bg-base-100 p-4">
-              @if (featuredSongsFlat(); as songs) {
+              @if (creditsSongsFlat(); as songs) {
                 <app-tracklist
                   [songs]="songs"
-                  [columns]="['cover', 'album', 'duration']"
+                  [creditEntries]="credits()"
+                  [columns]="['cover', 'album', 'roles']"
                   [showHeader]="true"
                   [showTrackNumber]="false"
                   (songDoubleClick)="playSong($event, songs)"
@@ -96,12 +98,13 @@
           } @else {
             <!-- Grouped view -->
             <div class="flex flex-col gap-6">
-              @for (group of featuredSongsGrouped(); track group.key) {
+              @for (group of creditsSongsGrouped(); track group.key) {
                 <div class="bg-base-100 p-4">
                   <h3 class="text-lg font-semibold mb-3 text-base-content/80">{{ group.name }}</h3>
                   <app-tracklist
                     [songs]="group.songs"
-                    [columns]="['cover', 'album', 'duration']"
+                    [creditEntries]="credits()"
+                    [columns]="['cover', 'album', 'roles']"
                     [showHeader]="false"
                     [showTrackNumber]="false"
                     (songDoubleClick)="playSong($event, group.songs)"
@@ -111,321 +114,19 @@
             </div>
           }
         } @else {
-          <!-- Albums mode: album tracklists -->
+          <!-- Albums mode: album cards grid -->
           <div class="flex flex-col gap-6">
-            @for (group of featuredAlbumGroups(); track group.key) {
+            @for (group of creditsAlbumsForCards(); track group.key) {
               <div class="mb-4">
-                @if (group.name !== 'All Albums') {
+                @if (group.name !== 'All Albums' && group.name !== 'all') {
                   <h3 class="text-lg font-semibold mb-3 text-base-content/80">{{ group.name }}</h3>
                 }
-                <div class="flex flex-col gap-4">
-                  @for (albumGroup of group.albumGroups; track albumGroup.albumId) {
-                    <app-album-tracklist
-                      [albumId]="albumGroup.albumId"
-                      [albumName]="albumGroup.albumName"
-                      [artists]="albumGroup.artists"
-                      [year]="albumGroup.year"
-                      [songs]="albumGroup.songs"
-                      [columns]="['duration']"
-                      [navigateOnClick]="false"
-                      (songDoubleClick)="playSong($event, albumGroup.songs)"
-                      (playAlbum)="playAlbum($event)"
-                    />
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        }
-      </section>
-    }
-
-    @if (producerSongsGrouped() && producerSongsGrouped().length > 0) {
-      <section class="mb-12 bg-base-200 p-6">
-        <div class="flex items-center justify-between mb-6">
-          <h2 class="text-2xl font-bold">As Producer</h2>
-          <app-view-controls
-            viewId="artist-producer"
-            [level]="producerConfig().level"
-            [showLevelToggle]="true"
-            [showGroupBy]="true"
-            [showSortBy]="true"
-          />
-        </div>
-        @if (producerConfig().level === 'song') {
-          <!-- Songs mode: flat tracklist -->
-          @if (producerConfig().groupBy === 'none') {
-            <!-- No grouping - single tracklist -->
-            <div class="bg-base-100 p-4">
-              @if (producerSongsFlat(); as songs) {
-                <app-tracklist
-                  [songs]="songs"
-                  [columns]="['cover', 'album', 'duration']"
-                  [showHeader]="true"
-                  [showTrackNumber]="false"
-                  (songDoubleClick)="playSong($event, songs)"
-                />
-              }
-            </div>
-          } @else {
-            <!-- Grouped view -->
-            <div class="flex flex-col gap-6">
-              @for (group of producerSongsGrouped(); track group.key) {
-                <div class="bg-base-100 p-4">
-                  <h3 class="text-lg font-semibold mb-3 text-base-content/80">{{ group.name }}</h3>
-                  <app-tracklist
-                    [songs]="group.songs"
-                    [columns]="['cover', 'album', 'duration']"
-                    [showHeader]="false"
-                    [showTrackNumber]="false"
-                    (songDoubleClick)="playSong($event, group.songs)"
-                  />
-                </div>
-              }
-            </div>
-          }
-        } @else {
-          <!-- Albums mode: album tracklists -->
-          <div class="flex flex-col gap-6">
-            @for (group of producerAlbumGroups(); track group.key) {
-              <div class="mb-4">
-                @if (group.name !== 'All Albums') {
-                  <h3 class="text-lg font-semibold mb-3 text-base-content/80">{{ group.name }}</h3>
-                }
-                <div class="flex flex-col gap-4">
-                  @for (albumGroup of group.albumGroups; track albumGroup.albumId) {
-                    <app-album-tracklist
-                      [albumId]="albumGroup.albumId"
-                      [albumName]="albumGroup.albumName"
-                      [artists]="albumGroup.artists"
-                      [year]="albumGroup.year"
-                      [songs]="albumGroup.songs"
-                      [columns]="['duration']"
-                      [navigateOnClick]="false"
-                      (songDoubleClick)="playSong($event, albumGroup.songs)"
-                      (playAlbum)="playAlbum($event)"
-                    />
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        }
-      </section>
-    }
-
-    @if (engineerSongsGrouped() && engineerSongsGrouped().length > 0) {
-      <section class="mb-12 bg-base-200 p-6">
-        <div class="flex items-center justify-between mb-6">
-          <h2 class="text-2xl font-bold">As Engineer</h2>
-          <app-view-controls
-            viewId="artist-engineer"
-            [level]="engineerConfig().level"
-            [showLevelToggle]="true"
-            [showGroupBy]="true"
-            [showSortBy]="true"
-          />
-        </div>
-        @if (engineerConfig().level === 'song') {
-          <!-- Songs mode: flat tracklist -->
-          @if (engineerConfig().groupBy === 'none') {
-            <!-- No grouping - single tracklist -->
-            <div class="bg-base-100 p-4">
-              @if (engineerSongsFlat(); as songs) {
-                <app-tracklist
-                  [songs]="songs"
-                  [columns]="['cover', 'album', 'duration']"
-                  [showHeader]="true"
-                  [showTrackNumber]="false"
-                  (songDoubleClick)="playSong($event, songs)"
-                />
-              }
-            </div>
-          } @else {
-            <!-- Grouped view -->
-            <div class="flex flex-col gap-6">
-              @for (group of engineerSongsGrouped(); track group.key) {
-                <div class="bg-base-100 p-4">
-                  <h3 class="text-lg font-semibold mb-3 text-base-content/80">{{ group.name }}</h3>
-                  <app-tracklist
-                    [songs]="group.songs"
-                    [columns]="['cover', 'album', 'duration']"
-                    [showHeader]="false"
-                    [showTrackNumber]="false"
-                    (songDoubleClick)="playSong($event, group.songs)"
-                  />
-                </div>
-              }
-            </div>
-          }
-        } @else {
-          <!-- Albums mode: album tracklists -->
-          <div class="flex flex-col gap-6">
-            @for (group of engineerAlbumGroups(); track group.key) {
-              <div class="mb-4">
-                @if (group.name !== 'All Albums') {
-                  <h3 class="text-lg font-semibold mb-3 text-base-content/80">{{ group.name }}</h3>
-                }
-                <div class="flex flex-col gap-4">
-                  @for (albumGroup of group.albumGroups; track albumGroup.albumId) {
-                    <app-album-tracklist
-                      [albumId]="albumGroup.albumId"
-                      [albumName]="albumGroup.albumName"
-                      [artists]="albumGroup.artists"
-                      [year]="albumGroup.year"
-                      [songs]="albumGroup.songs"
-                      [columns]="['duration']"
-                      [navigateOnClick]="false"
-                      (songDoubleClick)="playSong($event, albumGroup.songs)"
-                      (playAlbum)="playAlbum($event)"
-                    />
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        }
-      </section>
-    }
-
-    @if (composerSongsGrouped() && composerSongsGrouped().length > 0) {
-      <section class="mb-12 bg-base-200 p-6">
-        <div class="flex items-center justify-between mb-6">
-          <h2 class="text-2xl font-bold">As Composer</h2>
-          <app-view-controls
-            viewId="artist-composer"
-            [level]="composerConfig().level"
-            [showLevelToggle]="true"
-            [showGroupBy]="true"
-            [showSortBy]="true"
-          />
-        </div>
-        @if (composerConfig().level === 'song') {
-          <!-- Songs mode: flat tracklist -->
-          @if (composerConfig().groupBy === 'none') {
-            <!-- No grouping - single tracklist -->
-            <div class="bg-base-100 p-4">
-            @if (composerSongsFlat(); as songs) {
-                <app-tracklist
-                  [songs]="songs"
-                  [columns]="['cover', 'album', 'duration']"
-                  [showHeader]="true"
-                  [showTrackNumber]="false"
-                  (songDoubleClick)="playSong($event, songs)"
-                />
-              }
-            </div>
-          } @else {
-            <!-- Grouped view -->
-            <div class="flex flex-col gap-6">
-              @for (group of composerSongsGrouped(); track group.key) {
-                <div class="bg-base-100 p-4">
-                  <h3 class="text-lg font-semibold mb-3 text-base-content/80">{{ group.name }}</h3>
-                  <app-tracklist
-                    [songs]="group.songs"
-                    [columns]="['cover', 'album', 'duration']"
-                    [showHeader]="false"
-                    [showTrackNumber]="false"
-                    (songDoubleClick)="playSong($event, group.songs)"
-                  />
-                </div>
-              }
-            </div>
-          }
-        } @else {
-          <!-- Albums mode: album tracklists -->
-          <div class="flex flex-col gap-6">
-            @for (group of composerAlbumGroups(); track group.key) {
-              <div class="mb-4">
-                @if (group.name !== 'All Albums') {
-                  <h3 class="text-lg font-semibold mb-3 text-base-content/80">{{ group.name }}</h3>
-                }
-                <div class="flex flex-col gap-4">
-                  @for (albumGroup of group.albumGroups; track albumGroup.albumId) {
-                    <app-album-tracklist
-                      [albumId]="albumGroup.albumId"
-                      [albumName]="albumGroup.albumName"
-                      [artists]="albumGroup.artists"
-                      [year]="albumGroup.year"
-                      [songs]="albumGroup.songs"
-                      [columns]="['duration']"
-                      [navigateOnClick]="false"
-                      (songDoubleClick)="playSong($event, albumGroup.songs)"
-                      (playAlbum)="playAlbum($event)"
-                    />
-                  }
-                </div>
-              </div>
-            }
-          </div>
-        }
-      </section>
-    }
-
-    @if (lyricistSongsGrouped() && lyricistSongsGrouped().length > 0) {
-      <section class="mb-12 bg-base-200 p-6">
-        <div class="flex items-center justify-between mb-6">
-          <h2 class="text-2xl font-bold">As Lyricist</h2>
-          <app-view-controls
-            viewId="artist-lyricist"
-            [level]="lyricistConfig().level"
-            [showLevelToggle]="true"
-            [showGroupBy]="true"
-            [showSortBy]="true"
-          />
-        </div>
-        @if (lyricistConfig().level === 'song') {
-          <!-- Songs mode: flat tracklist -->
-          @if (lyricistConfig().groupBy === 'none') {
-            <!-- No grouping - single tracklist -->
-            <div class="bg-base-100 p-4">
-              @if (lyricistSongsFlat(); as songs) {
-                <app-tracklist
-                  [songs]="songs"
-                  [columns]="['cover', 'album', 'duration']"
-                  [showHeader]="true"
-                  [showTrackNumber]="false"
-                  (songDoubleClick)="playSong($event, songs)"
-                />
-              }
-            </div>
-          } @else {
-            <!-- Grouped view -->
-            <div class="flex flex-col gap-6">
-              @for (group of lyricistSongsGrouped(); track group.key) {
-                <div class="bg-base-100 p-4">
-                  <h3 class="text-lg font-semibold mb-3 text-base-content/80">{{ group.name }}</h3>
-                  <app-tracklist
-                    [songs]="group.songs"
-                    [columns]="['cover', 'album', 'duration']"
-                    [showHeader]="false"
-                    [showTrackNumber]="false"
-                    (songDoubleClick)="playSong($event, group.songs)"
-                  />
-                </div>
-              }
-            </div>
-          }
-        } @else {
-          <!-- Albums mode: album tracklists -->
-          <div class="flex flex-col gap-6">
-            @for (group of lyricistAlbumGroups(); track group.key) {
-              <div class="mb-4">
-                @if (group.name !== 'All Albums') {
-                  <h3 class="text-lg font-semibold mb-3 text-base-content/80">{{ group.name }}</h3>
-                }
-                <div class="flex flex-col gap-4">
-                  @for (albumGroup of group.albumGroups; track albumGroup.albumId) {
-                    <app-album-tracklist
-                      [albumId]="albumGroup.albumId"
-                      [albumName]="albumGroup.albumName"
-                      [artists]="albumGroup.artists"
-                      [year]="albumGroup.year"
-                      [songs]="albumGroup.songs"
-                      [columns]="['duration']"
-                      [navigateOnClick]="false"
-                      (songDoubleClick)="playSong($event, albumGroup.songs)"
-                      (playAlbum)="playAlbum($event)"
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                  @for (albumGroup of group.albumGroups; track albumGroup.album.id) {
+                    <app-album-card
+                      [album]="albumGroup.album"
+                      [tags]="albumGroup.roles"
+                      [showArtists]="true"
                     />
                   }
                 </div>

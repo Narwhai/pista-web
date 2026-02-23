@@ -23,3 +23,20 @@ export interface Song {
   duration: number;
   created_at: string;
 }
+
+export interface CreditEntry {
+  song: Song;
+  roles: ('featured' | 'producer' | 'engineer' | 'composer' | 'lyricist')[];
+}
+
+export interface AlbumCredit {
+  album: {
+    id: number;
+    name: string;
+    year: number;
+    artists: Artist[];
+    genre?: string;
+  };
+  songs: Song[];
+  roles: ('featured' | 'producer' | 'engineer' | 'composer' | 'lyricist')[];
+}
