@@ -190,6 +190,31 @@ export class ViewConfigService {
     return mapping[groupBy];
   }
 
+  private normalizeGroupBy(value: string | undefined, level: ViewLevel, fallback: string): string {
+    if (!value) return fallback;
+    const normalized = value === 'album_artist' ? 'artist' : value;
+    const options = (level === 'album' ? ALBUM_GROUP_BY_OPTIONS : SONG_GROUP_BY_OPTIONS) as readonly string[];
+    return options.includes(normalized) ? normalized : fallback;
+  }
+
+  private normalizeSortBy(value: string | undefined, level: ViewLevel, fallback: string): string {
+    if (!value) return fallback;
+    const normalized = value === 'album_artist' ? 'artist' : value;
+    const options = (level === 'album' ? ALBUM_SORT_BY_OPTIONS : SONG_SORT_BY_OPTIONS) as readonly string[];
+    return options.includes(normalized) ? normalized : fallback;
+  }
+
+  private normalizeConfig(raw: Partial<ViewConfig>): ViewConfig {
+    const level: ViewLevel = raw.level === 'song' || raw.level === 'album' ? raw.level : 'album';
+    const defaults = level === 'album' ? DEFAULT_ALBUM_CONFIG : DEFAULT_SONG_CONFIG;
+    return {
+      level,
+      groupBy: this.normalizeGroupBy(raw.groupBy, level, defaults.groupBy),
+      sortBy: this.normalizeSortBy(raw.sortBy, level, defaults.sortBy),
+      sortDirection: raw.sortDirection === 'desc' ? 'desc' : 'asc',
+    };
+  }
+
   private mapSortByToLegacy(sortBy: string, level: ViewLevel): SortBy {
     const mapping: Record<string, SortBy> = {
       'artist': 'album_artist',
@@ -333,11 +358,7 @@ export class ViewConfigService {
         const parsed = JSON.parse(stored);
         // Pre-populate any existing configs
         Object.entries(parsed).forEach(([viewId, config]) => {
-          const loadedConfig = config as ViewConfig;
-          // Ensure sortDirection has a default for old configs
-          if (!loadedConfig.sortDirection) {
-            loadedConfig.sortDirection = 'asc';
-          }
+          const loadedConfig = this.normalizeConfig(config as Partial<ViewConfig>);
           const configSignal = signal<ViewConfig>(loadedConfig);
           this.configSignals.set(viewId, configSignal);
           this.configs.set(viewId, configSignal.asReadonly());
@@ -354,12 +375,7 @@ export class ViewConfigService {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed[viewId]) {
-          const config = parsed[viewId] as ViewConfig;
-          // Ensure sortDirection has a default for old configs
-          if (!config.sortDirection) {
-            config.sortDirection = 'asc';
-          }
-          return config;
+          return this.normalizeConfig(parsed[viewId] as Partial<ViewConfig>);
         }
       }
     } catch (e) {

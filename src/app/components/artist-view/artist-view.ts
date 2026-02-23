@@ -11,6 +11,7 @@ import { ViewConfigService, ViewConfig } from '../../services/view-config';
 import { formatArtistNames } from '../../services/artist-utils';
 import { AlbumCardComponent } from '../shared/album-card/album-card';
 import { AlbumTracklistComponent } from '../shared/album-tracklist/album-tracklist';
+import { TracklistComponent } from '../shared/tracklist/tracklist';
 import { ViewControlsComponent } from '../view-controls/view-controls';
 
 interface ArtistWithAlbums extends Artist {
@@ -28,10 +29,25 @@ interface SongGroup {
   artists?: Artist[];
 }
 
+// Types for Albums mode grouping
+interface AlbumGroupInfo {
+  albumId: number;
+  albumName: string;
+  artists: Artist[];
+  year: number;
+  songs: Song[];
+}
+
+interface AlbumGroupHeader {
+  key: string;
+  name: string;
+  albumGroups: AlbumGroupInfo[];
+}
+
 @Component({
   selector: 'app-artist-view',
   standalone: true,
-  imports: [AlbumCardComponent, AlbumTracklistComponent, ViewControlsComponent],
+  imports: [AlbumCardComponent, AlbumTracklistComponent, TracklistComponent, ViewControlsComponent],
   templateUrl: './artist-view.html',
   styleUrl: './artist-view.css',
 })
@@ -70,6 +86,185 @@ export class ArtistViewComponent implements OnInit {
   engineerConfig: Signal<ViewConfig> = this.config.getConfig('artist-engineer');
   composerConfig: Signal<ViewConfig> = this.config.getConfig('artist-composer');
   lyricistConfig: Signal<ViewConfig> = this.config.getConfig('artist-lyricist');
+
+  // Helper method to sort songs based on config
+  getSortedSongsForSection(songs: Song[], config: ViewConfig): Song[] {
+    if (!songs || songs.length === 0) return [];
+    
+    const sorted = [...songs];
+    const { sortBy, sortDirection } = config;
+    const multiplier = sortDirection === 'desc' ? -1 : 1;
+
+    return sorted.sort((a, b) => {
+      let comparison = 0;
+      switch (sortBy) {
+        case 'title':
+          comparison = (a.title || '').localeCompare(b.title || '');
+          break;
+        case 'artist':
+          const artistA = formatArtistNames(a.primary_artists || []);
+          const artistB = formatArtistNames(b.primary_artists || []);
+          comparison = artistA.localeCompare(artistB);
+          break;
+        case 'album':
+          comparison = (a.album || '').localeCompare(b.album || '');
+          if (comparison === 0) {
+            comparison = a.track_number - b.track_number;
+          }
+          break;
+        case 'year':
+          comparison = (a.year || 0) - (b.year || 0);
+          break;
+        case 'duration':
+          comparison = (a.duration || 0) - (b.duration || 0);
+          break;
+        default:
+          // Default to album + track number
+          comparison = (a.album || '').localeCompare(b.album || '');
+          if (comparison === 0) {
+            comparison = a.track_number - b.track_number;
+          }
+      }
+      return multiplier * comparison;
+    });
+  }
+
+  // Album grouping for composer section in Albums mode
+  composerAlbumGroups = computed(() => {
+    return this.getAlbumGroupsForSection(this.composerSongs(), this.composerConfig());
+  });
+
+  // Helper to group albums by criteria for Albums mode
+  private getAlbumGroupsForSection(songs: Song[], config: ViewConfig): AlbumGroupHeader[] {
+    if (!songs || songs.length === 0) return [];
+
+    const { groupBy, sortBy, sortDirection } = config;
+    const multiplier = sortDirection === 'desc' ? -1 : 1;
+
+    // Group songs by album first
+    const albumMap = new Map<number, Song[]>();
+    songs.forEach(song => {
+      if (!albumMap.has(song.album_id)) {
+        albumMap.set(song.album_id, []);
+      }
+      albumMap.get(song.album_id)!.push(song);
+    });
+
+    // Create album groups with metadata
+    interface AlbumInfo {
+      albumId: number;
+      albumName: string;
+      artists: Artist[];
+      year: number;
+      genre?: string;
+      songs: Song[];
+      groupKey: string;
+    }
+
+    const albums: AlbumInfo[] = [];
+    albumMap.forEach((albumSongs, albumId) => {
+      const firstSong = albumSongs[0];
+      // Sort songs by track number
+      const sortedSongs = [...albumSongs].sort((a, b) => a.track_number - b.track_number);
+
+      let groupKey = 'all';
+      switch (groupBy) {
+        case 'artist':
+          groupKey = formatArtistNames(firstSong.primary_artists || []);
+          break;
+        case 'year':
+          groupKey = (firstSong.year || 0).toString();
+          break;
+        case 'genre':
+          groupKey = firstSong.genre || 'Unknown Genre';
+          break;
+        case 'release_type':
+          groupKey = 'Album'; // Could be enhanced with actual release type data
+          break;
+        default:
+          groupKey = 'All Albums';
+      }
+
+      albums.push({
+        albumId,
+        albumName: firstSong.album || 'Unknown Album',
+        artists: firstSong.primary_artists || [],
+        year: firstSong.year || 0,
+        genre: firstSong.genre,
+        songs: sortedSongs,
+        groupKey
+      });
+    });
+
+    // Group albums by the groupKey
+    const groupMap = new Map<string, AlbumGroupInfo[]>();
+    albums.forEach(album => {
+      if (!groupMap.has(album.groupKey)) {
+        groupMap.set(album.groupKey, []);
+      }
+      groupMap.get(album.groupKey)!.push({
+        albumId: album.albumId,
+        albumName: album.albumName,
+        artists: album.artists,
+        year: album.year,
+        songs: album.songs
+      });
+    });
+
+    // Convert to final structure
+    const result: AlbumGroupHeader[] = [];
+    groupMap.forEach((albumGroups, key) => {
+      // Sort albums within group
+      albumGroups.sort((a, b) => {
+        let comparison = 0;
+        switch (sortBy) {
+          case 'artist':
+            const artistA = formatArtistNames(a.artists || []);
+            const artistB = formatArtistNames(b.artists || []);
+            comparison = artistA.localeCompare(artistB);
+            break;
+          case 'year':
+            comparison = a.year - b.year;
+            break;
+          case 'track_count':
+            comparison = a.songs.length - b.songs.length;
+            break;
+          case 'duration':
+            const durA = a.songs.reduce((sum, s) => sum + (s.duration || 0), 0);
+            const durB = b.songs.reduce((sum, s) => sum + (s.duration || 0), 0);
+            comparison = durA - durB;
+            break;
+          default:
+            comparison = a.year - b.year;
+        }
+        return multiplier * comparison;
+      });
+
+      // Generate display name
+      let displayName = key;
+      if (groupBy === 'year') {
+        displayName = key === '0' ? 'Unknown Year' : key;
+      }
+
+      result.push({
+        key,
+        name: displayName,
+        albumGroups
+      });
+    });
+
+    // Sort groups
+    result.sort((a, b) => {
+      if (groupBy === 'year') {
+        const yearA = a.key === '0' ? 0 : parseInt(a.key, 10);
+        const yearB = b.key === '0' ? 0 : parseInt(b.key, 10);
+        return multiplier * (yearA - yearB);
+      }
+      return multiplier * a.name.localeCompare(b.name);
+    });
+
+    return result;
+  }
 
   // Sorted albums based on config
   sortedAlbums = computed(() => {
@@ -117,6 +312,10 @@ export class ArtistViewComponent implements OnInit {
 
   composerSongsGrouped = computed(() => {
     return this.groupAndSortSongs(this.composerSongs(), this.composerConfig());
+  });
+
+  composerSongsFlat = computed(() => {
+    return this.getSortedSongsForSection(this.composerSongs(), this.composerConfig());
   });
 
   lyricistSongsGrouped = computed(() => {
@@ -419,10 +618,12 @@ export class ArtistViewComponent implements OnInit {
   }
 
   async loadLyricistSongs(artistName: string) {
+    console.log('[artist-view] loadLyricistSongs:start', { artistName });
     try {
       const songs = await firstValueFrom(
         this.http.get<Song[]>(`${this.apiUrl}/artists/${encodeURIComponent(artistName)}/as-lyricist`)
       );
+      console.log('[artist-view] loadLyricistSongs:success', { count: songs?.length || 0 });
       this.lyricistSongs.set(songs || []);
     } catch (err) {
       console.error('Failed to load lyricist songs:', err);

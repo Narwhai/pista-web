@@ -1,125 +1,219 @@
-<div class="overflow-x-auto">
-  <table class="table table-sm w-full">
-    @if (showHeader) {
-      <thead>
-        <tr class="text-base-content/70">
-          @if (showTrackNumber) {
-            <th class="w-14 text-center">#</th>
-          }
-          <th>Title</th>
-          @for (column of columns; track column) {
-            @switch (column) {
-              @case ('duration') {
-                <th class="w-20 text-right">Length</th>
-              }
-              @case ('format') {
-                <th class="w-20">Format</th>
-              }
-              @case ('producers') {
-                @if (hasRoleData('producers')) {
-                  <th>Producers</th>
-                }
-              }
-              @case ('engineers') {
-                @if (hasRoleData('engineers')) {
-                  <th>Engineers</th>
-                }
-              }
-              @case ('composers') {
-                @if (hasRoleData('composers')) {
-                  <th>Composers</th>
-                }
-              }
-              @case ('lyricists') {
-                @if (hasRoleData('lyricists')) {
-                  <th>Lyricists</th>
-                }
-              }
+<div class="overflow-x-auto" (click)="onContainerClick($event)">
+  <!-- Column Controls -->
+  <div class="flex justify-end mb-2">
+    <div class="dropdown dropdown-end" [class.dropdown-open]="showColumnMenu()" #columnMenu>
+      <button
+        class="btn btn-ghost btn-xs"
+        (click)="toggleColumnMenu($event)"
+        tabindex="0"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+        </svg>
+        Columns
+      </button>
+      <div class="dropdown-content z-[50] menu p-2 shadow bg-base-100 rounded-box w-56 mt-1">
+          <div class="text-xs font-semibold text-base-content/50 uppercase px-2 py-1">Toggle Columns</div>
+          @for (column of allLeafColumns(); track column.id) {
+            @if (column.id !== 'trackNumber' && column.id !== 'title') {
+              <div class="form-control">
+                <label class="label cursor-pointer py-1">
+                  <span class="label-text text-sm">{{ column.columnDef.header }}</span>
+                  <input
+                    type="checkbox"
+                    class="checkbox checkbox-sm"
+                    [checked]="column.getIsVisible()"
+                    (change)="column.toggleVisibility()"
+                  />
+                </label>
+              </div>
             }
           }
-        </tr>
+          <div class="divider my-1"></div>
+          <button
+            class="btn btn-ghost btn-xs w-full"
+            (click)="resetColumnSizing(); showColumnMenu.set(false)"
+          >
+            Reset Column Sizes
+          </button>
+        </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <table class="table table-sm w-full table-fixed">
+    @if (showHeader()) {
+      <thead>
+        @for (headerGroup of headerGroups(); track headerGroup.id) {
+          <tr class="text-base-content/70 h-10">
+            @for (header of headerGroup.headers; track header.id) {
+              <th
+                class="whitespace-nowrap relative select-none px-2"
+                [style.width.px]="header.getSize()"
+                [class.cursor-pointer]="header.column.getCanSort()"
+                [class.cursor-col-resize]="header.column.getIsResizing()"
+                (click)="header.column.getCanSort() ? header.column.toggleSorting(undefined, $event.ctrlKey || $event.metaKey) : null"
+              >
+                <div class="flex items-center justify-between h-full">
+                  <span class="flex items-center gap-1">
+                    @if (header.isPlaceholder) {
+                      <span></span>
+                    } @else {
+                      <span>{{ header.column.columnDef.header }}</span>
+                    }
+                    <!-- Sort indicator -->
+                    @if (header.column.getIsSorted() === 'asc') {
+                      <svg class="w-3 h-3 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" />
+                      </svg>
+                    } @else if (header.column.getIsSorted() === 'desc') {
+                      <svg class="w-3 h-3 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    }
+                  </span>
+
+                  <!-- Resize handle -->
+                  @if (header.column.getCanResize()) {
+                    <div
+                      class="absolute right-0 top-0 h-full w-1 cursor-col-resize select-none touch-none hover:bg-primary/50"
+                      [class.bg-primary]="header.column.getIsResizing()"
+                      (mousedown)="header.getResizeHandler()($event)"
+                      (touchstart)="header.getResizeHandler()($event)"
+                    ></div>
+                  }
+                </div>
+              </th>
+            }
+          </tr>
+        }
       </thead>
     }
     <tbody>
-      @for (song of songs; track song.id; let i = $index) {
+      @for (row of rows(); track row.id) {
         <tr
-          (click)="onRowClick(song)"
-          (dblclick)="onRowDoubleClick(song)"
-          [class.bg-primary/10]="isCurrentSong(song)"
-          class="hover:bg-base-200 cursor-pointer group"
+          (click)="onRowClick(row.original)"
+          (dblclick)="onRowDoubleClick(row.original)"
+          [class.bg-primary/10]="isCurrentSong(row.original)"
+          class="hover:bg-base-200 cursor-pointer group h-10"
         >
-          @if (showTrackNumber) {
-            <td class="text-center relative h-10">
-              <span class="group-hover:opacity-0 transition-opacity">{{ song.track_number || i + 1 }}</span>
-              <button
-                class="btn btn-ghost btn-xs absolute inset-0 m-auto opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0 min-h-0 flex items-center justify-center"
-                (click)="onRowDoubleClick(song); $event.stopPropagation()"
-              >
-                ▶
-              </button>
+          @for (cell of row.getVisibleCells(); track cell.id) {
+            <td
+              [style.width.px]="cell.column.getSize()"
+              class="whitespace-nowrap overflow-hidden p-0 h-10"
+            >
+              @switch (cell.column.id) {
+                <!-- Track Number -->
+                @case ('trackNumber') {
+                  <div class="text-left relative h-full whitespace-nowrap pl-2 pr-1 group/cell flex items-center">
+                    <span class="group-hover/cell:opacity-0 transition-opacity">{{ cell.getValue() || $index + 1 }}</span>
+                    <button
+                      class="btn btn-ghost btn-xs absolute left-0 top-0 opacity-0 group-hover/cell:opacity-100 transition-opacity w-full h-full p-0 min-h-0 flex items-center justify-start pl-2"
+                      (click)="onPlayButtonClick(row.original, $event)"
+                    >
+                      ▶
+                    </button>
+                  </div>
+                }
+                <!-- Cover Image -->
+                @case ('cover') {
+                  <div class="w-auto p-0 h-full whitespace-nowrap flex items-center">
+                    <img
+                      [src]="getSongAlbumArtworkUrl(row.original.album_id)"
+                      (error)="$event.target.style.display='none'"
+                      class="h-full w-auto object-contain"
+                      alt=""
+                    />
+                  </div>
+                }
+                <!-- Title -->
+                @case ('title') {
+                  <div class="whitespace-nowrap overflow-hidden text-ellipsis h-full flex items-center px-2">
+                    <app-song-title [song]="row.original" />
+                  </div>
+                }
+                <!-- Album -->
+                @case ('album') {
+                  <div class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2">
+                    @if (cell.getValue()) {
+                      <a class="link link-hover text-base-content/70" (click)="navigateToAlbum(row.original.album_id, $event)">{{ cell.getValue() }}</a>
+                    }
+                  </div>
+                }
+                <!-- Duration -->
+                @case ('duration') {
+                  <div class="text-right whitespace-nowrap h-full flex items-center justify-end px-2">
+                    {{ formatDuration(row.original.duration) }}
+                  </div>
+                }
+                <!-- Format -->
+                @case ('format') {
+                  <div class="whitespace-nowrap h-full flex items-center px-2">
+                    {{ cell.getValue() }}
+                  </div>
+                }
+                <!-- Role columns: Producers -->
+                @case ('producers') {
+                  <div class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2">
+                    @for (producer of row.original.producers || []; track producer.id; let isLast = $last) {
+                      <a class="link link-hover text-base-content/70" (click)="navigateToArtist(producer.name, $event)">{{ producer.name }}</a>
+                      @if (!isLast) {, }
+                    }
+                  </div>
+                }
+                <!-- Role columns: Engineers -->
+                @case ('engineers') {
+                  <div class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2">
+                    @for (engineer of row.original.engineers || []; track engineer.id; let isLast = $last) {
+                      <a class="link link-hover text-base-content/70" (click)="navigateToArtist(engineer.name, $event)">{{ engineer.name }}</a>
+                      @if (!isLast) {, }
+                    }
+                  </div>
+                }
+                <!-- Role columns: Composers -->
+                @case ('composers') {
+                  <div class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2">
+                    @for (composer of row.original.composers || []; track composer.id; let isLast = $last) {
+                      <a class="link link-hover text-base-content/70" (click)="navigateToArtist(composer.name, $event)">{{ composer.name }}</a>
+                      @if (!isLast) {, }
+                    }
+                  </div>
+                }
+                <!-- Role columns: Lyricists -->
+                @case ('lyricists') {
+                  <div class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2">
+                    @for (lyricist of row.original.lyricists || []; track lyricist.id; let isLast = $last) {
+                      <a class="link link-hover text-base-content/70" (click)="navigateToArtist(lyricist.name, $event)">{{ lyricist.name }}</a>
+                      @if (!isLast) {, }
+                    }
+                  </div>
+                }
+                <!-- Default: just show value -->
+                @default {
+                  <div class="whitespace-nowrap h-full flex items-center px-2">
+                    {{ cell.getValue() }}
+                  </div>
+                }
+              }
             </td>
-          }
-          <td><app-song-title [song]="song" /></td>
-          @for (column of columns; track column) {
-            @switch (column) {
-              @case ('duration') {
-                <td class="text-right">{{ formatDuration(song.duration) }}</td>
-              }
-              @case ('format') {
-                <td>{{ getFileFormat(song.path) }}</td>
-              }
-              @case ('producers') {
-                @if (hasRoleData('producers')) {
-                  <td class="text-sm whitespace-nowrap">
-                    @if (song.producers && song.producers.length > 0) {
-                      @for (producer of song.producers; track producer.id; let isLast = $last) {
-                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(producer.name, $event)">{{ producer.name }}</a>
-                        @if (!isLast) {, }
-                      }
-                    }
-                  </td>
-                }
-              }
-              @case ('engineers') {
-                @if (hasRoleData('engineers')) {
-                  <td class="text-sm whitespace-nowrap">
-                    @if (song.engineers && song.engineers.length > 0) {
-                      @for (engineer of song.engineers; track engineer.id; let isLast = $last) {
-                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(engineer.name, $event)">{{ engineer.name }}</a>
-                        @if (!isLast) {, }
-                      }
-                    }
-                  </td>
-                }
-              }
-              @case ('composers') {
-                @if (hasRoleData('composers')) {
-                  <td class="text-sm whitespace-nowrap">
-                    @if (song.composers && song.composers.length > 0) {
-                      @for (composer of song.composers; track composer.id; let isLast = $last) {
-                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(composer.name, $event)">{{ composer.name }}</a>
-                        @if (!isLast) {, }
-                      }
-                    }
-                  </td>
-                }
-              }
-              @case ('lyricists') {
-                @if (hasRoleData('lyricists')) {
-                  <td class="text-sm whitespace-nowrap">
-                    @if (song.lyricists && song.lyricists.length > 0) {
-                      @for (lyricist of song.lyricists; track lyricist.id; let isLast = $last) {
-                        <a class="link link-hover text-base-content/70" (click)="navigateToArtist(lyricist.name, $event)">{{ lyricist.name }}</a>
-                        @if (!isLast) {, }
-                      }
-                    }
-                  </td>
-                }
-              }
-            }
           }
         </tr>
       }
     </tbody>
   </table>
+
+  <!-- Empty state -->
+  @if (songs().length === 0) {
+    <div class="text-center py-8 text-base-content/50">
+      No songs to display
+    </div>
+  }
+
+  <!-- Multi-sort hint -->
+  <div class="text-xs text-base-content/40 mt-2 flex items-center gap-1">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3 h-3">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+    </svg>
+    Hold Ctrl/Cmd + click to multi-sort
+  </div>
 </div>

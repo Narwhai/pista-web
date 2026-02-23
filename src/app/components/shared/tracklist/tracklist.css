@@ -1,3 +1,38 @@
 /* Tracklist component styles */
 /* Hover and play button states are handled via Tailwind classes in the template */
-/* This file is available for any custom styles needed in the future */
+
+/* Ensure consistent row height - 40px exactly */
+table tbody tr {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+}
+
+table tbody tr td {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Ensure cover images don't expand row height */
+table tbody tr td img {
+  max-height: 40px !important;
+  height: 40px !important;
+}
+
+/* Header row height consistency */
+table thead tr {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+}
+
+table thead tr th {
+  height: 40px !important;
+  min-height: 40px !important;
+  max-height: 40px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
