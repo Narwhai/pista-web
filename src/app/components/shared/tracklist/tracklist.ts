@@ -128,12 +128,12 @@ export class TracklistComponent {
 
     effect(() => {
       const state = debugState();
-      console.log('[tracklist] input songs', {
-        count: state.count,
-        columns: state.columns.split('|').filter(Boolean),
-        showHeader: state.showHeader,
-        showTrackNumber: state.showTrackNumber,
-      });
+      // console.log('[tracklist] input songs', {
+      //   count: state.count,
+      //   columns: state.columns.split('|').filter(Boolean),
+      //   showHeader: state.showHeader,
+      //   showTrackNumber: state.showTrackNumber,
+      // });
     });
 
     effect(() => {

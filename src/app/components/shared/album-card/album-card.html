@@ -1,4 +1,4 @@
-@if (variant === 'full') {
+@if (variant() === 'full') {
   <!-- Full variant: Used in album grids -->
   <div class="album-card card bg-base-200 hover:bg-base-300 cursor-pointer transition-all duration-200 group" (click)="onClick()">
     <figure class="px-4 pt-4 relative">
@@ -18,12 +18,12 @@
       </div>
     </figure>
     <div class="card-body p-4">
-      <h3 class="card-title text-sm font-bold truncate">{{ album.name }}</h3>
+      <h3 class="card-title text-sm font-bold truncate">{{ album().name }}</h3>
       <div class="text-xs text-base-content/70">
-        {{ album.year }} • {{ album.track_count ?? 0 }} tracks
+        {{ album().year }} • {{ album().track_count ?? 0 }} tracks
       </div>
-      @if (showArtists && hasMultipleArtists()) {
-        <div class="text-xs text-base-content/70 mt-1 truncate">{{ formatArtistNames(album.artists) }}</div>
+      @if (showArtists() && hasMultipleArtists()) {
+        <div class="text-xs text-base-content/70 mt-1 truncate">{{ formatArtistNames(album().artists) }}</div>
       }
     </div>
   </div>
@@ -45,11 +45,11 @@
       </div>
     </div>
     <div class="min-w-0 flex-1">
-      <h3 class="font-bold text-sm truncate">{{ album.name }}</h3>
+      <h3 class="font-bold text-sm truncate">{{ album().name }}</h3>
       <div class="text-xs text-base-content/70">
-        {{ album.year }}
-        @if (showArtists && hasMultipleArtists()) {
-          • {{ formatArtistNames(album.artists) }}
+        {{ album().year }}
+        @if (showArtists() && hasMultipleArtists()) {
+          • {{ formatArtistNames(album().artists) }}
         }
       </div>
     </div>

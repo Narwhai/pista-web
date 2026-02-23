@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { Song } from '../../../_shared/models/song';
 import { Artist } from '../../../_shared/models/artist';
@@ -10,7 +10,7 @@ import { Artist } from '../../../_shared/models/artist';
   styleUrl: './song-title.css'
 })
 export class SongTitleComponent {
-  @Input() song!: Song;
+  readonly song = input.required<Song>();
 
   constructor(private router: Router) {}
 
@@ -18,12 +18,13 @@ export class SongTitleComponent {
    * Gets unique featured artists (excluding those in primary)
    */
   getUniqueFeaturedArtists(): Artist[] {
-    if (!this.song.featured_artists || this.song.featured_artists.length === 0) {
+    const song = this.song();
+    if (!song.featured_artists || song.featured_artists.length === 0) {
       return [];
     }
 
-    const primaryIds = new Set(this.song.primary_artists?.map((a: Artist) => a.id) || []);
-    return this.song.featured_artists.filter((a: Artist) => !primaryIds.has(a.id));
+    const primaryIds = new Set(song.primary_artists?.map((a: Artist) => a.id) || []);
+    return song.featured_artists.filter((a: Artist) => !primaryIds.has(a.id));
   }
 
   /**
@@ -40,7 +41,7 @@ export class SongTitleComponent {
    * This prevents duplication like "Flowers (feat. Father) (feat. Father)"
    */
   getCleanTitle(): string {
-    let title = this.song.title;
+    let title = this.song().title;
     
     // Only clean if we have featured artists to display
     const featuredArtists = this.getUniqueFeaturedArtists();

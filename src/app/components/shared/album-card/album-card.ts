@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Output, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { Album } from '../../../_shared/models/album';
 import { formatArtistNames } from '../../../services/artist-utils';
@@ -11,10 +11,10 @@ import { formatArtistNames } from '../../../services/artist-utils';
   styleUrl: './album-card.css'
 })
 export class AlbumCardComponent {
-  @Input({ required: true }) album!: Album;
-  @Input() variant: 'full' | 'compact' = 'full';
-  @Input() showArtists = false;
-  @Input() navigateOnClick = true;
+  readonly album = input.required<Album>();
+  readonly variant = input<'full' | 'compact'>('full');
+  readonly showArtists = input(false);
+  readonly navigateOnClick = input(true);
 
   @Output() albumClick = new EventEmitter<Album>();
 
@@ -29,7 +29,7 @@ export class AlbumCardComponent {
    * Gets the artwork URL for the album
    */
   getArtworkUrl(): string {
-    const albumId = this.album.id;
+    const albumId = this.album().id;
     return `http://localhost:8080/api/album-artwork/${albumId}`;
   }
 
@@ -37,10 +37,11 @@ export class AlbumCardComponent {
    * Handles card click - emits event and optionally navigates
    */
   onClick(): void {
-    this.albumClick.emit(this.album);
+    const album = this.album();
+    this.albumClick.emit(album);
 
-    if (this.navigateOnClick && this.album.id) {
-      this.router.navigate(['/album', this.album.id]);
+    if (this.navigateOnClick() && album.id) {
+      this.router.navigate(['/album', album.id]);
     }
   }
 
@@ -48,6 +49,7 @@ export class AlbumCardComponent {
    * Checks if album has multiple artists
    */
   hasMultipleArtists(): boolean {
-    return this.album.artists && this.album.artists.length > 1;
+    const album = this.album();
+    return album.artists && album.artists.length > 1;
   }
 }

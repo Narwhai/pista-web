@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, Output, computed } from '@angular/core';
+import { Component, EventEmitter, inject, Output, computed, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { Album } from '../../../_shared/models/album';
 import { Artist } from '../../../_shared/models/artist';
@@ -17,27 +17,27 @@ export type ArtworkSize = 'small' | 'medium' | 'large';
 })
 export class AlbumTracklistComponent {
   // Full album object (preferred when available)
-  @Input() album?: Album;
+  readonly album = input<Album>();
 
   // Individual props (for cases where Album object isn't available)
-  @Input() albumId?: number;
-  @Input() albumName?: string;
-  @Input() artists?: Artist[];
-  @Input() year?: number;
+  readonly albumId = input<number>();
+  readonly albumName = input<string>();
+  readonly artists = input<Artist[]>();
+  readonly year = input<number>();
 
   // Required: songs to display
-  @Input() songs: Song[] = [];
+  readonly songs = input<Song[]>([]);
 
   // Tracklist configuration
-  @Input() columns: TracklistColumn[] = ['duration'];
-  @Input() showHeader = false;
+  readonly columns = input<TracklistColumn[]>(['duration']);
+  readonly showHeader = input(false);
 
   // Header configuration
-  @Input() artworkSize: ArtworkSize = 'medium';
-  @Input() showTrackCount = true;
-  @Input() showDuration = true;
-  @Input() showPlayButton = true;
-  @Input() navigateOnClick = true;
+  readonly artworkSize = input<ArtworkSize>('medium');
+  readonly showTrackCount = input(true);
+  readonly showDuration = input(true);
+  readonly showPlayButton = input(true);
+  readonly navigateOnClick = input(true);
 
   // Outputs
   @Output() albumClick = new EventEmitter<Album | { id?: number; name: string }>();
@@ -51,15 +51,15 @@ export class AlbumTracklistComponent {
   formatArtistNames = formatArtistNames;
 
   // Computed properties that work with either Album object or individual props
-  readonly resolvedAlbumId = computed(() => this.album?.id ?? this.albumId);
+  readonly resolvedAlbumId = computed(() => this.album()?.id ?? this.albumId());
 
-  readonly resolvedAlbumName = computed(() => this.album?.name ?? this.albumName ?? 'Unknown Album');
+  readonly resolvedAlbumName = computed(() => this.album()?.name ?? this.albumName() ?? 'Unknown Album');
 
-  readonly resolvedArtists = computed(() => this.album?.artists ?? this.artists ?? []);
+  readonly resolvedArtists = computed(() => this.album()?.artists ?? this.artists() ?? []);
 
-  readonly resolvedYear = computed(() => this.album?.year ?? this.year);
+  readonly resolvedYear = computed(() => this.album()?.year ?? this.year());
 
-  readonly resolvedSongs = computed(() => this.album?.songs ?? this.songs ?? []);
+  readonly resolvedSongs = computed(() => this.album()?.songs ?? this.songs() ?? []);
 
   readonly trackCount = computed(() => this.resolvedSongs().length);
 
@@ -70,7 +70,7 @@ export class AlbumTracklistComponent {
 
   // Artwork size classes
   readonly artworkSizeClass = computed(() => {
-    switch (this.artworkSize) {
+    switch (this.artworkSize()) {
       case 'small': return 'w-16 h-16';
       case 'large': return 'w-48 h-48';
       default: return 'w-36 h-36';
@@ -111,13 +111,13 @@ export class AlbumTracklistComponent {
    * Handles album header click
    */
   onAlbumClick(): void {
-    const albumData = this.album ?? {
-      id: this.albumId,
+    const albumData = this.album() ?? {
+      id: this.albumId(),
       name: this.resolvedAlbumName()
     };
     this.albumClick.emit(albumData);
 
-    if (this.navigateOnClick && this.resolvedAlbumId()) {
+    if (this.navigateOnClick() && this.resolvedAlbumId()) {
       this.router.navigate(['/album', this.resolvedAlbumId()]);
     }
   }
