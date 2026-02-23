@@ -318,6 +318,40 @@ export class ArtistViewComponent implements OnInit {
     return this.getSortedSongsForSection(this.composerSongs(), this.composerConfig());
   });
 
+  // Flat songs for other sections (for Songs mode)
+  featuredSongsFlat = computed(() => {
+    return this.getSortedSongsForSection(this.featuredSongs(), this.featuredConfig());
+  });
+
+  producerSongsFlat = computed(() => {
+    return this.getSortedSongsForSection(this.producerSongs(), this.producerConfig());
+  });
+
+  engineerSongsFlat = computed(() => {
+    return this.getSortedSongsForSection(this.engineerSongs(), this.engineerConfig());
+  });
+
+  lyricistSongsFlat = computed(() => {
+    return this.getSortedSongsForSection(this.lyricistSongs(), this.lyricistConfig());
+  });
+
+  // Album groups for other sections (for Albums mode)
+  featuredAlbumGroups = computed(() => {
+    return this.getAlbumGroupsForSection(this.featuredSongs(), this.featuredConfig());
+  });
+
+  producerAlbumGroups = computed(() => {
+    return this.getAlbumGroupsForSection(this.producerSongs(), this.producerConfig());
+  });
+
+  engineerAlbumGroups = computed(() => {
+    return this.getAlbumGroupsForSection(this.engineerSongs(), this.engineerConfig());
+  });
+
+  lyricistAlbumGroups = computed(() => {
+    return this.getAlbumGroupsForSection(this.lyricistSongs(), this.lyricistConfig());
+  });
+
   lyricistSongsGrouped = computed(() => {
     return this.groupAndSortSongs(this.lyricistSongs(), this.lyricistConfig());
   });
