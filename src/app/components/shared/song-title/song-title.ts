@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Song } from '../../../_shared/models/song';
 import { Artist } from '../../../_shared/models/artist';
@@ -10,9 +10,9 @@ import { Artist } from '../../../_shared/models/artist';
   styleUrl: './song-title.css'
 })
 export class SongTitleComponent {
-  readonly song = input.required<Song>();
+  private router = inject(Router);
 
-  constructor(private router: Router) {}
+  readonly song = input.required<Song>();
 
   /**
    * Gets unique featured artists (excluding those in primary)
