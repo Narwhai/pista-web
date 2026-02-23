@@ -1,13 +1,12 @@
 import {
   Component,
-  EventEmitter,
   inject,
-  Output,
   computed,
   signal,
   effect,
   untracked,
   input,
+  output
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -40,8 +39,8 @@ export class TracklistComponent {
   showHeader = input(true);
   showTrackNumber = input(true);
 
-  @Output() songClick = new EventEmitter<Song>();
-  @Output() songDoubleClick = new EventEmitter<Song>();
+  readonly songClick = output<Song>();
+  readonly songDoubleClick = output<Song>();
 
   audio = inject(AudioService);
   private router = inject(Router);

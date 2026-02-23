@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Output, computed, input } from '@angular/core';
+import { Component, inject, computed, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { Album } from '../../../_shared/models/album';
 import { Artist } from '../../../_shared/models/artist';
@@ -40,10 +40,13 @@ export class AlbumTracklistComponent {
   readonly navigateOnClick = input(true);
 
   // Outputs
-  @Output() albumClick = new EventEmitter<Album | { id?: number; name: string }>();
-  @Output() artistClick = new EventEmitter<Artist>();
-  @Output() playAlbum = new EventEmitter<Song[]>();
-  @Output() songDoubleClick = new EventEmitter<Song>();
+  readonly albumClick = output<Album | {
+    id?: number;
+    name: string;
+}>();
+  readonly artistClick = output<Artist>();
+  readonly playAlbum = output<Song[]>();
+  readonly songDoubleClick = output<Song>();
 
   private router = inject(Router);
 

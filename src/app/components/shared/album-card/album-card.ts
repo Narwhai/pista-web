@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, input, inject } from '@angular/core';
+import { Component, input, inject, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { Album } from '../../../_shared/models/album';
 import { formatArtistNames } from '../../../services/artist-utils';
@@ -18,7 +18,7 @@ export class AlbumCardComponent {
   readonly showArtists = input(false);
   readonly navigateOnClick = input(true);
 
-  @Output() albumClick = new EventEmitter<Album>();
+  readonly albumClick = output<Album>();
 
   /**
    * Expose formatArtistNames utility to template
