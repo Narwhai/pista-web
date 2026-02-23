@@ -20,8 +20,8 @@
     <div class="flex items-center gap-2">
       <label class="text-sm font-medium">Group:</label>
       <select 
-        [value]="config().groupBy" 
-        (change)="onGroupByChange($event)" 
+        [ngModel]="groupByValue()"
+        (ngModelChange)="onGroupByValueChange($event)"
         class="select select-bordered select-sm bg-base-200 focus:border-primary">
         @for (option of availableGroupByOptions(); track option) {
           <option [value]="option">{{ groupByLabels[option] || option }}</option>

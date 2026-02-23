@@ -48,6 +48,13 @@ export class ViewControlsComponent {
     return this.configService.getGroupByOptions(this.config().level);
   });
 
+  protected groupByValue = computed(() => {
+    const options = this.availableGroupByOptions();
+    const current = this.config().groupBy;
+    if (options.includes(current)) return current;
+    return options.includes('none') ? 'none' : options[0];
+  });
+
   protected availableSortByOptions = computed(() => {
     const options = this.sortByOptions();
     if (options) return options;
@@ -83,6 +90,16 @@ export class ViewControlsComponent {
       const currentConfig = this.config();
       this.configChange.emit(currentConfig);
     });
+
+    effect(() => {
+      const viewId = this.viewId();
+      const current = this.config().groupBy;
+      const normalized = this.groupByValue();
+      if (current !== normalized) {
+        this.configService.setGroupBy(viewId, normalized);
+        this.groupByChange.emit(normalized);
+      }
+    });
   }
 
   protected onLevelChange(newLevel: ViewLevel): void {
@@ -94,6 +111,12 @@ export class ViewControlsComponent {
   protected onGroupByChange(event: Event): void {
     const select = event.target as HTMLSelectElement;
     const value = select.value;
+    const viewId = this.viewId();
+    this.configService.setGroupBy(viewId, value);
+    this.groupByChange.emit(value);
+  }
+
+  protected onGroupByValueChange(value: string): void {
     const viewId = this.viewId();
     this.configService.setGroupBy(viewId, value);
     this.groupByChange.emit(value);
