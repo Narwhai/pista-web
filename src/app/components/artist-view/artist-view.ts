@@ -9,9 +9,8 @@ import { Album } from '../../_shared/models/album';
 import { AudioService } from '../../services/audio';
 import { ViewConfigService } from '../../services/view-config';
 import { formatArtistNames } from '../../services/artist-utils';
-import { SongTitleComponent } from '../shared/song-title/song-title';
 import { AlbumCardComponent } from '../shared/album-card/album-card';
-import { TracklistComponent } from '../shared/tracklist/tracklist';
+import { AlbumTracklistComponent } from '../shared/album-tracklist/album-tracklist';
 
 interface ArtistWithAlbums extends Artist {
   albums: Album[];
@@ -20,7 +19,7 @@ interface ArtistWithAlbums extends Artist {
 @Component({
   selector: 'app-artist-view',
   standalone: true,
-  imports: [SongTitleComponent, AlbumCardComponent, TracklistComponent],
+  imports: [AlbumCardComponent, AlbumTracklistComponent],
   templateUrl: './artist-view.html',
   styleUrl: './artist-view.css',
 })
@@ -93,7 +92,7 @@ export class ArtistViewComponent implements OnInit {
     });
 
     // Convert to array of album groups
-    const albumGroups: Array<{albumId: number; albumName: string; albumYear: number; primaryArtists: string; songs: Song[]}> = [];
+    const albumGroups: Array<{albumId: number; albumName: string; albumYear: number; primaryArtists: string; artists: Artist[]; songs: Song[]}> = [];
     
     albumMap.forEach((songs, albumId) => {
       const firstSong = songs[0];
@@ -105,6 +104,7 @@ export class ArtistViewComponent implements OnInit {
         albumName: firstSong.album,
         albumYear: firstSong.year,
         primaryArtists: formatArtistNames(firstSong.primary_artists),
+        artists: firstSong.primary_artists,
         songs: sortedSongs
       });
     });
@@ -183,6 +183,13 @@ export class ArtistViewComponent implements OnInit {
 
   playSong(song: Song, playlist: Song[]) {
     this.audio.playSong(song, playlist);
+  }
+
+  playAlbum(songs: Song[]) {
+    if (songs.length === 0) return;
+    // Sort songs by track number to ensure correct order
+    const sortedSongs = [...songs].sort((a, b) => a.track_number - b.track_number);
+    this.audio.playSong(sortedSongs[0], sortedSongs);
   }
 
   formatDuration(seconds: number): string {

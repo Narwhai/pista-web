@@ -13,6 +13,7 @@ import { Album } from '../../../_shared/models/album';
 import { Song } from '../../../_shared/models/song';
 import { Artist } from '../../../_shared/models/artist';
 import { SongTitleComponent } from '../../shared/song-title/song-title';
+import { AlbumTracklistComponent } from '../../shared/album-tracklist/album-tracklist';
 
 interface ArtistGroup {
   name: string;
@@ -30,7 +31,7 @@ interface SongGroup {
 @Component({
   selector: 'app-data-table',
   standalone: true,
-  imports: [SongTitleComponent],
+  imports: [SongTitleComponent, AlbumTracklistComponent],
   templateUrl: './data-table.html',
   styleUrl: './data-table.css',
 })
@@ -448,6 +449,13 @@ export class DataTableComponent {
     }
 
     this.audio.playSong(song, playlist);
+  }
+
+  playAlbum(songs: Song[]) {
+    if (songs.length === 0) return;
+    // Sort songs by track number to ensure correct order
+    const sortedSongs = [...songs].sort((a, b) => a.track_number - b.track_number);
+    this.audio.playSong(sortedSongs[0], sortedSongs);
   }
 
   getAlbumArtworkUrl(albumId: number): string {

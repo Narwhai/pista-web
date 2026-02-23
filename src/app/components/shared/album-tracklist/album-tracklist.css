@@ -1,0 +1,8 @@
+/* AlbumTracklist component styles */
+/* Most styling handled via Tailwind classes in template */
+
+/* Hover effect on play button */
+.btn-circle:hover {
+  transform: scale(1.05);
+  transition: transform 0.15s ease-in-out;
+}

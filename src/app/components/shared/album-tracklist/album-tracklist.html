@@ -1,0 +1,66 @@
+<div class="card bg-base-200 p-6">
+  <!-- Album Header -->
+  <div class="flex items-center gap-4 mb-4 pb-4 border-b border-base-300">
+    <!-- Album Cover -->
+    <img
+      [src]="getArtworkUrl()"
+      (error)="$event.target.style.display='none'"
+      [class]="artworkSizeClass()"
+      class="object-cover rounded flex-shrink-0 cursor-pointer"
+      alt=""
+      (click)="onAlbumClick()"
+    />
+
+
+    <!-- Album Info -->
+    <div class="flex-1 min-w-0">
+      <!-- Artist names -->
+      <div class="text-base-content/70 text-sm mb-1">
+        @for (artist of resolvedArtists(); track artist.id; let isLast = $last) {
+          <a class="link link-hover" (click)="onArtistClick(artist, $event)">{{ artist.name }}</a>
+          @if (!isLast) {
+            <span> & </span>
+          }
+        }
+      </div>
+
+      <!-- Album name -->
+      <h3 class="text-lg font-bold truncate cursor-pointer hover:text-primary" (click)="onAlbumClick()">
+        {{ resolvedAlbumName() }}
+      </h3>
+
+      <!-- Album details -->
+      <div class="flex items-center gap-2 text-sm text-base-content/70 mt-1">
+        @if (resolvedYear()) {
+          <span>{{ resolvedYear() }}</span>
+        }
+        @if (showTrackCount && trackCount() > 0) {
+          <span class="text-base-content/50">•</span>
+          <span>{{ trackCount() }} tracks</span>
+        }
+        @if (showDuration && totalDuration() > 0) {
+          <span class="text-base-content/50">•</span>
+          <span>{{ formatTotalDuration(totalDuration()) }}</span>
+        }
+      </div>
+      <!-- Play Button -->
+      @if (showPlayButton && resolvedSongs().length > 0) {
+          <button class="btn btn-sm btn-primary mt-4 px-8" (click)="onPlayClick($event)">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+          </svg>
+          Play Album
+        </button>
+      }
+    </div>
+
+  </div>
+
+  <!-- Tracklist -->
+  <app-tracklist
+    [songs]="resolvedSongs()"
+    [columns]="columns"
+    [showHeader]="showHeader"
+    (songDoubleClick)="onSongDoubleClick($event)"
+  />
+</div>

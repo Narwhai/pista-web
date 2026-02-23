@@ -62,26 +62,17 @@
         <h2 class="text-2xl font-bold mb-6">Featured On</h2>
         <div class="flex flex-col gap-6">
           @for (albumGroup of featuredSongsByAlbum(); track albumGroup.albumId) {
-            <div class="card bg-base-200 p-6">
-              <div class="flex items-center gap-4 mb-4 pb-4 border-b border-base-300">
-                <img
-                  [src]="getFeaturedAlbumArtworkUrl(albumGroup.albumId)"
-                  (error)="$event.target.style.display='none'"
-                  class="w-36 h-36 object-cover rounded flex-shrink-0"
-                  alt=""
-                />
-                <div class="flex-1 min-w-0">
-                  <h3 class="text-lg font-bold truncate">{{ albumGroup.primaryArtists }} - {{ albumGroup.albumName }}</h3>
-                  <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
-                </div>
-              </div>
-              <app-tracklist
-                [songs]="albumGroup.songs"
-                [columns]="['duration']"
-                [showHeader]="false"
-                (songDoubleClick)="playSong($event, albumGroup.songs)"
-              />
-            </div>
+            <app-album-tracklist
+              [albumId]="albumGroup.albumId"
+              [albumName]="albumGroup.albumName"
+              [artists]="albumGroup.artists"
+              [year]="albumGroup.albumYear"
+              [songs]="albumGroup.songs"
+              [columns]="['duration']"
+              [navigateOnClick]="false"
+              (songDoubleClick)="playSong($event, albumGroup.songs)"
+              (playAlbum)="playAlbum($event)"
+            />
           }
         </div>
       </section>
@@ -92,26 +83,17 @@
         <h2 class="text-2xl font-bold mb-6">As Producer</h2>
         <div class="flex flex-col gap-6">
           @for (albumGroup of producerSongsByAlbum(); track albumGroup.albumId) {
-            <div class="card bg-base-200 p-6">
-              <div class="flex items-center gap-4 mb-4 pb-4 border-b border-base-300">
-                <img
-                  [src]="getFeaturedAlbumArtworkUrl(albumGroup.albumId)"
-                  (error)="$event.target.style.display='none'"
-                  class="w-36 h-36 object-cover rounded flex-shrink-0"
-                  alt=""
-                />
-                <div class="flex-1 min-w-0">
-                  <h3 class="text-lg font-bold truncate">{{ albumGroup.primaryArtists }} - {{ albumGroup.albumName }}</h3>
-                  <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
-                </div>
-              </div>
-              <app-tracklist
-                [songs]="albumGroup.songs"
-                [columns]="['duration']"
-                [showHeader]="false"
-                (songDoubleClick)="playSong($event, albumGroup.songs)"
-              />
-            </div>
+            <app-album-tracklist
+              [albumId]="albumGroup.albumId"
+              [albumName]="albumGroup.albumName"
+              [artists]="albumGroup.artists"
+              [year]="albumGroup.albumYear"
+              [songs]="albumGroup.songs"
+              [columns]="['duration']"
+              [navigateOnClick]="false"
+              (songDoubleClick)="playSong($event, albumGroup.songs)"
+              (playAlbum)="playAlbum($event)"
+            />
           }
         </div>
       </section>
@@ -122,26 +104,17 @@
         <h2 class="text-2xl font-bold mb-6">As Engineer</h2>
         <div class="flex flex-col gap-6">
           @for (albumGroup of engineerSongsByAlbum(); track albumGroup.albumId) {
-            <div class="card bg-base-200 p-6">
-              <div class="flex items-center gap-4 mb-4 pb-4 border-b border-base-300">
-                <img
-                  [src]="getFeaturedAlbumArtworkUrl(albumGroup.albumId)"
-                  (error)="$event.target.style.display='none'"
-                  class="w-36 h-36 object-cover rounded flex-shrink-0"
-                  alt=""
-                />
-                <div class="flex-1 min-w-0">
-                  <h3 class="text-lg font-bold truncate">{{ albumGroup.primaryArtists }} - {{ albumGroup.albumName }}</h3>
-                  <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
-                </div>
-              </div>
-              <app-tracklist
-                [songs]="albumGroup.songs"
-                [columns]="['duration']"
-                [showHeader]="false"
-                (songDoubleClick)="playSong($event, albumGroup.songs)"
-              />
-            </div>
+            <app-album-tracklist
+              [albumId]="albumGroup.albumId"
+              [albumName]="albumGroup.albumName"
+              [artists]="albumGroup.artists"
+              [year]="albumGroup.albumYear"
+              [songs]="albumGroup.songs"
+              [columns]="['duration']"
+              [navigateOnClick]="false"
+              (songDoubleClick)="playSong($event, albumGroup.songs)"
+              (playAlbum)="playAlbum($event)"
+            />
           }
         </div>
       </section>
@@ -152,26 +125,17 @@
         <h2 class="text-2xl font-bold mb-6">As Composer</h2>
         <div class="flex flex-col gap-6">
           @for (albumGroup of composerSongsByAlbum(); track albumGroup.albumId) {
-            <div class="card bg-base-200 p-6">
-              <div class="flex items-center gap-4 mb-4 pb-4 border-b border-base-300">
-                <img
-                  [src]="getFeaturedAlbumArtworkUrl(albumGroup.albumId)"
-                  (error)="$event.target.style.display='none'"
-                  class="w-36 h-36 object-cover rounded flex-shrink-0"
-                  alt=""
-                />
-                <div class="flex-1 min-w-0">
-                  <h3 class="text-lg font-bold truncate">{{ albumGroup.primaryArtists }} - {{ albumGroup.albumName }}</h3>
-                  <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
-                </div>
-              </div>
-              <app-tracklist
-                [songs]="albumGroup.songs"
-                [columns]="['duration']"
-                [showHeader]="false"
-                (songDoubleClick)="playSong($event, albumGroup.songs)"
-              />
-            </div>
+            <app-album-tracklist
+              [albumId]="albumGroup.albumId"
+              [albumName]="albumGroup.albumName"
+              [artists]="albumGroup.artists"
+              [year]="albumGroup.albumYear"
+              [songs]="albumGroup.songs"
+              [columns]="['duration']"
+              [navigateOnClick]="false"
+              (songDoubleClick)="playSong($event, albumGroup.songs)"
+              (playAlbum)="playAlbum($event)"
+            />
           }
         </div>
       </section>
@@ -182,26 +146,17 @@
         <h2 class="text-2xl font-bold mb-6">As Lyricist</h2>
         <div class="flex flex-col gap-6">
           @for (albumGroup of lyricistSongsByAlbum(); track albumGroup.albumId) {
-            <div class="card bg-base-200 p-6">
-              <div class="flex items-center gap-4 mb-4 pb-4 border-b border-base-300">
-                <img
-                  [src]="getFeaturedAlbumArtworkUrl(albumGroup.albumId)"
-                  (error)="$event.target.style.display='none'"
-                  class="w-36 h-36 object-cover rounded flex-shrink-0"
-                  alt=""
-                />
-                <div class="flex-1 min-w-0">
-                  <h3 class="text-lg font-bold truncate">{{ albumGroup.primaryArtists }} - {{ albumGroup.albumName }}</h3>
-                  <span class="text-sm text-base-content/70">{{ albumGroup.albumYear }}</span>
-                </div>
-              </div>
-              <app-tracklist
-                [songs]="albumGroup.songs"
-                [columns]="['duration']"
-                [showHeader]="false"
-                (songDoubleClick)="playSong($event, albumGroup.songs)"
-              />
-            </div>
+            <app-album-tracklist
+              [albumId]="albumGroup.albumId"
+              [albumName]="albumGroup.albumName"
+              [artists]="albumGroup.artists"
+              [year]="albumGroup.albumYear"
+              [songs]="albumGroup.songs"
+              [columns]="['duration']"
+              [navigateOnClick]="false"
+              (songDoubleClick)="playSong($event, albumGroup.songs)"
+              (playAlbum)="playAlbum($event)"
+            />
           }
         </div>
       </section>

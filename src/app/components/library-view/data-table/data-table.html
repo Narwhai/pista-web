@@ -196,61 +196,18 @@
     @for (artistGroup of artistGroups(); track artistGroup) {
       <div class="mb-10">
         @for (album of artistGroup.albums; track album) {
-          <div class="card album-card bg-base-200 border border-base-300 mb-5 p-5 relative overflow-hidden">
-            <div class="flex items-center mb-4 pl-4">
-              <img
-                [src]="getAlbumArtworkUrl(album.id!)"
-                (error)="$event.target.style.display='none'"
-                (load)="onImageLoad($event, album)"
-                crossorigin="anonymous"
-                class="w-36 h-36 object-cover rounded mr-5 flex-shrink-0"
-                alt=""
-              />
-              <div class="flex-1 min-w-0">
-                <h3 class="text-xl font-bold mb-1 truncate">
-                  @for (artist of album.artists; track artist; let isLast = $last) {
-                    <a class="link link-hover text-primary" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
-                    @if (!isLast) {
-                      <span> & </span>
-                    }
-                  }
-                  <span> - </span>
-                  <a class="link link-hover text-primary" (click)="navigateToAlbum(album.id, $event)">{{ album.name }}</a>
-                </h3>
-                <span class="text-base-content/70 text-sm">{{ album.year }}</span>
-              </div>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="table table-sm w-full">
-                <thead>
-                  <tr class="text-base-content/70">
-                    <th class="w-10 text-center">#</th>
-                    <th>Title</th>
-                    <th class="w-20">Format</th>
-                    <th class="w-20 text-right">Length</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (song of album.songs; track song) {
-                    <tr (dblclick)="playSong(song)" [class.bg-primary/10]="audio.currentSong()?.id === song.id" class="hover:bg-base-300 cursor-pointer group">
-                      <td class="text-center relative h-10">
-                        <span class="group-hover:opacity-0 transition-opacity">{{ song.track_number }}</span>
-                        <button class="btn btn-ghost btn-xs absolute inset-0 m-auto opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0 min-h-0 flex items-center justify-center" (click)="playSong(song)">
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-7 h-7">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
-                          </svg>
-                        </button>
-                      </td>
-                      <td><app-song-title [song]="song" /></td>
-                      <td>{{ getFileFormat(song.path) }}</td>
-                      @if (config.showDuration()) {
-                        <td class="text-right pr-[3vw]">{{ formatDuration(song.duration) }}</td>
-                      }
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
+          <div class="mb-5">
+            <app-album-tracklist
+              [album]="album"
+              [songs]="album.songs"
+              [columns]="['format', 'duration']"
+              [showHeader]="true"
+              [showTrackCount]="true"
+              [showDuration]="true"
+              (artistClick)="navigateToArtist($event.name)"
+              (songDoubleClick)="playSong($event)"
+              (playAlbum)="playAlbum($event)"
+            />
           </div>
         }
       </div>
