@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, OnInit } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, OnInit, Signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
@@ -7,19 +7,31 @@ import { Artist } from '../../_shared/models/artist';
 import { Song } from '../../_shared/models/song';
 import { Album } from '../../_shared/models/album';
 import { AudioService } from '../../services/audio';
-import { ViewConfigService } from '../../services/view-config';
+import { ViewConfigService, ViewConfig } from '../../services/view-config';
 import { formatArtistNames } from '../../services/artist-utils';
 import { AlbumCardComponent } from '../shared/album-card/album-card';
 import { AlbumTracklistComponent } from '../shared/album-tracklist/album-tracklist';
+import { ViewControlsComponent } from '../view-controls/view-controls';
 
 interface ArtistWithAlbums extends Artist {
   albums: Album[];
 }
 
+interface SongGroup {
+  key: string;
+  name: string;
+  songs: Song[];
+  // Additional props for album-tracklist compatibility
+  albumId?: number;
+  albumName?: string;
+  year?: number;
+  artists?: Artist[];
+}
+
 @Component({
   selector: 'app-artist-view',
   standalone: true,
-  imports: [AlbumCardComponent, AlbumTracklistComponent],
+  imports: [AlbumCardComponent, AlbumTracklistComponent, ViewControlsComponent],
   templateUrl: './artist-view.html',
   styleUrl: './artist-view.css',
 })
@@ -51,66 +63,230 @@ export class ArtistViewComponent implements OnInit {
   });
   error = signal<string | null>(null);
 
-  // Group featured songs by album
-  featuredSongsByAlbum = computed(() => {
-    return this.groupSongsByAlbum(this.featuredSongs());
+  // View configs for each section
+  albumsConfig: Signal<ViewConfig> = this.config.getConfig('artist-albums');
+  featuredConfig: Signal<ViewConfig> = this.config.getConfig('artist-featured');
+  producerConfig: Signal<ViewConfig> = this.config.getConfig('artist-producer');
+  engineerConfig: Signal<ViewConfig> = this.config.getConfig('artist-engineer');
+  composerConfig: Signal<ViewConfig> = this.config.getConfig('artist-composer');
+  lyricistConfig: Signal<ViewConfig> = this.config.getConfig('artist-lyricist');
+
+  // Sorted albums based on config
+  sortedAlbums = computed(() => {
+    const artist = this.artist();
+    if (!artist || !artist.albums) return [];
+    
+    const albums = [...artist.albums];
+    const { sortBy, sortDirection } = this.albumsConfig();
+    const multiplier = sortDirection === 'desc' ? -1 : 1;
+    
+    switch (sortBy) {
+      case 'year':
+        return albums.sort((a, b) => multiplier * ((a.year || 0) - (b.year || 0)));
+      case 'artist':
+        return albums.sort((a, b) => {
+          const artistA = formatArtistNames(a.artists || []);
+          const artistB = formatArtistNames(b.artists || []);
+          return multiplier * artistA.localeCompare(artistB);
+        });
+      case 'track_count':
+        return albums.sort((a, b) => multiplier * ((a.track_count || 0) - (b.track_count || 0)));
+      case 'duration':
+        return albums.sort((a, b) => multiplier * ((a.duration || 0) - (b.duration || 0)));
+      default:
+        return albums.sort((a, b) => {
+          const artistA = formatArtistNames(a.artists || []);
+          const artistB = formatArtistNames(b.artists || []);
+          return multiplier * artistA.localeCompare(artistB);
+        });
+    }
   });
 
-  // Group producer songs by album
-  producerSongsByAlbum = computed(() => {
-    return this.groupSongsByAlbum(this.producerSongs());
+  // Grouped and sorted song sections - each uses its own config
+  featuredSongsGrouped = computed(() => {
+    return this.groupAndSortSongs(this.featuredSongs(), this.featuredConfig());
   });
 
-  // Group engineer songs by album
-  engineerSongsByAlbum = computed(() => {
-    return this.groupSongsByAlbum(this.engineerSongs());
+  producerSongsGrouped = computed(() => {
+    return this.groupAndSortSongs(this.producerSongs(), this.producerConfig());
   });
 
-  // Group composer songs by album
-  composerSongsByAlbum = computed(() => {
-    return this.groupSongsByAlbum(this.composerSongs());
+  engineerSongsGrouped = computed(() => {
+    return this.groupAndSortSongs(this.engineerSongs(), this.engineerConfig());
   });
 
-  // Group lyricist songs by album
-  lyricistSongsByAlbum = computed(() => {
-    return this.groupSongsByAlbum(this.lyricistSongs());
+  composerSongsGrouped = computed(() => {
+    return this.groupAndSortSongs(this.composerSongs(), this.composerConfig());
   });
 
-  private groupSongsByAlbum(songs: Song[]) {
+  lyricistSongsGrouped = computed(() => {
+    return this.groupAndSortSongs(this.lyricistSongs(), this.lyricistConfig());
+  });
+
+  private groupAndSortSongs(songs: Song[], config: ViewConfig): SongGroup[] {
     if (!songs || songs.length === 0) {
       return [];
     }
 
-    // Group by album_id
-    const albumMap = new Map<number, Song[]>();
-    
-    songs.forEach(song => {
-      if (!albumMap.has(song.album_id)) {
-        albumMap.set(song.album_id, []);
+    const { groupBy, sortBy, sortDirection } = config;
+    const multiplier = sortDirection === 'desc' ? -1 : 1;
+
+    // Group songs
+    const groups = this.groupSongs(songs, groupBy);
+
+    // Sort groups
+    groups.sort((a, b) => {
+      let comparison = 0;
+      switch (sortBy) {
+        case 'year':
+          const yearA = a.songs[0]?.year || 0;
+          const yearB = b.songs[0]?.year || 0;
+          comparison = yearA - yearB;
+          break;
+        case 'artist':
+          const artistA = formatArtistNames(a.songs[0]?.primary_artists || []);
+          const artistB = formatArtistNames(b.songs[0]?.primary_artists || []);
+          comparison = artistA.localeCompare(artistB);
+          break;
+        case 'album':
+          const albumA = a.songs[0]?.album || '';
+          const albumB = b.songs[0]?.album || '';
+          comparison = albumA.localeCompare(albumB);
+          break;
+        case 'title':
+          const titleA = a.songs[0]?.title || '';
+          const titleB = b.songs[0]?.title || '';
+          comparison = titleA.localeCompare(titleB);
+          break;
+        case 'duration':
+          const durA = a.songs.reduce((sum, s) => sum + (s.duration || 0), 0);
+          const durB = b.songs.reduce((sum, s) => sum + (s.duration || 0), 0);
+          comparison = durA - durB;
+          break;
+        default:
+          comparison = a.name.localeCompare(b.name);
       }
-      albumMap.get(song.album_id)!.push(song);
+      return multiplier * comparison;
     });
 
-    // Convert to array of album groups
-    const albumGroups: Array<{albumId: number; albumName: string; albumYear: number; primaryArtists: string; artists: Artist[]; songs: Song[]}> = [];
+    return groups;
+  }
+
+  private groupSongs(songs: Song[], groupBy: string): SongGroup[] {
+    // Validate groupBy - default to 'none' if invalid
+    const validGroupBy = ['none', 'album', 'artist', 'year', 'duration', 'format', 'producers', 'engineers', 'composers', 'lyricists'].includes(groupBy) 
+      ? groupBy 
+      : 'none';
     
-    albumMap.forEach((songs, albumId) => {
-      const firstSong = songs[0];
-      // Sort songs by track number
-      const sortedSongs = songs.sort((a, b) => a.track_number - b.track_number);
+    if (validGroupBy === 'none') {
+      // No grouping - return all songs as a single group
+      const sortedSongs = [...songs].sort((a, b) => a.track_number - b.track_number);
+      const firstSong = sortedSongs[0];
+      return [{
+        key: 'all',
+        name: 'All Songs',
+        songs: sortedSongs,
+        albumId: firstSong?.album_id,
+        albumName: firstSong?.album,
+        year: firstSong?.year,
+        artists: firstSong?.primary_artists
+      }];
+    }
+
+    const groupMap = new Map<string, Song[]>();
+
+    songs.forEach(song => {
+      let key: string;
+
+      switch (validGroupBy) {
+        case 'album':
+          key = `${song.album_id}`;
+          break;
+        case 'artist':
+          key = formatArtistNames(song.primary_artists);
+          break;
+        case 'year':
+          key = `${song.year || 0}`;
+          break;
+        case 'duration':
+          // Group by duration ranges (short < 3min, medium 3-5min, long > 5min)
+          const mins = Math.floor((song.duration || 0) / 60);
+          if (mins < 3) key = 'short';
+          else if (mins < 5) key = 'medium';
+          else key = 'long';
+          break;
+        case 'format':
+          const ext = song.path.split('.').pop()?.toUpperCase() || 'Unknown';
+          key = ext;
+          break;
+        case 'producers':
+          key = song.producers?.map(p => p.name).join(', ') || 'Unknown';
+          break;
+        case 'engineers':
+          key = song.engineers?.map(e => e.name).join(', ') || 'Unknown';
+          break;
+        case 'composers':
+          key = song.composers?.map(c => c.name).join(', ') || 'Unknown';
+          break;
+        case 'lyricists':
+          key = song.lyricists?.map(l => l.name).join(', ') || 'Unknown';
+          break;
+        default:
+          key = `${song.album_id}`;
+      }
+
+      if (!groupMap.has(key)) {
+        groupMap.set(key, []);
+      }
+      groupMap.get(key)!.push(song);
+    });
+
+    const groups: SongGroup[] = [];
+    groupMap.forEach((groupSongs, key) => {
+      // Sort songs within group by album then track number for consistent ordering
+      const sortedSongs = [...groupSongs].sort((a, b) => {
+        if (a.album_id !== b.album_id) {
+          return a.album_id - b.album_id;
+        }
+        return a.track_number - b.track_number;
+      });
       
-      albumGroups.push({
-        albumId,
+      // Generate display name for the group
+      let name = key;
+      const firstSong = sortedSongs[0];
+      switch (validGroupBy) {
+        case 'album':
+          name = firstSong.album || 'Unknown Album';
+          break;
+        case 'artist':
+          name = formatArtistNames(firstSong.primary_artists);
+          break;
+        case 'year':
+          name = key === '0' ? 'Unknown Year' : key;
+          break;
+        case 'duration':
+          const durationNames: Record<string, string> = {
+            'short': 'Short (< 3 min)',
+            'medium': 'Medium (3-5 min)',
+            'long': 'Long (> 5 min)'
+          };
+          name = durationNames[key] || key;
+          break;
+      }
+
+      groups.push({
+        key,
+        name,
+        songs: sortedSongs,
+        // Additional props for album-tracklist compatibility
+        albumId: firstSong.album_id,
         albumName: firstSong.album,
-        albumYear: firstSong.year,
-        primaryArtists: formatArtistNames(firstSong.primary_artists),
-        artists: firstSong.primary_artists,
-        songs: sortedSongs
+        year: firstSong.year,
+        artists: firstSong.primary_artists
       });
     });
 
-    // Sort albums by year
-    return albumGroups.sort((a, b) => a.albumYear - b.albumYear);
+    return groups;
   }
 
   private apiUrl = 'http://localhost:8080/api';

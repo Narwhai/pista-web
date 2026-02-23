@@ -48,29 +48,47 @@
 
     @if (artist.albums && artist.albums.length > 0) {
       <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6">Albums</h2>
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold">Albums</h2>
+          <app-view-controls
+            viewId="artist-albums"
+            level="album"
+            [showLevelToggle]="true"
+            [showGroupBy]="false"
+            [showSortBy]="true"
+          />
+        </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-          @for (album of artist.albums; track album) {
+          @for (album of sortedAlbums(); track album.id) {
             <app-album-card [album]="album" [showArtists]="true" />
           }
         </div>
       </section>
     }
 
-    @if (featuredSongsByAlbum() && featuredSongsByAlbum().length > 0) {
+    @if (featuredSongsGrouped() && featuredSongsGrouped().length > 0) {
       <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6">Featured On</h2>
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold">Featured On</h2>
+          <app-view-controls
+            viewId="artist-featured"
+            level="song"
+            [showLevelToggle]="false"
+            [showGroupBy]="true"
+            [showSortBy]="true"
+          />
+        </div>
         <div class="flex flex-col gap-6">
-          @for (albumGroup of featuredSongsByAlbum(); track albumGroup.albumId) {
+          @for (group of featuredSongsGrouped(); track group.key) {
             <app-album-tracklist
-              [albumId]="albumGroup.albumId"
-              [albumName]="albumGroup.albumName"
-              [artists]="albumGroup.artists"
-              [year]="albumGroup.albumYear"
-              [songs]="albumGroup.songs"
+              [albumId]="group.albumId"
+              [albumName]="group.albumName || group.name"
+              [artists]="group.artists"
+              [year]="group.year"
+              [songs]="group.songs"
               [columns]="['duration']"
               [navigateOnClick]="false"
-              (songDoubleClick)="playSong($event, albumGroup.songs)"
+              (songDoubleClick)="playSong($event, group.songs)"
               (playAlbum)="playAlbum($event)"
             />
           }
@@ -78,20 +96,29 @@
       </section>
     }
 
-    @if (producerSongsByAlbum() && producerSongsByAlbum().length > 0) {
+    @if (producerSongsGrouped() && producerSongsGrouped().length > 0) {
       <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6">As Producer</h2>
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold">As Producer</h2>
+          <app-view-controls
+            viewId="artist-producer"
+            level="song"
+            [showLevelToggle]="false"
+            [showGroupBy]="true"
+            [showSortBy]="true"
+          />
+        </div>
         <div class="flex flex-col gap-6">
-          @for (albumGroup of producerSongsByAlbum(); track albumGroup.albumId) {
+          @for (group of producerSongsGrouped(); track group.key) {
             <app-album-tracklist
-              [albumId]="albumGroup.albumId"
-              [albumName]="albumGroup.albumName"
-              [artists]="albumGroup.artists"
-              [year]="albumGroup.albumYear"
-              [songs]="albumGroup.songs"
+              [albumId]="group.albumId"
+              [albumName]="group.albumName || group.name"
+              [artists]="group.artists"
+              [year]="group.year"
+              [songs]="group.songs"
               [columns]="['duration']"
               [navigateOnClick]="false"
-              (songDoubleClick)="playSong($event, albumGroup.songs)"
+              (songDoubleClick)="playSong($event, group.songs)"
               (playAlbum)="playAlbum($event)"
             />
           }
@@ -99,20 +126,29 @@
       </section>
     }
 
-    @if (engineerSongsByAlbum() && engineerSongsByAlbum().length > 0) {
+    @if (engineerSongsGrouped() && engineerSongsGrouped().length > 0) {
       <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6">As Engineer</h2>
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold">As Engineer</h2>
+          <app-view-controls
+            viewId="artist-engineer"
+            level="song"
+            [showLevelToggle]="false"
+            [showGroupBy]="true"
+            [showSortBy]="true"
+          />
+        </div>
         <div class="flex flex-col gap-6">
-          @for (albumGroup of engineerSongsByAlbum(); track albumGroup.albumId) {
+          @for (group of engineerSongsGrouped(); track group.key) {
             <app-album-tracklist
-              [albumId]="albumGroup.albumId"
-              [albumName]="albumGroup.albumName"
-              [artists]="albumGroup.artists"
-              [year]="albumGroup.albumYear"
-              [songs]="albumGroup.songs"
+              [albumId]="group.albumId"
+              [albumName]="group.albumName || group.name"
+              [artists]="group.artists"
+              [year]="group.year"
+              [songs]="group.songs"
               [columns]="['duration']"
               [navigateOnClick]="false"
-              (songDoubleClick)="playSong($event, albumGroup.songs)"
+              (songDoubleClick)="playSong($event, group.songs)"
               (playAlbum)="playAlbum($event)"
             />
           }
@@ -120,20 +156,29 @@
       </section>
     }
 
-    @if (composerSongsByAlbum() && composerSongsByAlbum().length > 0) {
+    @if (composerSongsGrouped() && composerSongsGrouped().length > 0) {
       <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6">As Composer</h2>
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold">As Composer</h2>
+          <app-view-controls
+            viewId="artist-composer"
+            level="song"
+            [showLevelToggle]="true"
+            [showGroupBy]="true"
+            [showSortBy]="true"
+          />
+        </div>
         <div class="flex flex-col gap-6">
-          @for (albumGroup of composerSongsByAlbum(); track albumGroup.albumId) {
+          @for (group of composerSongsGrouped(); track group.key) {
             <app-album-tracklist
-              [albumId]="albumGroup.albumId"
-              [albumName]="albumGroup.albumName"
-              [artists]="albumGroup.artists"
-              [year]="albumGroup.albumYear"
-              [songs]="albumGroup.songs"
+              [albumId]="group.albumId"
+              [albumName]="group.albumName || group.name"
+              [artists]="group.artists"
+              [year]="group.year"
+              [songs]="group.songs"
               [columns]="['duration']"
               [navigateOnClick]="false"
-              (songDoubleClick)="playSong($event, albumGroup.songs)"
+              (songDoubleClick)="playSong($event, group.songs)"
               (playAlbum)="playAlbum($event)"
             />
           }
@@ -141,20 +186,29 @@
       </section>
     }
 
-    @if (lyricistSongsByAlbum() && lyricistSongsByAlbum().length > 0) {
+    @if (lyricistSongsGrouped() && lyricistSongsGrouped().length > 0) {
       <section class="mb-12">
-        <h2 class="text-2xl font-bold mb-6">As Lyricist</h2>
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-2xl font-bold">As Lyricist</h2>
+          <app-view-controls
+            viewId="artist-lyricist"
+            level="song"
+            [showLevelToggle]="false"
+            [showGroupBy]="true"
+            [showSortBy]="true"
+          />
+        </div>
         <div class="flex flex-col gap-6">
-          @for (albumGroup of lyricistSongsByAlbum(); track albumGroup.albumId) {
+          @for (group of lyricistSongsGrouped(); track group.key) {
             <app-album-tracklist
-              [albumId]="albumGroup.albumId"
-              [albumName]="albumGroup.albumName"
-              [artists]="albumGroup.artists"
-              [year]="albumGroup.albumYear"
-              [songs]="albumGroup.songs"
+              [albumId]="group.albumId"
+              [albumName]="group.albumName || group.name"
+              [artists]="group.artists"
+              [year]="group.year"
+              [songs]="group.songs"
               [columns]="['duration']"
               [navigateOnClick]="false"
-              (songDoubleClick)="playSong($event, albumGroup.songs)"
+              (songDoubleClick)="playSong($event, group.songs)"
               (playAlbum)="playAlbum($event)"
             />
           }

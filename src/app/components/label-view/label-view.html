@@ -32,8 +32,17 @@
 
     @if (albums() && albums().length > 0) {
       <section>
+        <div class="flex items-center justify-end mb-6">
+          <app-view-controls 
+            viewId="label-albums"
+            level="album"
+            [showLevelToggle]="false"
+            [showGroupBy]="false"
+            [showSortBy]="true"
+          />
+        </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
-          @for (album of albums(); track album.id) {
+          @for (album of sortedAlbums(); track album.id) {
             <div class="card bg-base-200 hover:bg-base-300 cursor-pointer transition-colors" (click)="goToAlbum(album)">
               <figure class="px-4 pt-4">
                 <img

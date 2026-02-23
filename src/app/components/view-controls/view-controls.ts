@@ -1,7 +1,14 @@
-import { Component, inject } from '@angular/core';
-
-import { ViewConfigService, GroupBy, SortBy, GroupSortBy, ViewMode } from '../../services/view-config';
+import { Component, inject, input, output, computed, Signal, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+
+import {
+  ViewConfigService,
+  ViewConfig,
+  ViewLevel,
+  GROUP_BY_LABELS,
+  SORT_BY_LABELS,
+  SORT_DIRECTION_LABELS
+} from '../../services/view-config';
 
 @Component({
   selector: 'app-view-controls',
@@ -11,25 +18,100 @@ import { FormsModule } from '@angular/forms';
   styleUrl: './view-controls.css'
 })
 export class ViewControlsComponent {
-  config = inject(ViewConfigService);
+  private configService = inject(ViewConfigService);
 
+  // Required inputs
+  viewId = input.required<string>();
 
-  onGroupChange(event: Event) {
-    const select = event.target as HTMLSelectElement;
-    this.config.setGroupBy(select.value as GroupBy);
+  // Optional inputs with defaults
+  level = input<ViewLevel>('album');
+  showLevelToggle = input(true);
+  showGroupBy = input(true);
+  showSortBy = input(true);
+  groupByOptions = input<string[] | undefined>(undefined);
+  sortByOptions = input<string[] | undefined>(undefined);
+
+  // Outputs
+  configChange = output<ViewConfig>();
+  levelChange = output<ViewLevel>();
+  groupByChange = output<string>();
+  sortByChange = output<string>();
+  sortDirectionChange = output<'asc' | 'desc'>();
+
+  // Internal state signal for this view instance
+  protected config: Signal<ViewConfig>;
+
+  // Computed options based on level
+  protected availableGroupByOptions = computed(() => {
+    const options = this.groupByOptions();
+    if (options) return options;
+    return this.configService.getGroupByOptions(this.config().level);
+  });
+
+  protected availableSortByOptions = computed(() => {
+    const options = this.sortByOptions();
+    if (options) return options;
+    return this.configService.getSortByOptions(this.config().level);
+  });
+
+  // Expose labels
+  protected groupByLabels = GROUP_BY_LABELS;
+  protected sortByLabels = SORT_BY_LABELS;
+  protected sortDirectionLabels = SORT_DIRECTION_LABELS;
+
+  constructor() {
+    // Initialize config signal for this viewId
+    this.config = computed(() => {
+      const viewId = this.viewId();
+      return this.configService.getConfig(viewId)();
+    });
+
+    // Watch for level input changes and sync
+    effect(() => {
+      const viewId = this.viewId();
+      const level = this.level();
+      const currentConfig = this.config();
+      
+      // Only set level if it's different from current
+      if (currentConfig.level !== level) {
+        this.configService.setLevel(viewId, level);
+      }
+    });
+
+    // Emit config changes
+    effect(() => {
+      const currentConfig = this.config();
+      this.configChange.emit(currentConfig);
+    });
   }
 
-  onSortChange(event: Event) {
-    const select = event.target as HTMLSelectElement;
-    this.config.setSortBy(select.value as SortBy);
+  protected onLevelChange(newLevel: ViewLevel): void {
+    const viewId = this.viewId();
+    this.configService.setLevel(viewId, newLevel);
+    this.levelChange.emit(newLevel);
   }
 
-  onGroupSortChange(event: Event) {
+  protected onGroupByChange(event: Event): void {
     const select = event.target as HTMLSelectElement;
-    this.config.setGroupSortBy(select.value as GroupSortBy);
+    const value = select.value;
+    const viewId = this.viewId();
+    this.configService.setGroupBy(viewId, value);
+    this.groupByChange.emit(value);
   }
 
-  setViewMode(mode: ViewMode) {
-    this.config.setViewMode(mode);
+  protected onSortByChange(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const value = select.value;
+    const viewId = this.viewId();
+    this.configService.setSortBy(viewId, value);
+    this.sortByChange.emit(value);
+  }
+
+  protected onSortDirectionChange(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const value = select.value as 'asc' | 'desc';
+    const viewId = this.viewId();
+    this.configService.setSortDirection(viewId, value);
+    this.sortDirectionChange.emit(value);
   }
 }

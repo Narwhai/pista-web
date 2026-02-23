@@ -1,21 +1,24 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, Signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
 
 import { Album, Label } from '../../_shared/models/album';
+import { ViewConfigService, ViewConfig } from '../../services/view-config';
 import { formatArtistNames } from '../../services/artist-utils';
+import { ViewControlsComponent } from '../view-controls/view-controls';
 
 @Component({
   selector: 'app-label-view',
   standalone: true,
-  imports: [],
+  imports: [ViewControlsComponent],
   templateUrl: './label-view.html',
   styleUrl: './label-view.css'
 })
 export class LabelViewComponent {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private configService = inject(ViewConfigService);
 
   // Route parameter
   name = input.required<string>();
@@ -25,6 +28,40 @@ export class LabelViewComponent {
   albums = signal<Album[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
+
+  // View config for this view
+  albumsConfig: Signal<ViewConfig> = this.configService.getConfig('label-albums');
+
+  // Sorted albums based on config
+  sortedAlbums = computed(() => {
+    const albums = this.albums();
+    if (!albums || albums.length === 0) return [];
+    
+    const sorted = [...albums];
+    const { sortBy, sortDirection } = this.albumsConfig();
+    const multiplier = sortDirection === 'desc' ? -1 : 1;
+    
+    switch (sortBy) {
+      case 'year':
+        return sorted.sort((a, b) => multiplier * ((a.year || 0) - (b.year || 0)));
+      case 'artist':
+        return sorted.sort((a, b) => {
+          const artistA = formatArtistNames(a.artists || []);
+          const artistB = formatArtistNames(b.artists || []);
+          return multiplier * artistA.localeCompare(artistB);
+        });
+      case 'track_count':
+        return sorted.sort((a, b) => multiplier * ((a.track_count || 0) - (b.track_count || 0)));
+      case 'duration':
+        return sorted.sort((a, b) => multiplier * ((a.duration || 0) - (b.duration || 0)));
+      default:
+        return sorted.sort((a, b) => {
+          const artistA = formatArtistNames(a.artists || []);
+          const artistB = formatArtistNames(b.artists || []);
+          return multiplier * artistA.localeCompare(artistB);
+        });
+    }
+  });
 
   // Expose utility functions to template
   formatArtistNames = formatArtistNames;

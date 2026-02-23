@@ -1,14 +1,97 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, computed, Signal, effect } from '@angular/core';
 
+// View levels determine available grouping/sorting options
+export type ViewLevel = 'album' | 'song';
+
+// Album-level grouping options
+export type AlbumGroupBy = 'artist' | 'year' | 'genre' | 'release_type' | 'none';
+
+// Song-level grouping options
+export type SongGroupBy = 'artist' | 'album' | 'year' | 'duration' | 'producers' | 'engineers' | 'composers' | 'lyricists' | 'format' | 'none';
+
+// Album-level sorting options
+export type AlbumSortBy = 'artist' | 'year' | 'track_count' | 'duration';
+
+// Song-level sorting options
+export type SongSortBy = 'title' | 'duration' | 'format' | 'artist' | 'album' | 'year';
+
+// Legacy types for backward compatibility
 export type GroupBy = 'none' | 'album_artist' | 'album' | 'year';
 export type SortBy = 'title' | 'album_artist' | 'album' | 'year';
 export type GroupSortBy = 'name' | 'year' | 'track_count';
 export type ViewMode = 'table' | 'album';
 
+// Stored config for each view instance
+export interface ViewConfig {
+  level: ViewLevel;
+  groupBy: string;
+  sortBy: string;
+  sortDirection: 'asc' | 'desc';
+}
+
+// Default configs per view level
+const DEFAULT_ALBUM_CONFIG: ViewConfig = {
+  level: 'album',
+  groupBy: 'artist',
+  sortBy: 'artist',
+  sortDirection: 'asc'
+};
+
+const DEFAULT_SONG_CONFIG: ViewConfig = {
+  level: 'song',
+  groupBy: 'none',
+  sortBy: 'title',
+  sortDirection: 'asc'
+};
+
+// Available options per level
+export const ALBUM_GROUP_BY_OPTIONS: AlbumGroupBy[] = ['artist', 'year', 'genre', 'release_type', 'none'];
+export const ALBUM_SORT_BY_OPTIONS: AlbumSortBy[] = ['artist', 'year', 'track_count', 'duration'];
+export const SONG_GROUP_BY_OPTIONS: SongGroupBy[] = ['artist', 'album', 'year', 'duration', 'producers', 'engineers', 'composers', 'lyricists', 'format', 'none'];
+export const SONG_SORT_BY_OPTIONS: SongSortBy[] = ['title', 'duration', 'format', 'artist', 'album', 'year'];
+
+// Label mappings for display
+export const GROUP_BY_LABELS: Record<string, string> = {
+  none: 'None',
+  artist: 'Artist',
+  album: 'Album',
+  year: 'Year',
+  duration: 'Duration',
+  genre: 'Genre',
+  release_type: 'Release Type',
+  producers: 'Producers',
+  engineers: 'Engineers',
+  composers: 'Composers',
+  lyricists: 'Lyricists',
+  format: 'Format'
+};
+
+export const SORT_BY_LABELS: Record<string, string> = {
+  artist: 'Artist',
+  year: 'Year',
+  track_count: 'Track Count',
+  duration: 'Duration',
+  title: 'Title',
+  album: 'Album',
+  format: 'Format'
+};
+
+export const SORT_DIRECTION_LABELS: Record<string, string> = {
+  asc: 'Ascending',
+  desc: 'Descending'
+};
+
+const STORAGE_KEY = 'viewConfigs';
+
 @Injectable({
   providedIn: 'root'
 })
 export class ViewConfigService {
+  // View ID -> config signal mapping
+  private configs = new Map<string, Signal<ViewConfig>>();
+  private configSignals = new Map<string, ReturnType<typeof signal<ViewConfig>>>();
+
+  // Legacy signals for backward compatibility (used by library view)
   viewMode = signal<ViewMode>('album');
   groupBy = signal<GroupBy>('album_artist');
   lastGroupBy = signal<GroupBy>('album_artist');
@@ -23,22 +106,277 @@ export class ViewConfigService {
   showProducer = signal(true);
   showEngineer = signal(true);
 
+  // Computed signals for library view that map from new config to legacy
+  libraryViewMode = computed<ViewMode>(() => {
+    const config = this.getConfig('library')();
+    return config.level === 'album' ? 'album' : 'table';
+  });
+
+  libraryGroupBy = computed<GroupBy>(() => {
+    const config = this.getConfig('library')();
+    return this.mapGroupByToLegacy(config.groupBy);
+  });
+
+  librarySortBy = computed<SortBy>(() => {
+    const config = this.getConfig('library')();
+    return this.mapSortByToLegacy(config.sortBy, config.level);
+  });
+
+  libraryGroupSortBy = computed<GroupSortBy>(() => {
+    const config = this.getConfig('library')();
+    return this.mapSortByToGroupSortBy(config.sortBy);
+  });
+
+  constructor() {
+    this.loadFromStorage();
+    this.syncLegacySignals();
+  }
+
+  // Keep legacy signals in sync with library viewId config
+  private syncLegacySignals(): void {
+    // Effect to sync new config to legacy signals
+    effect(() => {
+      const config = this.getConfig('library')();
+      
+      // Map level to viewMode
+      const viewMode: ViewMode = config.level === 'album' ? 'album' : 'table';
+      if (this.viewMode() !== viewMode) {
+        this.viewMode.set(viewMode);
+      }
+      
+      // Map groupBy
+      const groupBy = this.mapGroupByToLegacy(config.groupBy);
+      if (this.groupBy() !== groupBy) {
+        this.groupBy.set(groupBy);
+        if (groupBy !== 'none') {
+          this.lastGroupBy.set(groupBy);
+        }
+      }
+      
+      // Map sortBy
+      const sortBy = this.mapSortByToLegacy(config.sortBy, config.level);
+      if (this.sortBy() !== sortBy) {
+        this.sortBy.set(sortBy);
+      }
+      
+      // Map groupSortBy (for album view sorting of groups)
+      const groupSortBy = this.mapSortByToGroupSortBy(config.sortBy);
+      if (this.groupSortBy() !== groupSortBy) {
+        this.groupSortBy.set(groupSortBy);
+      }
+    });
+  }
+
+  // Mapping functions between new and legacy formats
+  private mapGroupByToLegacy(groupBy: string): GroupBy {
+    const mapping: Record<string, GroupBy> = {
+      'artist': 'album_artist',
+      'album': 'album',
+      'year': 'year',
+      'none': 'none',
+      // Legacy values pass through
+      'album_artist': 'album_artist'
+    };
+    return mapping[groupBy] || 'none';
+  }
+
+  private mapGroupByFromLegacy(groupBy: GroupBy): string {
+    const mapping: Record<GroupBy, string> = {
+      'album_artist': 'artist',
+      'album': 'album',
+      'year': 'year',
+      'none': 'none'
+    };
+    return mapping[groupBy];
+  }
+
+  private mapSortByToLegacy(sortBy: string, level: ViewLevel): SortBy {
+    const mapping: Record<string, SortBy> = {
+      'artist': 'album_artist',
+      'album': 'album',
+      'year': 'year',
+      'title': 'title',
+      // Legacy values pass through
+      'album_artist': 'album_artist'
+    };
+    return mapping[sortBy] || (level === 'album' ? 'album_artist' : 'title');
+  }
+
+  private mapSortByToGroupSortBy(sortBy: string): GroupSortBy {
+    const mapping: Record<string, GroupSortBy> = {
+      'artist': 'name',
+      'year': 'year',
+      'track_count': 'track_count',
+      'name': 'name'
+    };
+    return mapping[sortBy] || 'name';
+  }
+
+  // Get or create config for a view ID
+  getConfig(viewId: string): Signal<ViewConfig> {
+    if (!this.configs.has(viewId)) {
+      const stored = this.loadConfigFromStorage(viewId);
+      const configSignal = signal<ViewConfig>(stored);
+      this.configSignals.set(viewId, configSignal);
+      this.configs.set(viewId, configSignal.asReadonly());
+    }
+    return this.configs.get(viewId)!;
+  }
+
+  // Get mutable config signal (internal use)
+  private getConfigSignal(viewId: string): ReturnType<typeof signal<ViewConfig>> {
+    if (!this.configSignals.has(viewId)) {
+      this.getConfig(viewId); // This creates the signal
+    }
+    return this.configSignals.get(viewId)!;
+  }
+
+  // Update config
+  setLevel(viewId: string, level: ViewLevel): void {
+    const signal = this.getConfigSignal(viewId);
+    const current = signal();
+    const defaults = level === 'album' ? DEFAULT_ALBUM_CONFIG : DEFAULT_SONG_CONFIG;
+    
+    // Update level and reset groupBy/sortBy to appropriate defaults
+    const newConfig: ViewConfig = {
+      level,
+      groupBy: defaults.groupBy,
+      sortBy: defaults.sortBy,
+      sortDirection: defaults.sortDirection
+    };
+    signal.set(newConfig);
+    this.saveToStorage(viewId, newConfig);
+  }
+
+  setGroupBy(viewId: string, groupBy: string): void {
+    const signal = this.getConfigSignal(viewId);
+    const current = signal();
+    const newConfig = { ...current, groupBy };
+    signal.set(newConfig);
+    this.saveToStorage(viewId, newConfig);
+  }
+
+  setSortBy(viewId: string, sortBy: string): void {
+    const signal = this.getConfigSignal(viewId);
+    const current = signal();
+    const newConfig = { ...current, sortBy };
+    signal.set(newConfig);
+    this.saveToStorage(viewId, newConfig);
+  }
+
+  setSortDirection(viewId: string, sortDirection: 'asc' | 'desc'): void {
+    const signal = this.getConfigSignal(viewId);
+    const current = signal();
+    const newConfig = { ...current, sortDirection };
+    signal.set(newConfig);
+    this.saveToStorage(viewId, newConfig);
+  }
+
+  setConfig(viewId: string, config: Partial<ViewConfig>): void {
+    const signal = this.getConfigSignal(viewId);
+    const current = signal();
+    const newConfig = { ...current, ...config };
+    signal.set(newConfig);
+    this.saveToStorage(viewId, newConfig);
+  }
+
+  // Reset config to defaults
+  resetConfig(viewId: string, level: ViewLevel = 'album'): void {
+    const defaults = level === 'album' ? DEFAULT_ALBUM_CONFIG : DEFAULT_SONG_CONFIG;
+    const signal = this.getConfigSignal(viewId);
+    signal.set({ ...defaults });
+    this.saveToStorage(viewId, { ...defaults });
+  }
+
+  // Clear all stored configs (for debugging/reset)
+  clearAll(): void {
+    localStorage.removeItem(STORAGE_KEY);
+    this.configs.clear();
+    this.configSignals.clear();
+  }
+
+  // Get available groupBy options for a level
+  getGroupByOptions(level: ViewLevel): string[] {
+    return level === 'album' ? ALBUM_GROUP_BY_OPTIONS : SONG_GROUP_BY_OPTIONS;
+  }
+
+  // Get available sortBy options for a level
+  getSortByOptions(level: ViewLevel): string[] {
+    return level === 'album' ? ALBUM_SORT_BY_OPTIONS : SONG_SORT_BY_OPTIONS;
+  }
+
+  // Legacy methods for backward compatibility
   setViewMode(mode: ViewMode) {
     this.viewMode.set(mode);
   }
 
-  setGroupBy(group: GroupBy) {
+  setGroupByLegacy(group: GroupBy) {
     this.groupBy.set(group);
     if (group !== 'none') {
       this.lastGroupBy.set(group);
     }
   }
 
-  setSortBy(sort: SortBy) {
+  setSortByLegacy(sort: SortBy) {
     this.sortBy.set(sort);
   }
 
   setGroupSortBy(sort: GroupSortBy) {
     this.groupSortBy.set(sort);
+  }
+
+  // Private storage methods
+  private loadFromStorage(): void {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        // Pre-populate any existing configs
+        Object.entries(parsed).forEach(([viewId, config]) => {
+          const loadedConfig = config as ViewConfig;
+          // Ensure sortDirection has a default for old configs
+          if (!loadedConfig.sortDirection) {
+            loadedConfig.sortDirection = 'asc';
+          }
+          const configSignal = signal<ViewConfig>(loadedConfig);
+          this.configSignals.set(viewId, configSignal);
+          this.configs.set(viewId, configSignal.asReadonly());
+        });
+      }
+    } catch (e) {
+      console.warn('Failed to load view configs from storage:', e);
+    }
+  }
+
+  private loadConfigFromStorage(viewId: string): ViewConfig {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed[viewId]) {
+          const config = parsed[viewId] as ViewConfig;
+          // Ensure sortDirection has a default for old configs
+          if (!config.sortDirection) {
+            config.sortDirection = 'asc';
+          }
+          return config;
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to load view config from storage:', e);
+    }
+    // Return default config
+    return { ...DEFAULT_ALBUM_CONFIG };
+  }
+
+  private saveToStorage(viewId: string, config: ViewConfig): void {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      const parsed = stored ? JSON.parse(stored) : {};
+      parsed[viewId] = config;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+    } catch (e) {
+      console.warn('Failed to save view config to storage:', e);
+    }
   }
 }
