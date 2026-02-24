@@ -1,1 +1,9 @@
-/* Search bar uses Tailwind and DaisyUI classes only */
+/* Make the host and its inner div fill whatever container they're placed in */
+:host {
+  display: block;
+  width: 100%;
+}
+
+.sidebar-search__inner {
+  width: 100%;
+}
