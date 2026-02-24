@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 
 import { SearchBarComponent } from '../search-bar/search-bar';
+import { ThemeService } from '../../services/theme';
 
 @Component({
   selector: 'app-sidebar',
@@ -14,6 +15,7 @@ import { SearchBarComponent } from '../search-bar/search-bar';
 })
 export class SidebarComponent {
   private router = inject(Router);
+  private themeService = inject(ThemeService);
 
   isCollapsed = signal(false);
   currentUrl = signal(this.router.url);
@@ -35,6 +37,14 @@ export class SidebarComponent {
 
   toggleCollapse(): void {
     this.isCollapsed.update((collapsed) => !collapsed);
+  }
+
+  toggleTheme(): void {
+    this.themeService.toggleTheme();
+  }
+
+  isDarkMode(): boolean {
+    return this.themeService.isDark();
   }
 
   onSearchClick(): void {

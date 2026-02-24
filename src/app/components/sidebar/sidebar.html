@@ -1,12 +1,12 @@
 <aside
-  class="bg-base-100 border-r border-base-300 flex flex-col h-full transition-all"
-  [class.w-64]="!isCollapsed()"
+  class="bg-base-100 border-r border-base-300 flex flex-col h-full transition-[width] duration-200 ease-in-out"
+  [class.w-50]="!isCollapsed()"
   [class.w-20]="isCollapsed()"
 >
   @if (isCollapsed()) {
-    <div class="p-3">
-      <button class="btn btn-sm w-full" title="Search" (click)="onSearchClick()">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+    <div class="p-3 flex justify-center">
+      <button class="btn btn-sm w-10 h-10" title="Search" (click)="onSearchClick()">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 shrink-0">
           <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m1.85-4.4a7.5 7.5 0 11-15 0 7.5 7.5 0 0115 0z" />
         </svg>
       </button>
@@ -16,56 +16,99 @@
   }
   <nav class="flex flex-col gap-2 p-4">
     <button
-      class="btn btn-sm"
+      class="btn btn-sm h-10 transition-all duration-200 ease-in-out"
       [class.justify-start]="!isCollapsed()"
       [class.justify-center]="isCollapsed()"
       [class.gap-2]="!isCollapsed()"
+      [class.w-full]="!isCollapsed()"
+      [class.w-10]="isCollapsed()"
+      [class.mx-auto]="isCollapsed()"
       [class.text-primary]="isActiveExact('/library')"
       (click)="navigateTo('/library/albums')"
     >
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 shrink-0">
         <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
       </svg>
-      @if (!isCollapsed()) {
+      <span
+        class="whitespace-nowrap overflow-hidden transition-[max-width,opacity,transform] duration-200 ease-in-out"
+        [class.max-w-0]="isCollapsed()"
+        [class.max-w-[10rem]]="!isCollapsed()"
+        [class.opacity-0]="isCollapsed()"
+        [class.translate-x-1]="isCollapsed()"
+      >
         Home
-      }
+      </span>
     </button>
     <button
-      class="btn btn-sm"
+      class="btn btn-sm h-10 transition-all duration-200 ease-in-out"
       [class.justify-start]="!isCollapsed()"
       [class.justify-center]="isCollapsed()"
       [class.gap-2]="!isCollapsed()"
+      [class.w-full]="!isCollapsed()"
+      [class.w-10]="isCollapsed()"
+      [class.mx-auto]="isCollapsed()"
       [class.text-primary]="isActive('/library/albums')"
       (click)="navigateTo('/library/albums')"
     >
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 shrink-0">
         <circle cx="12" cy="12" r="9" />
         <circle cx="12" cy="12" r="2" />
       </svg>
-      @if (!isCollapsed()) {
+      <span
+        class="whitespace-nowrap overflow-hidden transition-[max-width,opacity,transform] duration-200 ease-in-out"
+        [class.max-w-0]="isCollapsed()"
+        [class.max-w-[10rem]]="!isCollapsed()"
+        [class.opacity-0]="isCollapsed()"
+        [class.translate-x-1]="isCollapsed()"
+      >
         Albums
-      }
+      </span>
     </button>
     <button
-      class="btn btn-sm"
+      class="btn btn-sm h-10 transition-all duration-200 ease-in-out"
       [class.justify-start]="!isCollapsed()"
       [class.justify-center]="isCollapsed()"
       [class.gap-2]="!isCollapsed()"
+      [class.w-full]="!isCollapsed()"
+      [class.w-10]="isCollapsed()"
+      [class.mx-auto]="isCollapsed()"
       [class.text-primary]="isActive('/library/songs')"
       (click)="navigateTo('/library/songs')"
     >
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 shrink-0">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13" />
         <circle cx="6" cy="18" r="3" />
         <circle cx="18" cy="16" r="3" />
       </svg>
-      @if (!isCollapsed()) {
+      <span
+        class="whitespace-nowrap overflow-hidden transition-[max-width,opacity,transform] duration-200 ease-in-out"
+        [class.max-w-0]="isCollapsed()"
+        [class.max-w-[10rem]]="!isCollapsed()"
+        [class.opacity-0]="isCollapsed()"
+        [class.translate-x-1]="isCollapsed()"
+      >
         Songs
-      }
+      </span>
     </button>
   </nav>
-  <div class="mt-auto p-4">
-    <button class="btn btn-sm w-full" (click)="toggleCollapse()">
+  <div class="mt-auto p-4 flex flex-col items-center gap-2">
+    <button
+      class="btn btn-sm w-10 h-10"
+      (click)="toggleTheme()"
+      title="Toggle theme"
+    >
+      @if (isDarkMode()) {
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" class="w-4 h-4">
+          <circle cx="12" cy="12" r="4.5" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.75v2.5M12 18.75v2.5M4.75 12h2.5M16.75 12h2.5M6.47 6.47l1.77 1.77M15.76 15.76l1.77 1.77M17.53 6.47l-1.77 1.77M8.24 15.76l-1.77 1.77" />
+        </svg>
+      } @else {
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 14.5A8.5 8.5 0 1 1 9.5 3a6.25 6.25 0 1 0 11.5 11.5z" />
+        </svg>
+      }
+    </button>
+    <button class="btn btn-sm w-10 h-10" (click)="toggleCollapse()">
       <span>
         @if (isCollapsed()) {
           >>

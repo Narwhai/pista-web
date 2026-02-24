@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { PlayerBarComponent } from './components/player-bar/player-bar';
 import { SidebarComponent } from './components/sidebar/sidebar';
+import { ThemeService } from './services/theme';
 
 
 @Component({
@@ -17,6 +18,8 @@ import { SidebarComponent } from './components/sidebar/sidebar';
 })
 export class AppComponent implements OnInit {
   title = 'web-music-player';
+
+  constructor(private readonly themeService: ThemeService) {}
 
   ngOnInit(): void {
     // Theme is automatically applied by the service's effect

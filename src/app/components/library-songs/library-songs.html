@@ -26,9 +26,6 @@
           (songDoubleClick)="playSong($event, group.songs)"
           (columnsChange)="onColumnsChange($event)"
         />
-        @if (songsConfig().groupBy === 'none') {
-          @break
-        }
       </div>
     }
   </div>
