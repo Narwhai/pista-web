@@ -1,6 +1,9 @@
 <div class="flex flex-col h-screen bg-base-100 text-base-content">
-  <div class="flex-1 flex flex-col min-h-0 bg-base-300 overflow-y-auto">
-    <router-outlet></router-outlet>
+  <div class="flex flex-1 min-h-0 bg-base-300 text-base-content">
+    <app-sidebar></app-sidebar>
+    <section class="flex-1 min-h-0 overflow-y-auto">
+      <router-outlet></router-outlet>
+    </section>
   </div>
 
   <app-player-bar></app-player-bar>

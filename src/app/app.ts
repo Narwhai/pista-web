@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { PlayerBarComponent } from './components/player-bar/player-bar';
+import { SidebarComponent } from './components/sidebar/sidebar';
 
 
 @Component({
@@ -8,7 +9,8 @@ import { PlayerBarComponent } from './components/player-bar/player-bar';
   standalone: true,
   imports: [
     PlayerBarComponent,
-    RouterOutlet
+    RouterOutlet,
+    SidebarComponent
   ],
   templateUrl: './app.html',
   styleUrl: './app.css'

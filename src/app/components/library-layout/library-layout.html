@@ -1,19 +1,4 @@
 <div class="flex flex-1 min-h-0 bg-base-300 text-base-content">
-  <aside class="w-64 bg-base-100 border-r border-base-300 flex flex-col">
-    <app-search-bar></app-search-bar>
-    <nav class="flex flex-col gap-2 p-4">
-      <button class="btn btn-sm justify-start" (click)="navigateTo('/library/albums')">
-        Home
-      </button>
-      <button class="btn btn-sm justify-start" (click)="navigateTo('/library/albums')">
-        Albums
-      </button>
-      <button class="btn btn-sm justify-start" (click)="navigateTo('/library/songs')">
-        Songs
-      </button>
-    </nav>
-  </aside>
-
   <section class="flex-1 min-h-0 overflow-y-auto">
     <router-outlet></router-outlet>
   </section>
