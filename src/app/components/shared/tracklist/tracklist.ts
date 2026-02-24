@@ -39,11 +39,14 @@ export class TracklistComponent {
   songs = input<Song[]>([]);
   creditEntries = input<CreditEntry[]>([]);
   columns = input<TracklistColumn[]>(['cover', 'duration', 'format', 'producers', 'engineers', 'composers', 'lyricists']);
+  visibleColumns = input<TracklistColumn[] | null>(null);
   showHeader = input(true);
   showTrackNumber = input(true);
+  showColumnMenu = input(true);
 
   readonly songClick = output<Song>();
   readonly songDoubleClick = output<Song>();
+  readonly columnsChange = output<TracklistColumn[]>();
 
   audio = inject(AudioService);
   private router = inject(Router);
@@ -53,7 +56,7 @@ export class TracklistComponent {
   columnSizing = signal<ColumnSizingState>({});
   columnVisibility = signal<VisibilityState>(this.getInitialColumnVisibility());
   columnOrder = signal<ColumnOrderState>([]);
-  showColumnMenu = signal(false);
+  columnMenuOpen = signal(false);
 
   private stableColumns = computed(() => this.columns(), {
     equal: (a, b) => this.areColumnsEqual(a, b),
@@ -86,14 +89,22 @@ export class TracklistComponent {
   }
 
   toggleColumnMenu(event: Event): void {
+    if (!this.showColumnMenu()) {
+      return;
+    }
+
     event.stopPropagation();
-    this.showColumnMenu.set(!this.showColumnMenu());
+    this.columnMenuOpen.set(!this.columnMenuOpen());
   }
 
   onContainerClick(event: Event): void {
+    if (!this.showColumnMenu()) {
+      return;
+    }
+
     // Close column menu when clicking outside
-    if (this.showColumnMenu()) {
-      this.showColumnMenu.set(false);
+    if (this.columnMenuOpen()) {
+      this.columnMenuOpen.set(false);
     }
   }
 
@@ -151,6 +162,26 @@ export class TracklistComponent {
         duration: columns.includes('duration'),
         format: columns.includes('format'),
       }));
+    });
+
+    effect(() => {
+      const visibleColumns = this.getVisibleColumnsForConfig();
+      if (!visibleColumns) {
+        return;
+      }
+
+      this.columnVisibility.update(prev => {
+        const next = { ...prev };
+        Object.keys(next).forEach((key) => {
+          if (key !== 'trackNumber' && key !== 'title') {
+            next[key] = false;
+          }
+        });
+        visibleColumns.forEach((column) => {
+          next[column] = true;
+        });
+        return next;
+      });
     });
 
     effect(() => {
@@ -443,10 +474,20 @@ export class TracklistComponent {
 
   // Column menu helpers
   toggleColumnVisibility(columnId: string): void {
-    this.columnVisibility.update(prev => ({
-      ...prev,
-      [columnId]: !prev[columnId],
-    }));
+    this.columnVisibility.update(prev => {
+      const current = prev[columnId] ?? true;
+      const next = {
+        ...prev,
+        [columnId]: !current,
+      };
+
+      const selected = this.mapVisibilityToColumns(next);
+      if (selected.length > 0) {
+        this.columnsChange.emit(selected);
+      }
+
+      return next;
+    });
   }
 
   getAvailableColumns() {
@@ -457,6 +498,24 @@ export class TracklistComponent {
 
   resetColumnSizing(): void {
     this.columnSizing.set({});
+  }
+
+  private getVisibleColumnsForConfig(): TracklistColumn[] | null {
+    const visible = this.visibleColumns();
+    if (visible && visible.length > 0) {
+      return visible;
+    }
+
+    if (this.showColumnMenu()) {
+      return this.columns();
+    }
+
+    return null;
+  }
+
+  private mapVisibilityToColumns(visibility: VisibilityState): TracklistColumn[] {
+    const available = this.getAvailableColumns().map(column => column.id) as TracklistColumn[];
+    return available.filter(column => visibility[column] !== false);
   }
 
   isRoleColumn(columnId: string): boolean {

@@ -3,6 +3,9 @@ import { Injectable, signal, computed, Signal, effect } from '@angular/core';
 // View levels determine available grouping/sorting options
 export type ViewLevel = 'album' | 'song';
 
+// View layout modes for album lists
+export type ViewLayout = 'grid' | 'list';
+
 // Album-level grouping options
 export type AlbumGroupBy = 'artist' | 'year' | 'genre' | 'release_type' | 'none';
 
@@ -27,6 +30,8 @@ export interface ViewConfig {
   groupBy: string;
   sortBy: string;
   sortDirection: 'asc' | 'desc';
+  layout?: ViewLayout;
+  columns?: string[];
 }
 
 // Default configs per view level
@@ -34,7 +39,8 @@ const DEFAULT_ALBUM_CONFIG: ViewConfig = {
   level: 'album',
   groupBy: 'artist',
   sortBy: 'artist',
-  sortDirection: 'asc'
+  sortDirection: 'asc',
+  layout: 'grid'
 };
 
 const DEFAULT_SONG_CONFIG: ViewConfig = {
@@ -207,11 +213,14 @@ export class ViewConfigService {
   private normalizeConfig(raw: Partial<ViewConfig>): ViewConfig {
     const level: ViewLevel = raw.level === 'song' || raw.level === 'album' ? raw.level : 'album';
     const defaults = level === 'album' ? DEFAULT_ALBUM_CONFIG : DEFAULT_SONG_CONFIG;
+    const layout = raw.layout === 'list' || raw.layout === 'grid' ? raw.layout : defaults.layout;
     return {
       level,
       groupBy: this.normalizeGroupBy(raw.groupBy, level, defaults.groupBy),
       sortBy: this.normalizeSortBy(raw.sortBy, level, defaults.sortBy),
       sortDirection: raw.sortDirection === 'desc' ? 'desc' : 'asc',
+      layout,
+      columns: Array.isArray(raw.columns) ? raw.columns : undefined,
     };
   }
 
@@ -259,7 +268,6 @@ export class ViewConfigService {
   // Update config
   setLevel(viewId: string, level: ViewLevel): void {
     const signal = this.getConfigSignal(viewId);
-    const current = signal();
     const defaults = level === 'album' ? DEFAULT_ALBUM_CONFIG : DEFAULT_SONG_CONFIG;
     
     // Update level and reset groupBy/sortBy to appropriate defaults
@@ -267,7 +275,9 @@ export class ViewConfigService {
       level,
       groupBy: defaults.groupBy,
       sortBy: defaults.sortBy,
-      sortDirection: defaults.sortDirection
+      sortDirection: defaults.sortDirection,
+      layout: defaults.layout,
+      columns: undefined
     };
     signal.set(newConfig);
     this.saveToStorage(viewId, newConfig);
@@ -293,6 +303,22 @@ export class ViewConfigService {
     const signal = this.getConfigSignal(viewId);
     const current = signal();
     const newConfig = { ...current, sortDirection };
+    signal.set(newConfig);
+    this.saveToStorage(viewId, newConfig);
+  }
+
+  setLayout(viewId: string, layout: ViewLayout): void {
+    const signal = this.getConfigSignal(viewId);
+    const current = signal();
+    const newConfig = { ...current, layout };
+    signal.set(newConfig);
+    this.saveToStorage(viewId, newConfig);
+  }
+
+  setColumns(viewId: string, columns: string[]): void {
+    const signal = this.getConfigSignal(viewId);
+    const current = signal();
+    const newConfig = { ...current, columns };
     signal.set(newConfig);
     this.saveToStorage(viewId, newConfig);
   }

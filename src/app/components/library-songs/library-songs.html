@@ -1,0 +1,35 @@
+<div class="flex flex-col gap-4 p-6 min-h-full">
+  <div class="flex items-center justify-between">
+    <h1 class="text-3xl font-bold">Songs</h1>
+    <app-view-controls
+      viewId="library-songs"
+      [level]="songsConfig().level"
+      [showLevelToggle]="false"
+      [showGroupBy]="true"
+      [showSortBy]="true"
+    ></app-view-controls>
+  </div>
+
+
+  <div class="flex flex-col gap-6">
+    @for (group of songGroups(); track group.key) {
+      <div class="flex flex-col gap-3">
+        @if (songsConfig().groupBy !== 'none') {
+          <h2 class="text-xl font-semibold">{{ group.name }}</h2>
+        }
+        <app-tracklist
+          [songs]="group.songs"
+          [columns]="defaultColumns"
+          [visibleColumns]="columnSelection()"
+          [showHeader]="songsConfig().groupBy === 'none'"
+          [showColumnMenu]="songsConfig().groupBy === 'none'"
+          (songDoubleClick)="playSong($event, group.songs)"
+          (columnsChange)="onColumnsChange($event)"
+        />
+        @if (songsConfig().groupBy === 'none') {
+          @break
+        }
+      </div>
+    }
+  </div>
+</div>

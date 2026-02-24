@@ -5,6 +5,7 @@ import {
   ViewConfigService,
   ViewConfig,
   ViewLevel,
+  ViewLayout,
   GROUP_BY_LABELS,
   SORT_BY_LABELS,
   SORT_DIRECTION_LABELS
@@ -28,6 +29,7 @@ export class ViewControlsComponent {
   showLevelToggle = input(true);
   showGroupBy = input(true);
   showSortBy = input(true);
+  showLayoutToggle = input(false);
   groupByOptions = input<string[] | undefined>(undefined);
   sortByOptions = input<string[] | undefined>(undefined);
 
@@ -37,6 +39,7 @@ export class ViewControlsComponent {
   groupByChange = output<string>();
   sortByChange = output<string>();
   sortDirectionChange = output<'asc' | 'desc'>();
+  layoutChange = output<ViewLayout>();
 
   // Internal state signal for this view instance
   protected config: Signal<ViewConfig>;
@@ -100,6 +103,12 @@ export class ViewControlsComponent {
         this.groupByChange.emit(normalized);
       }
     });
+  }
+
+  protected onLayoutChange(layout: ViewLayout): void {
+    const viewId = this.viewId();
+    this.configService.setLayout(viewId, layout);
+    this.layoutChange.emit(layout);
   }
 
   protected onLevelChange(newLevel: ViewLevel): void {

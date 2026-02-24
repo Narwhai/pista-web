@@ -30,6 +30,23 @@
     </div>
   }
 
+  @if (showLayoutToggle()) {
+    <div class="join">
+      <button
+        class="join-item btn btn-sm"
+        [class.btn-primary]="config().layout === 'grid'"
+        (click)="onLayoutChange('grid')">
+        Grid
+      </button>
+      <button
+        class="join-item btn btn-sm"
+        [class.btn-primary]="config().layout === 'list'"
+        (click)="onLayoutChange('list')">
+        List
+      </button>
+    </div>
+  }
+
   @if (showSortBy()) {
     <div class="dropdown dropdown-end">
       <label tabindex="0" class="btn btn-sm btn-ghost gap-1">

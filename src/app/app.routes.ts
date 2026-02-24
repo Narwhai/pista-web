@@ -18,7 +18,29 @@ export const routes: Routes = [
   },
   {
     path: '',
+    redirectTo: 'library/albums',
+    pathMatch: 'full'
+  },
+  {
+    path: 'library',
     loadComponent: () =>
-      import('./components/library-view/library-view').then((m) => m.LibraryViewComponent),
+      import('./components/library-layout/library-layout').then((m) => m.LibraryLayoutComponent),
+    children: [
+      {
+        path: 'albums',
+        loadComponent: () =>
+          import('./components/library-albums/library-albums').then((m) => m.LibraryAlbumsComponent)
+      },
+      {
+        path: 'songs',
+        loadComponent: () =>
+          import('./components/library-songs/library-songs').then((m) => m.LibrarySongsComponent)
+      },
+      {
+        path: '',
+        redirectTo: 'albums',
+        pathMatch: 'full'
+      }
+    ]
   },
 ];

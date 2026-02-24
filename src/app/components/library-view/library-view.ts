@@ -1,6 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 
-import { ViewConfigService } from '../../services/view-config';
 import { DataTableComponent } from './data-table/data-table';
 
 
@@ -11,6 +10,4 @@ import { DataTableComponent } from './data-table/data-table';
   templateUrl: './library-view.html',
   styleUrl: './library-view.css'
 })
-export class LibraryViewComponent {
-  config = inject(ViewConfigService);
-}
+export class LibraryViewComponent {}

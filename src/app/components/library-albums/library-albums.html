@@ -1,0 +1,52 @@
+<div class="flex flex-col gap-4 p-6 min-h-full">
+  <div class="flex items-center justify-between">
+    <h1 class="text-3xl font-bold">Albums</h1>
+    <app-view-controls
+      viewId="library-albums"
+      [level]="albumConfig().level"
+      [showLevelToggle]="false"
+      [showGroupBy]="true"
+      [showSortBy]="true"
+      [showLayoutToggle]="true"
+    ></app-view-controls>
+  </div>
+
+  @if (albumConfig().layout === 'list') {
+    <div class="flex flex-col gap-6">
+      @for (group of albumGroups(); track group.key) {
+        <div class="flex flex-col gap-4">
+          @if (albumConfig().groupBy !== 'none') {
+            <h2 class="text-xl font-semibold">{{ group.name }}</h2>
+          }
+          @for (album of group.albums; track album.id) {
+            <app-album-tracklist
+              [album]="album"
+              [songs]="album.songs"
+              [columns]="['format', 'duration']"
+              [showHeader]="true"
+              [showTrackCount]="true"
+              [showDuration]="true"
+              (songDoubleClick)="playSong($event, album.songs)"
+              (playAlbum)="playAlbum($event)"
+            />
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="flex flex-col gap-6">
+      @for (group of albumGroups(); track group.key) {
+        <div class="flex flex-col gap-4">
+          @if (albumConfig().groupBy !== 'none') {
+            <h2 class="text-xl font-semibold">{{ group.name }}</h2>
+          }
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+            @for (album of group.albums; track album.id) {
+              <app-album-card [album]="album" [showArtists]="true" />
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
