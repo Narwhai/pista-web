@@ -2,8 +2,9 @@ import { Component, computed, effect, inject, input, signal, Signal } from '@ang
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 
-import { Album, Label } from '../../_shared/models/album';
+import { Album } from '../../_shared/models/album';
 import { ViewConfigService, ViewConfig } from '../../services/view-config';
 import { formatArtistNames } from '../../services/artist-utils';
 import { ViewControlsComponent } from '../view-controls/view-controls';
@@ -11,7 +12,7 @@ import { ViewControlsComponent } from '../view-controls/view-controls';
 @Component({
   selector: 'app-label-view',
   standalone: true,
-  imports: [ViewControlsComponent],
+  imports: [ViewControlsComponent, LucideAngularModule],
   templateUrl: './label-view.html',
   styleUrl: './label-view.css'
 })

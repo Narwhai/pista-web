@@ -2,6 +2,7 @@ import { Component, effect, inject, input, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 
 import { Album } from '../../_shared/models/album';
 import { Song } from '../../_shared/models/song';
@@ -12,7 +13,7 @@ import { TracklistComponent } from '../shared/tracklist/tracklist';
 @Component({
   selector: 'app-album-view',
   standalone: true,
-  imports: [TracklistComponent],
+  imports: [TracklistComponent, LucideAngularModule],
   templateUrl: './album-view.html',
   styleUrl: './album-view.css'
 })

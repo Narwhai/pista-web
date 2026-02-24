@@ -1,5 +1,6 @@
 import { Component, inject, input, output, computed, Signal, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { LucideAngularModule } from 'lucide-angular';
 
 import {
   ViewConfigService,
@@ -14,7 +15,7 @@ import {
 @Component({
   selector: 'app-view-controls',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, LucideAngularModule],
   templateUrl: './view-controls.html',
   styleUrl: './view-controls.css'
 })

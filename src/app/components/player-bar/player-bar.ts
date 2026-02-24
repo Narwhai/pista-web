@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 
 import { AudioService } from '../../services/audio';
 import { formatArtistNames } from '../../services/artist-utils';
@@ -7,19 +8,35 @@ import { formatArtistNames } from '../../services/artist-utils';
 @Component({
   selector: 'app-player-bar',
   standalone: true,
-  imports: [],
+  imports: [LucideAngularModule],
   templateUrl: './player-bar.html',
   styleUrl: './player-bar.css',
 })
 export class PlayerBarComponent {
   audio = inject(AudioService);
   router = inject(Router);
+  showFallbackIcon = signal(true);
 
   // Expose utility functions to template
   formatArtistNames = formatArtistNames;
 
+  constructor() {
+    effect(() => {
+      this.audio.currentSong();
+      this.showFallbackIcon.set(true);
+    });
+  }
+
   navigateToArtist(artistName: string) {
     this.router.navigate(['/artist', encodeURIComponent(artistName)]);
+  }
+
+  onArtworkLoad() {
+    this.showFallbackIcon.set(false);
+  }
+
+  onArtworkError() {
+    this.showFallbackIcon.set(true);
   }
 
   formatTime(seconds: number): string {

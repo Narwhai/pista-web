@@ -5,11 +5,12 @@ import { filter } from 'rxjs';
 
 import { SearchBarComponent } from '../search-bar/search-bar';
 import { ThemeService } from '../../services/theme';
+import { LucideAngularModule } from 'lucide-angular';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [SearchBarComponent],
+  imports: [SearchBarComponent, LucideAngularModule],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css'
 })

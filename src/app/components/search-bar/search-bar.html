@@ -1,3 +1,6 @@
 <div class="px-5 py-2.5 bg-base-100">
-  <input type="text" placeholder="Search library..." (input)="onSearch($event)" class="input input-bordered w-full max-w-md bg-base-200 focus:border-primary">
+  <label class="input input-bordered w-full max-w-md bg-base-200 focus-within:border-primary flex items-center gap-2">
+    <lucide-icon name="search" class="w-4 h-4 text-base-content/60" [strokeWidth]="1"></lucide-icon>
+    <input type="text" placeholder="Search library..." (input)="onSearch($event)" class="grow bg-transparent focus:outline-none">
+  </label>
 </div>

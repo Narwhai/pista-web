@@ -1,12 +1,13 @@
 import { Component, input, inject, output } from '@angular/core';
 import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 import { Album } from '../../../_shared/models/album';
 import { formatArtistNames } from '../../../services/artist-utils';
 
 @Component({
   selector: 'app-album-card',
   standalone: true,
-  imports: [],
+  imports: [LucideAngularModule],
   templateUrl: './album-card.html',
   styleUrl: './album-card.css'
 })

@@ -1,5 +1,6 @@
 import { Component, inject, computed, input, output } from '@angular/core';
 import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 import { Album } from '../../../_shared/models/album';
 import { Artist } from '../../../_shared/models/artist';
 import { Song } from '../../../_shared/models/song';
@@ -11,7 +12,7 @@ export type ArtworkSize = 'small' | 'medium' | 'large';
 @Component({
   selector: 'app-album-tracklist',
   standalone: true,
-  imports: [TracklistComponent],
+  imports: [TracklistComponent, LucideAngularModule],
   templateUrl: './album-tracklist.html',
   styleUrl: './album-tracklist.css'
 })

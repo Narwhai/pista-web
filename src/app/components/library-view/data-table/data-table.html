@@ -32,10 +32,8 @@
             <td class="text-center relative h-10">
               <span class="group-hover:opacity-0 transition-opacity">{{ song.track_number }}</span>
               <button class="btn btn-ghost btn-xs absolute inset-0 m-auto opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0 min-h-0 flex items-center justify-center" (click)="playSong(song)">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-7 h-7">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
-                </svg>
-                </button>
+                <lucide-icon name="play" class="w-7 h-7" [strokeWidth]="1"></lucide-icon>
+              </button>
             </td>
             <td class="w-10 p-0">
               <img
@@ -135,9 +133,7 @@
               <td class="text-center relative h-10">
                 <span class="group-hover:opacity-0 transition-opacity">{{ song.track_number }}</span>
                 <button class="btn btn-ghost btn-xs absolute inset-0 m-auto opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0 min-h-0 flex items-center justify-center" (click)="playSong(song)">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-7 h-7">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
-                  </svg>
+                  <lucide-icon name="play" class="w-7 h-7" [strokeWidth]="1"></lucide-icon>
                 </button>
               </td>
               <td class="w-10 p-0">

@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, input, signal, OnInit, Signal } fr
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 
 import { Artist } from '../../_shared/models/artist';
 import { Song, CreditEntry } from '../../_shared/models/song';
@@ -46,7 +47,7 @@ interface AlbumGroupHeader {
 @Component({
   selector: 'app-artist-view',
   standalone: true,
-  imports: [AlbumCardComponent, TracklistComponent, ViewControlsComponent],
+  imports: [AlbumCardComponent, TracklistComponent, ViewControlsComponent, LucideAngularModule],
   templateUrl: './artist-view.html',
   styleUrl: './artist-view.css',
 })

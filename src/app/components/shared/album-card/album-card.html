@@ -11,9 +11,7 @@
       <!-- Play button overlay -->
       <div class="play-overlay absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
         <button class="btn btn-circle btn-primary w-12 h-12 shadow-lg" (click)="onClick(); $event.stopPropagation()">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
-          </svg>
+          <lucide-icon name="play" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
         </button>
       </div>
     </figure>
@@ -46,9 +44,7 @@
       />
       <!-- Play button overlay -->
       <div class="play-overlay-compact absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-5 h-5 text-white">
-          <path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
-        </svg>
+        <lucide-icon name="play" class="w-5 h-5 text-white" [strokeWidth]="1"></lucide-icon>
       </div>
     </div>
     <div class="min-w-0 flex-1">

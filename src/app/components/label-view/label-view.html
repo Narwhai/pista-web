@@ -10,14 +10,20 @@
     <div class="alert alert-error max-w-md mx-auto">
       <p>{{ error() }}</p>
     </div>
-    <button class="btn btn-primary mt-4" (click)="goBack()">← Back to Library</button>
+    <button class="btn btn-primary mt-4 gap-2" (click)="goBack()">
+      <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+      Back to Library
+    </button>
   </div>
 }
 
 @if (!loading()) {
   <div class="p-8 max-w-6xl mx-auto">
     <div class="mb-8">
-      <button class="btn btn-ghost btn-sm mb-4" (click)="goBack()">← Back</button>
+      <button class="btn btn-ghost btn-sm mb-4 gap-2" (click)="goBack()">
+        <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+        Back
+      </button>
       <h1 class="text-5xl font-bold mb-2">{{ label() }}</h1>
       <div class="text-base-content/70 text-sm">
         @if (albums().length > 0) {

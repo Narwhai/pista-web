@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
 
 import { LibraryService } from '../../../services/library';
 import { ViewConfigService, GroupSortBy } from '../../../services/view-config';
@@ -31,7 +32,7 @@ interface SongGroup {
 @Component({
   selector: 'app-data-table',
   standalone: true,
-  imports: [SongTitleComponent, AlbumTracklistComponent],
+  imports: [SongTitleComponent, AlbumTracklistComponent, LucideAngularModule],
   templateUrl: './data-table.html',
   styleUrl: './data-table.css',
 })

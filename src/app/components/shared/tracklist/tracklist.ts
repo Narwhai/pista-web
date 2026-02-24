@@ -23,6 +23,7 @@ import { Song } from '../../../_shared/models/song';
 import { AudioService } from '../../../services/audio';
 import { SongTitleComponent } from '../song-title/song-title';
 import { FormsModule } from '@angular/forms';
+import { LucideAngularModule } from 'lucide-angular';
 
 import { CreditEntry } from '../../../_shared/models/song';
 
@@ -31,7 +32,7 @@ export type TracklistColumn = 'cover' | 'album' | 'artist' | 'duration' | 'forma
 @Component({
   selector: 'app-tracklist',
   standalone: true,
-  imports: [SongTitleComponent, FormsModule],
+  imports: [SongTitleComponent, FormsModule, LucideAngularModule],
   templateUrl: './tracklist.html',
   styleUrl: './tracklist.css'
 })
