@@ -6,6 +6,7 @@ import {
   Search,
   House,
   Album,
+  DiscAlbum,
   Music,
   Sun,
   Moon,
@@ -21,6 +22,10 @@ import {
   Info,
   ArrowUpDown,
   ArrowLeft,
+  Turntable,
+  CassetteTape,
+  ListMusic,
+  BoomBox,
 } from 'lucide-angular';
 
 import { routes } from './app.routes';
@@ -35,6 +40,11 @@ export const appConfig: ApplicationConfig = {
         Search,
         House,
         Album,
+        DiscAlbum,
+        BoomBox,
+        Turntable,
+        ListMusic,
+        CassetteTape,
         Music,
         Sun,
         Moon,

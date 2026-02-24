@@ -49,6 +49,7 @@
       </div>
     </div>
     <div class="w-52 flex items-center justify-end gap-2.5">
+      <lucide-icon name="boom-box" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
       <input type="range" class="range range-sm range-secondary" min="0" max="1" step="0.01" [value]="audio.volume()" (input)="onVolumeChange($event)">
     </div>
   </div>
