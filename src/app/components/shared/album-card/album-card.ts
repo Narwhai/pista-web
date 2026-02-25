@@ -9,7 +9,7 @@ import { formatArtistNames } from '../../../services/artist-utils';
   standalone: true,
   imports: [LucideAngularModule],
   templateUrl: './album-card.html',
-  styleUrl: './album-card.css'
+  styleUrl: './album-card.css',
 })
 export class AlbumCardComponent {
   private router = inject(Router);

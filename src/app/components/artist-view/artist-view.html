@@ -27,11 +27,17 @@
       <h1 class="text-5xl font-bold mb-2">{{ artist.name }}</h1>
       <div class="text-base-content/70 text-sm">
         @if ((artist.primary_song_count || 0) > 0) {
-          <span>{{ artist.primary_song_count || 0 }} {{ (artist.primary_song_count || 0) === 1 ? 'song' : 'songs' }}</span>
+          <span
+            >{{ artist.primary_song_count || 0 }}
+            {{ (artist.primary_song_count || 0) === 1 ? 'song' : 'songs' }}</span
+          >
           <span class="mx-1">•</span>
         }
         @if ((artist.album_count || 0) > 0) {
-          <span>{{ artist.album_count || 0 }} {{ (artist.album_count || 0) === 1 ? 'album' : 'albums' }}</span>
+          <span
+            >{{ artist.album_count || 0 }}
+            {{ (artist.album_count || 0) === 1 ? 'album' : 'albums' }}</span
+          >
           <span class="mx-1">•</span>
         }
         @if ((artist.featured_song_count || 0) > 0) {

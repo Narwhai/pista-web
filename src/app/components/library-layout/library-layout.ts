@@ -6,6 +6,6 @@ import { RouterOutlet } from '@angular/router';
   standalone: true,
   imports: [RouterOutlet],
   templateUrl: './library-layout.html',
-  styleUrl: './library-layout.css'
+  styleUrl: './library-layout.css',
 })
 export class LibraryLayoutComponent {}

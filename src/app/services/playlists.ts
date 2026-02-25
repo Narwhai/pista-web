@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import { Playlist, PlaylistSummary } from '../_shared/models/playlist';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class PlaylistsService {
   private http = inject(HttpClient);
@@ -14,7 +14,9 @@ export class PlaylistsService {
 
   async refreshPlaylists() {
     try {
-      const playlists = await firstValueFrom(this.http.get<PlaylistSummary[]>(`${this.apiUrl}/playlists`));
+      const playlists = await firstValueFrom(
+        this.http.get<PlaylistSummary[]>(`${this.apiUrl}/playlists`),
+      );
       this.playlists.set(playlists || []);
     } catch (error) {
       console.error('Failed to fetch playlists', error);
@@ -38,15 +40,21 @@ export class PlaylistsService {
   }
 
   async addSongs(id: number, songIds: number[]): Promise<Playlist> {
-    return firstValueFrom(this.http.post<Playlist>(`${this.apiUrl}/playlists/${id}/items`, { song_ids: songIds }));
+    return firstValueFrom(
+      this.http.post<Playlist>(`${this.apiUrl}/playlists/${id}/items`, { song_ids: songIds }),
+    );
   }
 
   async removeSong(id: number, songId: number): Promise<Playlist> {
-    return firstValueFrom(this.http.delete<Playlist>(`${this.apiUrl}/playlists/${id}/items/${songId}`));
+    return firstValueFrom(
+      this.http.delete<Playlist>(`${this.apiUrl}/playlists/${id}/items/${songId}`),
+    );
   }
 
   async reorderPlaylist(id: number, songIds: number[]): Promise<Playlist> {
-    return firstValueFrom(this.http.patch<Playlist>(`${this.apiUrl}/playlists/${id}/reorder`, { song_ids: songIds }));
+    return firstValueFrom(
+      this.http.patch<Playlist>(`${this.apiUrl}/playlists/${id}/reorder`, { song_ids: songIds }),
+    );
   }
 
   async undoPlaylist(id: number): Promise<Playlist> {

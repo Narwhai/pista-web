@@ -3,7 +3,9 @@
     <div class="card bg-base-200 hover:bg-base-300 transition-colors cursor-pointer">
       <div class="card-body p-4">
         <div class="flex items-center mb-4">
-          <div class="w-14 h-14 bg-base-300 flex items-center justify-center text-2xl rounded mr-4 flex-shrink-0">
+          <div
+            class="w-14 h-14 bg-base-300 flex items-center justify-center text-2xl rounded mr-4 flex-shrink-0"
+          >
             💿
           </div>
           <div class="min-w-0">
@@ -13,7 +15,10 @@
         </div>
         <div class="space-y-1">
           @for (song of group.songs; track song) {
-            <div class="flex justify-between py-1 text-sm text-base-content/80 hover:text-base-content cursor-pointer" (click)="playSong(song)">
+            <div
+              class="flex justify-between py-1 text-sm text-base-content/80 hover:text-base-content cursor-pointer"
+              (click)="playSong(song)"
+            >
               <span class="truncate pr-2">{{ song.title }}</span>
               <span>...</span>
             </div>

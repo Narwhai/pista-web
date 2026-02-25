@@ -15,7 +15,7 @@ import { TracklistComponent } from '../shared/tracklist/tracklist';
   standalone: true,
   imports: [TracklistComponent, LucideAngularModule],
   templateUrl: './album-view.html',
-  styleUrl: './album-view.css'
+  styleUrl: './album-view.css',
 })
 export class AlbumViewComponent {
   private http = inject(HttpClient);
@@ -56,7 +56,7 @@ export class AlbumViewComponent {
       }
 
       const album = await firstValueFrom(
-        this.http.get<Album>(`${this.apiUrl}/albums/detail/${albumId}`)
+        this.http.get<Album>(`${this.apiUrl}/albums/detail/${albumId}`),
       );
       this.album.set(album);
     } catch (err) {
@@ -94,7 +94,7 @@ export class AlbumViewComponent {
   formatTotalDuration(seconds: number): string {
     const hours = Math.floor(seconds / 3600);
     const mins = Math.floor((seconds % 3600) / 60);
-    
+
     if (hours > 0) {
       return `${hours} hr ${mins} min`;
     }
@@ -129,33 +129,33 @@ export class AlbumViewComponent {
   hasProducers(): boolean {
     const album = this.album();
     if (!album || !album.songs) return false;
-    return album.songs.some(song => song.producers && song.producers.length > 0);
+    return album.songs.some((song) => song.producers && song.producers.length > 0);
   }
 
   // Check if any song in the album has engineers
   hasEngineers(): boolean {
     const album = this.album();
     if (!album || !album.songs) return false;
-    return album.songs.some(song => song.engineers && song.engineers.length > 0);
+    return album.songs.some((song) => song.engineers && song.engineers.length > 0);
   }
 
   // Check if any song in the album has composers
   hasComposers(): boolean {
     const album = this.album();
     if (!album || !album.songs) return false;
-    return album.songs.some(song => song.composers && song.composers.length > 0);
+    return album.songs.some((song) => song.composers && song.composers.length > 0);
   }
 
   // Check if any song in the album has lyricists
   hasLyricists(): boolean {
     const album = this.album();
     if (!album || !album.songs) return false;
-    return album.songs.some(song => song.lyricists && song.lyricists.length > 0);
+    return album.songs.some((song) => song.lyricists && song.lyricists.length > 0);
   }
 
   // Format artist array as clickable string
   formatArtistsList(artists: any[]): string {
     if (!artists || artists.length === 0) return '';
-    return artists.map(a => a.name).join(', ');
+    return artists.map((a) => a.name).join(', ');
   }
 }

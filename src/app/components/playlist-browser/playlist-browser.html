@@ -2,7 +2,9 @@
   <div class="flex items-center justify-between">
     <div>
       <h1 class="text-2xl font-semibold">Playlists</h1>
-      <p class="text-sm text-base-content/60">Manage your playlists and add songs from the library.</p>
+      <p class="text-sm text-base-content/60">
+        Manage your playlists and add songs from the library.
+      </p>
     </div>
     <button class="btn btn-primary btn-sm" (click)="createPlaylist()">
       <lucide-icon name="plus" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
@@ -24,20 +26,27 @@
   } @else if (playlists().length === 0) {
     <div class="bg-base-200 rounded-lg p-8 text-center">
       <p class="text-base-content/60">No playlists yet.</p>
-      <button class="btn btn-outline btn-sm mt-4" (click)="createPlaylist()">Create your first playlist</button>
+      <button class="btn btn-outline btn-sm mt-4" (click)="createPlaylist()">
+        Create your first playlist
+      </button>
     </div>
   } @else {
     @if (getLayout() === 'grid') {
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         @for (playlist of playlists(); track playlist.id) {
-          <div class="card bg-base-100 hover:bg-base-50 transition-all cursor-pointer" (click)="openPlaylist(playlist)">
+          <div
+            class="card bg-base-100 hover:bg-base-50 transition-all cursor-pointer"
+            (click)="openPlaylist(playlist)"
+          >
             <div class="grid grid-cols-2 grid-rows-2 gap-1 p-3">
-              @for (cell of [0,1,2,3]; track cell) {
-                <div class="aspect-square bg-base-200 rounded flex items-center justify-center text-xs text-base-content/40 overflow-hidden">
+              @for (cell of [0, 1, 2, 3]; track cell) {
+                <div
+                  class="aspect-square bg-base-200 rounded flex items-center justify-center text-xs text-base-content/40 overflow-hidden"
+                >
                   @if (getArtworkUrl(playlist, cell)) {
                     <img
                       [src]="getArtworkUrl(playlist, cell)"
-                      (error)="$event.target.style.display='none'"
+                      (error)="$event.target.style.display = 'none'"
                       class="w-full h-full object-cover"
                       alt=""
                     />
@@ -59,15 +68,20 @@
     } @else {
       <div class="flex flex-col gap-3">
         @for (playlist of playlists(); track playlist.id) {
-          <div class="card bg-base-100 hover:bg-base-50 transition-colors cursor-pointer p-4 flex items-center justify-between" (click)="openPlaylist(playlist)">
+          <div
+            class="card bg-base-100 hover:bg-base-50 transition-colors cursor-pointer p-4 flex items-center justify-between"
+            (click)="openPlaylist(playlist)"
+          >
             <div class="flex items-center gap-4">
               <div class="w-16 h-16 grid grid-cols-2 grid-rows-2 gap-1">
-                @for (cell of [0,1,2,3]; track cell) {
-                  <div class="bg-base-200 rounded flex items-center justify-center text-xs text-base-content/40 overflow-hidden">
+                @for (cell of [0, 1, 2, 3]; track cell) {
+                  <div
+                    class="bg-base-200 rounded flex items-center justify-center text-xs text-base-content/40 overflow-hidden"
+                  >
                     @if (getArtworkUrl(playlist, cell)) {
                       <img
                         [src]="getArtworkUrl(playlist, cell)"
-                        (error)="$event.target.style.display='none'"
+                        (error)="$event.target.style.display = 'none'"
                         class="w-full h-full object-cover"
                         alt=""
                       />

@@ -9,7 +9,7 @@ import {
   ViewLayout,
   GROUP_BY_LABELS,
   SORT_BY_LABELS,
-  SORT_DIRECTION_LABELS
+  SORT_DIRECTION_LABELS,
 } from '../../services/view-config';
 
 @Component({
@@ -17,7 +17,7 @@ import {
   standalone: true,
   imports: [FormsModule, LucideAngularModule],
   templateUrl: './view-controls.html',
-  styleUrl: './view-controls.css'
+  styleUrl: './view-controls.css',
 })
 export class ViewControlsComponent {
   private configService = inject(ViewConfigService);
@@ -82,7 +82,7 @@ export class ViewControlsComponent {
       const viewId = this.viewId();
       const level = this.level();
       const currentConfig = this.config();
-      
+
       // Only set level if it's different from current
       if (currentConfig.level !== level) {
         this.configService.setLevel(viewId, level);

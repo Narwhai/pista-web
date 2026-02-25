@@ -14,7 +14,7 @@ import { ViewControlsComponent } from '../view-controls/view-controls';
   standalone: true,
   imports: [ViewControlsComponent, LucideAngularModule],
   templateUrl: './label-view.html',
-  styleUrl: './label-view.css'
+  styleUrl: './label-view.css',
 })
 export class LabelViewComponent {
   private http = inject(HttpClient);
@@ -37,11 +37,11 @@ export class LabelViewComponent {
   sortedAlbums = computed(() => {
     const albums = this.albums();
     if (!albums || albums.length === 0) return [];
-    
+
     const sorted = [...albums];
     const { sortBy, sortDirection } = this.albumsConfig();
     const multiplier = sortDirection === 'desc' ? -1 : 1;
-    
+
     switch (sortBy) {
       case 'year':
         return sorted.sort((a, b) => multiplier * ((a.year || 0) - (b.year || 0)));
@@ -88,7 +88,7 @@ export class LabelViewComponent {
       this.label.set(labelName);
 
       const albums = await firstValueFrom(
-        this.http.get<Album[]>(`${this.apiUrl}/labels/${encodeURIComponent(labelName)}/albums`)
+        this.http.get<Album[]>(`${this.apiUrl}/labels/${encodeURIComponent(labelName)}/albums`),
       );
       this.albums.set(albums || []);
     } catch (err) {

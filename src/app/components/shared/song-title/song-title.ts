@@ -7,7 +7,7 @@ import { Artist } from '../../../_shared/models/artist';
   selector: 'app-song-title',
   imports: [],
   templateUrl: './song-title.html',
-  styleUrl: './song-title.css'
+  styleUrl: './song-title.css',
 })
 export class SongTitleComponent {
   private router = inject(Router);
@@ -42,28 +42,28 @@ export class SongTitleComponent {
    */
   getCleanTitle(): string {
     let title = this.song().title;
-    
+
     // Only clean if we have featured artists to display
     const featuredArtists = this.getUniqueFeaturedArtists();
     if (featuredArtists.length === 0) {
       return title;
     }
-    
+
     // Patterns to match featured artist markers in the title
     // Matches: (feat. Artist), (ft. Artist), (featuring Artist), feat. Artist, ft. Artist
     const patterns = [
-      /\s*[\(\[]\s*(?:feat\.?|ft\.?|featuring)\s+[^\)\]]+[\)\]]/i,  // (feat. X), [ft. X], (featuring X)
-      /\s*(?:feat\.?|ft\.?|featuring)\s+.+$/i,  // feat. X, ft. X at end of title
+      /\s*[\(\[]\s*(?:feat\.?|ft\.?|featuring)\s+[^\)\]]+[\)\]]/i, // (feat. X), [ft. X], (featuring X)
+      /\s*(?:feat\.?|ft\.?|featuring)\s+.+$/i, // feat. X, ft. X at end of title
     ];
-    
+
     // Apply each pattern
     for (const pattern of patterns) {
       title = title.replace(pattern, '');
     }
-    
+
     // Clean up any double spaces left behind
     title = title.replace(/\s+/g, ' ').trim();
-    
+
     return title;
   }
 }

@@ -1,7 +1,11 @@
 @if (audio.currentSong(); as song) {
-  <div class="h-25 bg-base-100 border-t border-base-300 flex items-center justify-between px-5 text-base-content shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+  <div
+    class="h-25 bg-base-100 border-t border-base-300 flex items-center justify-between px-5 text-base-content shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]"
+  >
     <div class="flex items-center w-64">
-      <div class="w-12 h-12 bg-base-300 flex items-center justify-center mr-2.5 rounded overflow-hidden relative">
+      <div
+        class="w-12 h-12 bg-base-300 flex items-center justify-center mr-2.5 rounded overflow-hidden relative"
+      >
         <img
           [src]="'http://localhost:8080/api/artwork/' + song.id"
           (load)="onArtworkLoad()"
@@ -11,14 +15,22 @@
           [class.hidden]="showFallbackIcon()"
         />
         @if (showFallbackIcon()) {
-          <lucide-icon name="music" class="w-6 h-6 text-base-content/60 absolute" [strokeWidth]="1"></lucide-icon>
+          <lucide-icon
+            name="music"
+            class="w-6 h-6 text-base-content/60 absolute"
+            [strokeWidth]="1"
+          ></lucide-icon>
         }
       </div>
       <div class="min-w-0">
         <div class="font-bold text-sm truncate">{{ song.title }}</div>
         <div class="text-xs text-base-content/70">
           @for (artist of song.primary_artists; track artist; let isLast = $last) {
-            <a class="hover:text-primary hover:underline cursor-pointer transition-colors duration-200" (click)="navigateToArtist(artist.name)">{{ artist.name }}</a>
+            <a
+              class="hover:text-primary hover:underline cursor-pointer transition-colors duration-200"
+              (click)="navigateToArtist(artist.name)"
+              >{{ artist.name }}</a
+            >
             @if (!isLast) {
               <span> & </span>
             }
@@ -44,13 +56,28 @@
       </div>
       <div class="flex items-center w-full gap-2.5 text-xs text-base-content/70">
         <span>{{ formatTime(audio.currentTime()) }}</span>
-        <input type="range" class="range range-sm range-primary flex-1 mb-1" [min]="0" [max]="audio.duration()" [value]="audio.currentTime()" (input)="onSeek($event)">
+        <input
+          type="range"
+          class="range range-sm range-primary flex-1 mb-1"
+          [min]="0"
+          [max]="audio.duration()"
+          [value]="audio.currentTime()"
+          (input)="onSeek($event)"
+        />
         <span>{{ formatTime(audio.duration()) }}</span>
       </div>
     </div>
     <div class="w-52 flex items-center justify-end gap-2.5">
       <lucide-icon name="boom-box" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
-      <input type="range" class="range range-sm range-secondary" min="0" max="1" step="0.01" [value]="audio.volume()" (input)="onVolumeChange($event)">
+      <input
+        type="range"
+        class="range range-sm range-secondary"
+        min="0"
+        max="1"
+        step="0.01"
+        [value]="audio.volume()"
+        (input)="onVolumeChange($event)"
+      />
     </div>
   </div>
 }

@@ -1,5 +1,5 @@
 /* You can add global styles to this file, and also import other style files */
-@import "tailwindcss";
+@import 'tailwindcss';
 @plugin "daisyui";
 
 @theme {
@@ -27,31 +27,31 @@
 }
 
 @plugin "daisyui/theme" {
-  name: "light";
+  name: 'light';
   default: true;
   prefersdark: false;
-  color-scheme: "light";
-  --color-base-50: #FFFCF0;
-  --color-base-100: #F2F0E5;
-  --color-base-200: #E6E4D9;
-  --color-base-300: #DAD8CE;
-  --color-base-content: #100F0F;
-  --color-primary: #24837B;
-  --color-primary-content: #FFFCF0;
-  --color-secondary: #205EA6;
-  --color-secondary-content: #FFFCF0;
-  --color-accent: #A02F6F;
-  --color-accent-content: #FFFCF0;
-  --color-neutral: #5E409D;
-  --color-neutral-content: #FFFCF0;
-  --color-info: #AD8301;
-  --color-info-content: #FFFCF0;
-  --color-success: #66800B;
-  --color-success-content: #FFFCF0;
-  --color-warning: #BC5215;
-  --color-warning-content: #FFFCF0;
-  --color-error: #AF3029;
-  --color-error-content: #FFFCF0;
+  color-scheme: 'light';
+  --color-base-50: #fffcf0;
+  --color-base-100: #f2f0e5;
+  --color-base-200: #e6e4d9;
+  --color-base-300: #dad8ce;
+  --color-base-content: #100f0f;
+  --color-primary: #24837b;
+  --color-primary-content: #fffcf0;
+  --color-secondary: #205ea6;
+  --color-secondary-content: #fffcf0;
+  --color-accent: #a02f6f;
+  --color-accent-content: #fffcf0;
+  --color-neutral: #5e409d;
+  --color-neutral-content: #fffcf0;
+  --color-info: #ad8301;
+  --color-info-content: #fffcf0;
+  --color-success: #66800b;
+  --color-success-content: #fffcf0;
+  --color-warning: #bc5215;
+  --color-warning-content: #fffcf0;
+  --color-error: #af3029;
+  --color-error-content: #fffcf0;
   --radius-selector: 0rem;
   --radius-field: 0rem;
   --radius-box: 0rem;
@@ -82,36 +82,34 @@
     47.5px 49.5px 52.5px -3.8px hsl(var(--shadow-color) / 0.25),
     70.3px 73.3px 77.7px -4.4px hsl(var(--shadow-color) / 0.17),
     99.6px 103.9px 110.1px -4.9px hsl(var(--shadow-color) / 0.09);
-
 }
 
-
 @plugin "daisyui/theme" {
-  name: "dark";
+  name: 'dark';
   default: false;
   prefersdark: false;
-  color-scheme: "dark";
+  color-scheme: 'dark';
   --color-base-50: #343331;
   --color-base-100: #282726;
-  --color-base-200: #1C1B1A;
-  --color-base-300: #100F0F;
-  --color-base-content: #FFFCF0;
-  --color-primary: #3AA99F;
-  --color-primary-content: #100F0F;
-  --color-secondary: #4385BE;
-  --color-secondary-content: #100F0F;
-  --color-accent: #CE5D97;
-  --color-accent-content: #100F0F;
-  --color-neutral: #8B7EC8;
-  --color-neutral-content: #100F0F;
-  --color-info: #D0A215;
-  --color-info-content: #100F0F;
-  --color-success: #879A39;
-  --color-success-content: #100F0F;
-  --color-warning: #DA702C;
-  --color-warning-content: #100F0F;
-  --color-error: #D14D41;
-  --color-error-content: #100F0F;
+  --color-base-200: #1c1b1a;
+  --color-base-300: #100f0f;
+  --color-base-content: #fffcf0;
+  --color-primary: #3aa99f;
+  --color-primary-content: #100f0f;
+  --color-secondary: #4385be;
+  --color-secondary-content: #100f0f;
+  --color-accent: #ce5d97;
+  --color-accent-content: #100f0f;
+  --color-neutral: #8b7ec8;
+  --color-neutral-content: #100f0f;
+  --color-info: #d0a215;
+  --color-info-content: #100f0f;
+  --color-success: #879a39;
+  --color-success-content: #100f0f;
+  --color-warning: #da702c;
+  --color-warning-content: #100f0f;
+  --color-error: #d14d41;
+  --color-error-content: #100f0f;
   --radius-selector: 0rem;
   --radius-field: 0rem;
   --radius-box: 0rem;
@@ -153,8 +151,9 @@ textarea {
   border-radius: 0px;
   background: #e0e0e0;
   /* More aggressive sunken shadow for stronger depth */
-  box-shadow: inset 6px 6px 12px #bebebe,
-              inset -6px -6px 12px #ffffff;
+  box-shadow:
+    inset 6px 6px 12px #bebebe,
+    inset -6px -6px 12px #ffffff;
   /* Ensure border is visible and consistent */
   border: 2px solid #bebebe;
 }
@@ -167,8 +166,9 @@ textarea:focus,
 .select:focus-visible,
 textarea:focus-visible {
   /* Same sunken shadow as default state */
-  box-shadow: inset 6px 6px 12px #bebebe,
-              inset -6px -6px 12px #ffffff;
+  box-shadow:
+    inset 6px 6px 12px #bebebe,
+    inset -6px -6px 12px #ffffff;
   /* Remove any ring/outline, only use border */
   outline: none !important;
   outline-width: 0 !important;
@@ -184,9 +184,10 @@ textarea:focus-visible {
 
 /* Active/open state for selects */
 .select:active,
-.select[aria-expanded="true"] {
-  box-shadow: inset 6px 6px 12px #bebebe,
-              inset -6px -6px 12px #ffffff;
+.select[aria-expanded='true'] {
+  box-shadow:
+    inset 6px 6px 12px #bebebe,
+    inset -6px -6px 12px #ffffff;
   outline: none !important;
   ring: none !important;
   --tw-ring-shadow: none !important;
@@ -195,23 +196,26 @@ textarea:focus-visible {
 
 /* Raised buttons with pop */
 .btn {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2),
-              0 1px 2px rgba(0, 0, 0, 0.15),
-              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    0 1px 2px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: all 0.15s ease;
   border: 1px solid rgba(0, 0, 0, 0.15);
 }
 
 .btn:hover {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25),
-              0 2px 4px rgba(0, 0, 0, 0.2),
-              inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.25),
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
   transform: translateY(-1px);
 }
 
 .btn:active {
-  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.3),
-              inset -1px -1px 2px rgba(255, 255, 255, 0.05);
+  box-shadow:
+    inset 1px 1px 3px rgba(0, 0, 0, 0.3),
+    inset -1px -1px 2px rgba(255, 255, 255, 0.05);
   transform: translateY(1px);
 }
 
@@ -264,15 +268,17 @@ textarea:focus-visible {
 
 /* Sunken cards */
 .card {
-  box-shadow: inset 1px 1px 3px rgba(255, 255, 255, 0.05),
-              inset -1px -1px 3px rgba(0, 0, 0, 0.1),
-              0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow:
+    inset 1px 1px 3px rgba(255, 255, 255, 0.05),
+    inset -1px -1px 3px rgba(0, 0, 0, 0.1),
+    0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* Sunken range sliders */
 .range {
-  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.2),
-              inset -1px -1px 2px rgba(255, 255, 255, 0.05);
+  box-shadow:
+    inset 1px 1px 3px rgba(0, 0, 0, 0.2),
+    inset -1px -1px 2px rgba(255, 255, 255, 0.05);
   border-radius: 999px;
 }
 
@@ -287,6 +293,7 @@ textarea:focus-visible {
 
 /* Sunken appearance for base-200 backgrounds */
 .bg-base-200 {
-  box-shadow: inset 1px 1px 4px rgba(0, 0, 0, 0.08),
-              inset -1px -1px 2px rgba(255, 255, 255, 0.05);
+  box-shadow:
+    inset 1px 1px 4px rgba(0, 0, 0, 0.08),
+    inset -1px -1px 2px rgba(255, 255, 255, 0.05);
 }

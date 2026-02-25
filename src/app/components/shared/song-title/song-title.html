@@ -1,11 +1,13 @@
 @if (getUniqueFeaturedArtists().length === 0) {
   {{ getCleanTitle() }}
 } @else {
-  {{ getCleanTitle() }} (feat. 
+  {{ getCleanTitle() }} (feat.
   @for (artist of getUniqueFeaturedArtists(); track artist.id; let last = $last) {
-    <a class="link link-hover text-base-content/70" (click)="navigateToArtist(artist, $event)">{{ artist.name }}</a>
+    <a class="link link-hover text-base-content/70" (click)="navigateToArtist(artist, $event)">{{
+      artist.name
+    }}</a>
     @if (!last) {
-      , 
+      ,
     }
   }
   )

@@ -7,7 +7,7 @@ import { LibraryService } from '../../services/library';
   standalone: true,
   imports: [LucideAngularModule],
   templateUrl: './search-bar.html',
-  styleUrl: './search-bar.css'
+  styleUrl: './search-bar.css',
 })
 export class SearchBarComponent {
   private library = inject(LibraryService);

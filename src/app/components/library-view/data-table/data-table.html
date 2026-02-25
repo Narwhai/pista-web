@@ -28,17 +28,24 @@
       </thead>
       <tbody>
         @for (song of sortedSongs(); track song; let i = $index) {
-          <tr (dblclick)="playSong(song)" [class.bg-primary/10]="audio.currentSong()?.id === song.id" class="hover:bg-base-200 cursor-pointer group">
+          <tr
+            (dblclick)="playSong(song)"
+            [class.bg-primary/10]="audio.currentSong()?.id === song.id"
+            class="hover:bg-base-200 cursor-pointer group"
+          >
             <td class="text-center relative h-10">
               <span class="group-hover:opacity-0 transition-opacity">{{ song.track_number }}</span>
-              <button class="btn btn-ghost btn-xs absolute inset-0 m-auto opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0 min-h-0 flex items-center justify-center" (click)="playSong(song)">
+              <button
+                class="btn btn-ghost btn-xs absolute inset-0 m-auto opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0 min-h-0 flex items-center justify-center"
+                (click)="playSong(song)"
+              >
                 <lucide-icon name="play" class="w-7 h-7" [strokeWidth]="1"></lucide-icon>
               </button>
             </td>
             <td class="w-10 p-0">
               <img
                 [src]="getSongAlbumArtworkUrl(song)"
-                (error)="$event.target.style.display='none'"
+                (error)="$event.target.style.display = 'none'"
                 class="h-full w-full object-cover aspect-square"
                 alt=""
               />
@@ -47,7 +54,11 @@
             @if (config.showArtist()) {
               <td class="whitespace-nowrap">
                 @for (artist of song.primary_artists; track artist; let isLast = $last) {
-                  <a class="link link-hover text-primary" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
+                  <a
+                    class="link link-hover text-primary"
+                    (click)="navigateToArtist(artist.name, $event)"
+                    >{{ artist.name }}</a
+                  >
                   @if (!isLast) {
                     <span> & </span>
                   }
@@ -64,7 +75,11 @@
               <td class="whitespace-nowrap">
                 @if (song.producers && song.producers.length > 0) {
                   @for (artist of song.producers; track artist; let isLast = $last) {
-                    <a class="link link-hover text-primary" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
+                    <a
+                      class="link link-hover text-primary"
+                      (click)="navigateToArtist(artist.name, $event)"
+                      >{{ artist.name }}</a
+                    >
                     @if (!isLast) {
                       <span>, </span>
                     }
@@ -76,7 +91,11 @@
               <td class="whitespace-nowrap">
                 @if (song.engineers && song.engineers.length > 0) {
                   @for (artist of song.engineers; track artist; let isLast = $last) {
-                    <a class="link link-hover text-primary" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
+                    <a
+                      class="link link-hover text-primary"
+                      (click)="navigateToArtist(artist.name, $event)"
+                      >{{ artist.name }}</a
+                    >
                     @if (!isLast) {
                       <span>, </span>
                     }
@@ -129,17 +148,26 @@
             </td>
           </tr>
           @for (song of group.songs; track song) {
-            <tr (dblclick)="playSong(song)" [class.bg-primary/10]="audio.currentSong()?.id === song.id" class="hover:bg-base-300 cursor-pointer group">
+            <tr
+              (dblclick)="playSong(song)"
+              [class.bg-primary/10]="audio.currentSong()?.id === song.id"
+              class="hover:bg-base-300 cursor-pointer group"
+            >
               <td class="text-center relative h-10">
-                <span class="group-hover:opacity-0 transition-opacity">{{ song.track_number }}</span>
-                <button class="btn btn-ghost btn-xs absolute inset-0 m-auto opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0 min-h-0 flex items-center justify-center" (click)="playSong(song)">
+                <span class="group-hover:opacity-0 transition-opacity">{{
+                  song.track_number
+                }}</span>
+                <button
+                  class="btn btn-ghost btn-xs absolute inset-0 m-auto opacity-0 group-hover:opacity-100 transition-opacity w-8 h-8 p-0 min-h-0 flex items-center justify-center"
+                  (click)="playSong(song)"
+                >
                   <lucide-icon name="play" class="w-7 h-7" [strokeWidth]="1"></lucide-icon>
                 </button>
               </td>
               <td class="w-10 p-0">
                 <img
                   [src]="getSongAlbumArtworkUrl(song)"
-                  (error)="$event.target.style.display='none'"
+                  (error)="$event.target.style.display = 'none'"
                   class="h-full w-full object-cover aspect-square"
                   alt=""
                 />
@@ -155,7 +183,11 @@
                 <td class="whitespace-nowrap">
                   @if (song.producers && song.producers.length > 0) {
                     @for (artist of song.producers; track artist; let isLast = $last) {
-                      <a class="link link-hover text-primary" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
+                      <a
+                        class="link link-hover text-primary"
+                        (click)="navigateToArtist(artist.name, $event)"
+                        >{{ artist.name }}</a
+                      >
                       @if (!isLast) {
                         <span>, </span>
                       }
@@ -167,7 +199,11 @@
                 <td class="whitespace-nowrap">
                   @if (song.engineers && song.engineers.length > 0) {
                     @for (artist of song.engineers; track artist; let isLast = $last) {
-                      <a class="link link-hover text-primary" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
+                      <a
+                        class="link link-hover text-primary"
+                        (click)="navigateToArtist(artist.name, $event)"
+                        >{{ artist.name }}</a
+                      >
                       @if (!isLast) {
                         <span>, </span>
                       }

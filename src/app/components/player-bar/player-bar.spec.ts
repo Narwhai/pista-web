@@ -8,9 +8,8 @@ describe('PlayerBar', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PlayerBar]
-    })
-    .compileComponents();
+      imports: [PlayerBar],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(PlayerBar);
     component = fixture.componentInstance;

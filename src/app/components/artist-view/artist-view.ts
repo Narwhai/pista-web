@@ -68,10 +68,12 @@ export class ArtistViewComponent implements OnInit {
   totalSongCount = computed(() => {
     const artist = this.artist();
     if (!artist) return 0;
-    return (artist.primary_song_count || 0) +
-           (artist.featured_song_count || 0) +
-           (artist.producer_song_count || 0) +
-           (artist.engineer_song_count || 0);
+    return (
+      (artist.primary_song_count || 0) +
+      (artist.featured_song_count || 0) +
+      (artist.producer_song_count || 0) +
+      (artist.engineer_song_count || 0)
+    );
   });
   error = signal<string | null>(null);
 
@@ -82,7 +84,7 @@ export class ArtistViewComponent implements OnInit {
   // Helper method to sort songs based on config
   getSortedSongsForSection(songs: Song[], config: ViewConfig): Song[] {
     if (!songs || songs.length === 0) return [];
-    
+
     const sorted = [...songs];
     const { sortBy, sortDirection } = config;
     const multiplier = sortDirection === 'desc' ? -1 : 1;
@@ -130,7 +132,7 @@ export class ArtistViewComponent implements OnInit {
 
     // Group songs by album first
     const albumMap = new Map<number, Song[]>();
-    songs.forEach(song => {
+    songs.forEach((song) => {
       if (!albumMap.has(song.album_id)) {
         albumMap.set(song.album_id, []);
       }
@@ -179,13 +181,13 @@ export class ArtistViewComponent implements OnInit {
         year: firstSong.year || 0,
         genre: firstSong.genre,
         songs: sortedSongs,
-        groupKey
+        groupKey,
       });
     });
 
     // Group albums by the groupKey
     const groupMap = new Map<string, AlbumGroupInfo[]>();
-    albums.forEach(album => {
+    albums.forEach((album) => {
       if (!groupMap.has(album.groupKey)) {
         groupMap.set(album.groupKey, []);
       }
@@ -194,7 +196,7 @@ export class ArtistViewComponent implements OnInit {
         albumName: album.albumName,
         artists: album.artists,
         year: album.year,
-        songs: album.songs
+        songs: album.songs,
       });
     });
 
@@ -236,7 +238,7 @@ export class ArtistViewComponent implements OnInit {
       result.push({
         key,
         name: displayName,
-        albumGroups
+        albumGroups,
       });
     });
 
@@ -257,11 +259,11 @@ export class ArtistViewComponent implements OnInit {
   sortedAlbums = computed(() => {
     const artist = this.artist();
     if (!artist || !artist.albums) return [];
-    
+
     const albums = [...artist.albums];
     const { sortBy, sortDirection } = this.albumsConfig();
     const multiplier = sortDirection === 'desc' ? -1 : 1;
-    
+
     switch (sortBy) {
       case 'year':
         return albums.sort((a, b) => multiplier * ((a.year || 0) - (b.year || 0)));
@@ -286,7 +288,7 @@ export class ArtistViewComponent implements OnInit {
 
   // Credits section computed properties
   creditsSongs = computed(() => {
-    return this.credits().map(entry => entry.song);
+    return this.credits().map((entry) => entry.song);
   });
 
   creditsSongsFlat = computed(() => {
@@ -306,39 +308,39 @@ export class ArtistViewComponent implements OnInit {
   creditsAlbumsWithRoles = computed(() => {
     const albumGroups = this.creditsAlbumGroups();
     const credits = this.credits();
-    
-    return albumGroups.map(group => ({
+
+    return albumGroups.map((group) => ({
       ...group,
-      albumGroups: group.albumGroups.map(albumGroup => {
+      albumGroups: group.albumGroups.map((albumGroup) => {
         // Collect all unique roles for this album
         const allRoles = new Set<string>();
-        albumGroup.songs.forEach(song => {
-          const entry = credits.find(c => c.song.id === song.id);
-          entry?.roles.forEach(role => allRoles.add(role));
+        albumGroup.songs.forEach((song) => {
+          const entry = credits.find((c) => c.song.id === song.id);
+          entry?.roles.forEach((role) => allRoles.add(role));
         });
         return {
           ...albumGroup,
-          roles: Array.from(allRoles)
+          roles: Array.from(allRoles),
         };
-      })
+      }),
     }));
   });
 
   // Map album groups to proper Album objects for album-card
   creditsAlbumsForCards = computed(() => {
-    return this.creditsAlbumsWithRoles().map(group => ({
+    return this.creditsAlbumsWithRoles().map((group) => ({
       ...group,
-      albumGroups: group.albumGroups.map(albumGroup => ({
+      albumGroups: group.albumGroups.map((albumGroup) => ({
         album: {
           id: albumGroup.albumId,
           name: albumGroup.albumName,
           year: albumGroup.year,
           artists: albumGroup.artists,
           track_count: albumGroup.songs.length,
-          songs: albumGroup.songs
+          songs: albumGroup.songs,
         } as Album,
-        roles: albumGroup.roles
-      }))
+        roles: albumGroup.roles,
+      })),
     }));
   });
 
@@ -393,28 +395,41 @@ export class ArtistViewComponent implements OnInit {
 
   private groupSongs(songs: Song[], groupBy: string): SongGroup[] {
     // Validate groupBy - default to 'none' if invalid
-    const validGroupBy = ['none', 'album', 'artist', 'year', 'duration', 'format', 'producers', 'engineers', 'composers', 'lyricists'].includes(groupBy) 
-      ? groupBy 
+    const validGroupBy = [
+      'none',
+      'album',
+      'artist',
+      'year',
+      'duration',
+      'format',
+      'producers',
+      'engineers',
+      'composers',
+      'lyricists',
+    ].includes(groupBy)
+      ? groupBy
       : 'none';
-    
+
     if (validGroupBy === 'none') {
       // No grouping - return all songs as a single group
       const sortedSongs = [...songs].sort((a, b) => a.track_number - b.track_number);
       const firstSong = sortedSongs[0];
-      return [{
-        key: 'all',
-        name: 'All Songs',
-        songs: sortedSongs,
-        albumId: firstSong?.album_id,
-        albumName: firstSong?.album,
-        year: firstSong?.year,
-        artists: firstSong?.primary_artists
-      }];
+      return [
+        {
+          key: 'all',
+          name: 'All Songs',
+          songs: sortedSongs,
+          albumId: firstSong?.album_id,
+          albumName: firstSong?.album,
+          year: firstSong?.year,
+          artists: firstSong?.primary_artists,
+        },
+      ];
     }
 
     const groupMap = new Map<string, Song[]>();
 
-    songs.forEach(song => {
+    songs.forEach((song) => {
       let key: string;
 
       switch (validGroupBy) {
@@ -439,16 +454,16 @@ export class ArtistViewComponent implements OnInit {
           key = ext;
           break;
         case 'producers':
-          key = song.producers?.map(p => p.name).join(', ') || 'Unknown';
+          key = song.producers?.map((p) => p.name).join(', ') || 'Unknown';
           break;
         case 'engineers':
-          key = song.engineers?.map(e => e.name).join(', ') || 'Unknown';
+          key = song.engineers?.map((e) => e.name).join(', ') || 'Unknown';
           break;
         case 'composers':
-          key = song.composers?.map(c => c.name).join(', ') || 'Unknown';
+          key = song.composers?.map((c) => c.name).join(', ') || 'Unknown';
           break;
         case 'lyricists':
-          key = song.lyricists?.map(l => l.name).join(', ') || 'Unknown';
+          key = song.lyricists?.map((l) => l.name).join(', ') || 'Unknown';
           break;
         default:
           key = `${song.album_id}`;
@@ -469,7 +484,7 @@ export class ArtistViewComponent implements OnInit {
         }
         return a.track_number - b.track_number;
       });
-      
+
       // Generate display name for the group
       let name = key;
       const firstSong = sortedSongs[0];
@@ -485,9 +500,9 @@ export class ArtistViewComponent implements OnInit {
           break;
         case 'duration':
           const durationNames: Record<string, string> = {
-            'short': 'Short (< 3 min)',
-            'medium': 'Medium (3-5 min)',
-            'long': 'Long (> 5 min)'
+            short: 'Short (< 3 min)',
+            medium: 'Medium (3-5 min)',
+            long: 'Long (> 5 min)',
           };
           name = durationNames[key] || key;
           break;
@@ -501,7 +516,7 @@ export class ArtistViewComponent implements OnInit {
         albumId: firstSong.album_id,
         albumName: firstSong.album,
         year: firstSong.year,
-        artists: firstSong.primary_artists
+        artists: firstSong.primary_artists,
       });
     });
 
@@ -536,7 +551,7 @@ export class ArtistViewComponent implements OnInit {
 
       // Fetch artist with albums
       const artist = await firstValueFrom(
-        this.http.get<ArtistWithAlbums>(`${this.apiUrl}/artists/${encodeURIComponent(artistName)}`)
+        this.http.get<ArtistWithAlbums>(`${this.apiUrl}/artists/${encodeURIComponent(artistName)}`),
       );
       this.artist.set(artist);
 
@@ -593,7 +608,9 @@ export class ArtistViewComponent implements OnInit {
   async loadCredits(artistName: string) {
     try {
       const credits = await firstValueFrom(
-        this.http.get<CreditEntry[]>(`${this.apiUrl}/artists/${encodeURIComponent(artistName)}/credits`)
+        this.http.get<CreditEntry[]>(
+          `${this.apiUrl}/artists/${encodeURIComponent(artistName)}/credits`,
+        ),
       );
       console.log('[artist-view] loadCredits:success', { count: credits?.length || 0 });
       this.credits.set(credits || []);

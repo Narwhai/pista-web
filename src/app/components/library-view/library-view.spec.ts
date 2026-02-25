@@ -8,9 +8,8 @@ describe('LibraryViewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LibraryViewComponent]
-    })
-      .compileComponents();
+      imports: [LibraryViewComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(LibraryViewComponent);
     component = fixture.componentInstance;

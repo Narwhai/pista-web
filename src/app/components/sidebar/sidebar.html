@@ -65,11 +65,7 @@
 
   <!-- Bottom controls: always square, always centered on the icon column -->
   <div class="sidebar__bottom">
-    <button
-      class="btn btn-sm btn-square"
-      (click)="toggleTheme()"
-      title="Toggle theme"
-    >
+    <button class="btn btn-sm btn-square" (click)="toggleTheme()" title="Toggle theme">
       @if (isDarkMode()) {
         <lucide-icon name="sun" class="w-5 h-5" [strokeWidth]="1"></lucide-icon>
       } @else {

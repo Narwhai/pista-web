@@ -1,16 +1,24 @@
 @if (variant() === 'full') {
   <!-- Full variant: Used in album grids -->
-  <div class="album-card card bg-base-100 hover:bg-base-50 cursor-pointer transition-all duration-200 group" (click)="onClick()">
+  <div
+    class="album-card card bg-base-100 hover:bg-base-50 cursor-pointer transition-all duration-200 group"
+    (click)="onClick()"
+  >
     <figure class="px-4 pt-4 relative">
       <img
         [src]="getArtworkUrl()"
-        (error)="$event.target.style.display='none'"
+        (error)="$event.target.style.display = 'none'"
         class="w-full aspect-square object-cover"
         alt=""
       />
       <!-- Play button overlay -->
-      <div class="play-overlay absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-        <button class="btn btn-circle btn-primary w-12 h-12 shadow-lg" (click)="onClick(); $event.stopPropagation()">
+      <div
+        class="play-overlay absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+      >
+        <button
+          class="btn btn-circle btn-primary w-12 h-12 shadow-lg"
+          (click)="onClick(); $event.stopPropagation()"
+        >
           <lucide-icon name="play" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
         </button>
       </div>
@@ -21,7 +29,9 @@
         {{ album().year }} • {{ album().track_count ?? 0 }} tracks
       </div>
       @if (showArtists() && album().artists?.length) {
-        <div class="text-xs text-base-content/70 mt-1 truncate">{{ formatArtistNames(album().artists) }}</div>
+        <div class="text-xs text-base-content/70 mt-1 truncate">
+          {{ formatArtistNames(album().artists) }}
+        </div>
       }
       @if (tags() && tags().length > 0) {
         <div class="flex flex-wrap gap-1 mt-2">
@@ -34,16 +44,21 @@
   </div>
 } @else {
   <!-- Compact variant: Used inline (e.g., section headers) -->
-  <div class="album-card-compact flex items-center gap-3 cursor-pointer hover:bg-base-200 p-2 transition-colors group" (click)="onClick()">
+  <div
+    class="album-card-compact flex items-center gap-3 cursor-pointer hover:bg-base-200 p-2 transition-colors group"
+    (click)="onClick()"
+  >
     <div class="relative flex-shrink-0">
       <img
         [src]="getArtworkUrl()"
-        (error)="$event.target.style.display='none'"
+        (error)="$event.target.style.display = 'none'"
         class="w-12 h-12 object-cover"
         alt=""
       />
       <!-- Play button overlay -->
-      <div class="play-overlay-compact absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+      <div
+        class="play-overlay-compact absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+      >
         <lucide-icon name="play" class="w-5 h-5 text-white" [strokeWidth]="1"></lucide-icon>
       </div>
     </div>

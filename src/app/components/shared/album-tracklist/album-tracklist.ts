@@ -16,7 +16,7 @@ export type ArtworkMode = 'single' | 'grid';
   standalone: true,
   imports: [TracklistComponent, LucideAngularModule],
   templateUrl: './album-tracklist.html',
-  styleUrl: './album-tracklist.css'
+  styleUrl: './album-tracklist.css',
 })
 export class AlbumTracklistComponent {
   // Full album object (preferred when available)
@@ -54,10 +54,13 @@ export class AlbumTracklistComponent {
   readonly editName = input<string | null>(null);
 
   // Outputs
-  readonly albumClick = output<Album | {
-    id?: number;
-    name: string;
-}>();
+  readonly albumClick = output<
+    | Album
+    | {
+        id?: number;
+        name: string;
+      }
+  >();
   readonly artistClick = output<Artist>();
   readonly playAlbum = output<Song[]>();
   readonly songDoubleClick = output<Song>();
@@ -98,7 +101,9 @@ export class AlbumTracklistComponent {
   editNameDraft = signal('');
   isEditingName = signal(false);
 
-  readonly resolvedAlbumName = computed(() => this.album()?.name ?? this.albumName() ?? 'Unknown Album');
+  readonly resolvedAlbumName = computed(
+    () => this.album()?.name ?? this.albumName() ?? 'Unknown Album',
+  );
 
   readonly resolvedArtists = computed(() => this.album()?.artists ?? this.artists() ?? []);
 
@@ -124,9 +129,12 @@ export class AlbumTracklistComponent {
   // Artwork size classes
   readonly artworkSizeClass = computed(() => {
     switch (this.artworkSize()) {
-      case 'small': return 'w-16 h-16';
-      case 'large': return 'w-48 h-48';
-      default: return 'w-36 h-36';
+      case 'small':
+        return 'w-16 h-16';
+      case 'large':
+        return 'w-48 h-48';
+      default:
+        return 'w-36 h-36';
     }
   });
 
@@ -170,7 +178,7 @@ export class AlbumTracklistComponent {
   onAlbumClick(): void {
     const albumData = this.album() ?? {
       id: this.albumId(),
-      name: this.resolvedAlbumName()
+      name: this.resolvedAlbumName(),
     };
     this.albumClick.emit(albumData);
 

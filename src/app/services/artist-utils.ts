@@ -21,7 +21,10 @@ export function formatArtistNames(artists: Artist[], separator: string = ' & '):
   }
 
   // 3 or more: "Artist1, Artist2 & Artist3"
-  const allButLast = artists.slice(0, -1).map((a) => a.name).join(', ');
+  const allButLast = artists
+    .slice(0, -1)
+    .map((a) => a.name)
+    .join(', ');
   const last = artists[artists.length - 1].name;
   return `${allButLast} & ${last}`;
 }
@@ -63,10 +66,7 @@ export function getCollaborationKey(artists: Artist[]): string {
  * Formats featured artists for display, excluding those already in primary
  * Returns empty string if no unique featured artists
  */
-export function formatFeaturedArtists(
-  primaryArtists: Artist[],
-  featuredArtists: Artist[]
-): string {
+export function formatFeaturedArtists(primaryArtists: Artist[], featuredArtists: Artist[]): string {
   if (!featuredArtists || featuredArtists.length === 0) {
     return '';
   }
@@ -92,7 +92,7 @@ export function formatFeaturedArtists(
 export function formatSongTitleWithFeatures(
   title: string,
   primaryArtists: Artist[],
-  featuredArtists: Artist[]
+  featuredArtists: Artist[],
 ): string {
   const featuredStr = formatFeaturedArtists(primaryArtists, featuredArtists);
 

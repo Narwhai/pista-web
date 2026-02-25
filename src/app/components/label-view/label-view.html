@@ -39,7 +39,7 @@
     @if (albums() && albums().length > 0) {
       <section>
         <div class="flex items-center justify-end mb-6">
-          <app-view-controls 
+          <app-view-controls
             viewId="label-albums"
             level="album"
             [showLevelToggle]="false"
@@ -49,11 +49,14 @@
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
           @for (album of sortedAlbums(); track album.id) {
-            <div class="card bg-base-200 hover:bg-base-300 cursor-pointer transition-colors" (click)="goToAlbum(album)">
+            <div
+              class="card bg-base-200 hover:bg-base-300 cursor-pointer transition-colors"
+              (click)="goToAlbum(album)"
+            >
               <figure class="px-4 pt-4">
                 <img
                   [src]="getAlbumArtworkUrl(album.id)"
-                  (error)="$event.target.style.display='none'"
+                  (error)="$event.target.style.display = 'none'"
                   class="w-full aspect-square object-cover rounded"
                   alt=""
                 />
@@ -66,8 +69,12 @@
                 @if (album.artists && album.artists.length > 0) {
                   <div class="text-xs text-base-content/70 mt-1 truncate">
                     @for (artist of album.artists; track artist.id; let isLast = $last) {
-                      <a class="hover:underline" (click)="navigateToArtist(artist.name, $event)">{{ artist.name }}</a>
-                      @if (!isLast) { <span> & </span> }
+                      <a class="hover:underline" (click)="navigateToArtist(artist.name, $event)">{{
+                        artist.name
+                      }}</a>
+                      @if (!isLast) {
+                        <span> & </span>
+                      }
                     }
                   </div>
                 }

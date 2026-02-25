@@ -12,7 +12,7 @@ import { LucideAngularModule } from 'lucide-angular';
   standalone: true,
   imports: [SearchBarComponent, LucideAngularModule],
   templateUrl: './sidebar.html',
-  styleUrl: './sidebar.css'
+  styleUrl: './sidebar.css',
 })
 export class SidebarComponent {
   private router = inject(Router);
@@ -25,7 +25,7 @@ export class SidebarComponent {
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        takeUntilDestroyed()
+        takeUntilDestroyed(),
       )
       .subscribe((event) => {
         this.currentUrl.set(event.urlAfterRedirects);

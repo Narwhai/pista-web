@@ -8,9 +8,8 @@ describe('GroupView', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GroupView]
-    })
-    .compileComponents();
+      imports: [GroupView],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(GroupView);
     component = fixture.componentInstance;

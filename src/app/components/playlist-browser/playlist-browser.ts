@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -12,9 +12,9 @@ import { ViewControlsComponent } from '../view-controls/view-controls';
   standalone: true,
   imports: [LucideAngularModule, ViewControlsComponent],
   templateUrl: './playlist-browser.html',
-  styleUrl: './playlist-browser.css'
+  styleUrl: './playlist-browser.css',
 })
-export class PlaylistBrowserComponent {
+export class PlaylistBrowserComponent implements OnInit {
   private playlistsService = inject(PlaylistsService);
   private router = inject(Router);
   private configService = inject(ViewConfigService);

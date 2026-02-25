@@ -19,7 +19,7 @@ interface SongGroup {
   standalone: true,
   imports: [TracklistComponent, ViewControlsComponent],
   templateUrl: './library-songs.html',
-  styleUrl: './library-songs.css'
+  styleUrl: './library-songs.css',
 })
 export class LibrarySongsComponent {
   private library = inject(LibraryService);
@@ -42,7 +42,16 @@ export class LibrarySongsComponent {
     });
   }
 
-  defaultColumns: TracklistColumn[] = ['cover', 'album', 'duration', 'format', 'producers', 'engineers', 'composers', 'lyricists'];
+  defaultColumns: TracklistColumn[] = [
+    'cover',
+    'album',
+    'duration',
+    'format',
+    'producers',
+    'engineers',
+    'composers',
+    'lyricists',
+  ];
 
   columnSelection = computed(() => {
     const config = this.songsConfig();
@@ -77,7 +86,7 @@ export class LibrarySongsComponent {
           break;
         case 'artist':
           comparison = formatArtistNames(a.songs[0]?.primary_artists || []).localeCompare(
-            formatArtistNames(b.songs[0]?.primary_artists || [])
+            formatArtistNames(b.songs[0]?.primary_artists || []),
           );
           break;
         case 'album':
@@ -87,8 +96,9 @@ export class LibrarySongsComponent {
           comparison = (a.songs[0]?.title || '').localeCompare(b.songs[0]?.title || '');
           break;
         case 'duration':
-          comparison = a.songs.reduce((sum, s) => sum + (s.duration || 0), 0)
-            - b.songs.reduce((sum, s) => sum + (s.duration || 0), 0);
+          comparison =
+            a.songs.reduce((sum, s) => sum + (s.duration || 0), 0) -
+            b.songs.reduce((sum, s) => sum + (s.duration || 0), 0);
           break;
         default:
           comparison = a.name.localeCompare(b.name);
@@ -103,7 +113,7 @@ export class LibrarySongsComponent {
     songs: Song[],
     groupBy: string,
     sortBy: string,
-    sortDirection: 'asc' | 'desc'
+    sortDirection: 'asc' | 'desc',
   ): SongGroup[] {
     const validGroupBy = [
       'none',
@@ -115,7 +125,7 @@ export class LibrarySongsComponent {
       'producers',
       'engineers',
       'composers',
-      'lyricists'
+      'lyricists',
     ].includes(groupBy)
       ? groupBy
       : 'none';
@@ -187,7 +197,7 @@ export class LibrarySongsComponent {
         const durationNames: Record<string, string> = {
           short: 'Short (< 3 min)',
           medium: 'Medium (3-5 min)',
-          long: 'Long (> 5 min)'
+          long: 'Long (> 5 min)',
         };
         name = durationNames[key] || key;
       }
@@ -195,7 +205,7 @@ export class LibrarySongsComponent {
       groups.push({
         key,
         name,
-        songs: sortedSongs
+        songs: sortedSongs,
       });
     });
 
@@ -216,12 +226,13 @@ export class LibrarySongsComponent {
           comparison = (a.duration || 0) - (b.duration || 0);
           break;
         case 'format':
-          comparison = (a.path.split('.').pop()?.toUpperCase() || 'Unknown')
-            .localeCompare(b.path.split('.').pop()?.toUpperCase() || 'Unknown');
+          comparison = (a.path.split('.').pop()?.toUpperCase() || 'Unknown').localeCompare(
+            b.path.split('.').pop()?.toUpperCase() || 'Unknown',
+          );
           break;
         case 'artist':
           comparison = formatArtistNames(a.primary_artists || []).localeCompare(
-            formatArtistNames(b.primary_artists || [])
+            formatArtistNames(b.primary_artists || []),
           );
           break;
         case 'album':

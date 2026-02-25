@@ -47,12 +47,12 @@ export class DataTableComponent {
 
   hasProducers(): boolean {
     const songs = this.library.songs();
-    return songs.some(song => song.producers && song.producers.length > 0);
+    return songs.some((song) => song.producers && song.producers.length > 0);
   }
 
   hasEngineers(): boolean {
     const songs = this.library.songs();
-    return songs.some(song => song.engineers && song.engineers.length > 0);
+    return songs.some((song) => song.engineers && song.engineers.length > 0);
   }
 
   navigateToArtist(artistName: string, event?: Event) {
@@ -239,7 +239,7 @@ export class DataTableComponent {
         // Sort albums within year by Artist then Name
         albums.sort((a, b) => {
           const artistCompare = formatArtistNames(a.artists).localeCompare(
-            formatArtistNames(b.artists)
+            formatArtistNames(b.artists),
           );
           if (artistCompare !== 0) return artistCompare;
           return a.name.localeCompare(b.name);
@@ -355,7 +355,11 @@ export class DataTableComponent {
     return songGroups;
   });
 
-  private getSongGroupSortValue(group: SongGroup, groupSortBy: GroupSortBy, groupBy: string): string | number {
+  private getSongGroupSortValue(
+    group: SongGroup,
+    groupSortBy: GroupSortBy,
+    groupBy: string,
+  ): string | number {
     switch (groupSortBy) {
       case 'name':
         return group.sortKey;
@@ -445,7 +449,7 @@ export class DataTableComponent {
       }
     } else {
       playlist = this.artistGroups().flatMap((group) =>
-        group.albums.flatMap((album) => album.songs)
+        group.albums.flatMap((album) => album.songs),
       );
     }
 

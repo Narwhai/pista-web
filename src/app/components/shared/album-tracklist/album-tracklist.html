@@ -13,7 +13,7 @@
             @if (coverGridUrls()[cell]) {
               <img
                 [src]="coverGridUrls()[cell]"
-                (error)="$event.target.style.display='none'"
+                (error)="$event.target.style.display = 'none'"
                 class="w-full h-full object-cover"
                 alt=""
               />
@@ -26,14 +26,13 @@
     } @else {
       <img
         [src]="getArtworkUrl()"
-        (error)="$event.target.style.display='none'"
+        (error)="$event.target.style.display = 'none'"
         [class]="artworkSizeClass()"
         class="object-cover rounded flex-shrink-0 cursor-pointer"
         alt=""
         (click)="onAlbumClick()"
       />
     }
-
 
     <!-- Album Info -->
     <div class="flex-1 min-w-0">
@@ -62,16 +61,18 @@
               data-tip="Save"
               type="button"
               (click)="saveEditName()"
-              aria-label="Save">
-                <lucide-icon name="check" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+              aria-label="Save"
+            >
+              <lucide-icon name="check" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
             </button>
             <button
               class="btn btn-ghost btn-sm btn-square tooltip"
               data-tip="Cancel"
               type="button"
               (click)="cancelInlineEdit()"
-              aria-label="Cancel">
-                <lucide-icon name="x" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+              aria-label="Cancel"
+            >
+              <lucide-icon name="x" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
             </button>
           </div>
         } @else {
@@ -89,7 +90,10 @@
           </div>
         }
       } @else {
-        <h3 class="text-lg font-bold truncate cursor-pointer hover:text-primary" (click)="onAlbumClick()">
+        <h3
+          class="text-lg font-bold truncate cursor-pointer hover:text-primary"
+          (click)="onAlbumClick()"
+        >
           {{ resolvedAlbumName() }}
         </h3>
       }
@@ -112,7 +116,7 @@
       </div>
       <!-- Play Button -->
       @if (showPlayButton() && resolvedSongs().length > 0) {
-          <button class="btn btn-sm btn-primary mt-4 px-8" (click)="onPlayClick($event)">
+        <button class="btn btn-sm btn-primary mt-4 px-8" (click)="onPlayClick($event)">
           <lucide-icon name="play" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
           {{ playLabel() }}
         </button>

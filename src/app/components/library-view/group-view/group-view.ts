@@ -15,7 +15,7 @@ interface Group {
   standalone: true,
   imports: [],
   templateUrl: './group-view.html',
-  styleUrl: './group-view.css'
+  styleUrl: './group-view.css',
 })
 export class GroupViewComponent {
   library = inject(LibraryService);
@@ -32,7 +32,7 @@ export class GroupViewComponent {
 
     const groupsMap = new Map<string, Song[]>();
 
-    songs.forEach(song => {
+    songs.forEach((song) => {
       const key = (song as any)[groupBy] || 'Unknown';
       if (!groupsMap.has(key)) {
         groupsMap.set(key, []);

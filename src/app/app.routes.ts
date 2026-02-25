@@ -19,7 +19,7 @@ export const routes: Routes = [
   {
     path: '',
     redirectTo: 'library/albums',
-    pathMatch: 'full'
+    pathMatch: 'full',
   },
   {
     path: 'library',
@@ -29,28 +29,34 @@ export const routes: Routes = [
       {
         path: 'albums',
         loadComponent: () =>
-          import('./components/library-albums/library-albums').then((m) => m.LibraryAlbumsComponent)
+          import('./components/library-albums/library-albums').then(
+            (m) => m.LibraryAlbumsComponent,
+          ),
       },
       {
         path: 'songs',
         loadComponent: () =>
-          import('./components/library-songs/library-songs').then((m) => m.LibrarySongsComponent)
+          import('./components/library-songs/library-songs').then((m) => m.LibrarySongsComponent),
       },
       {
         path: 'playlists',
         loadComponent: () =>
-          import('./components/playlist-browser/playlist-browser').then((m) => m.PlaylistBrowserComponent)
+          import('./components/playlist-browser/playlist-browser').then(
+            (m) => m.PlaylistBrowserComponent,
+          ),
       },
       {
         path: 'playlist/:id',
         loadComponent: () =>
-          import('./components/playlist-detail/playlist-detail').then((m) => m.PlaylistDetailComponent)
+          import('./components/playlist-detail/playlist-detail').then(
+            (m) => m.PlaylistDetailComponent,
+          ),
       },
       {
         path: '',
         redirectTo: 'albums',
-        pathMatch: 'full'
-      }
-    ]
+        pathMatch: 'full',
+      },
+    ],
   },
 ];

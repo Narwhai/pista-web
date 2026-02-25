@@ -7,45 +7,39 @@ const prettierConfig = require('eslint-config-prettier');
 
 module.exports = [
   {
-    ignores: [
-      "dist/**",
-      "node_modules/**",
-      "coverage/**",
-      "**/*.min.*",
-      "**/generated/**"
-    ]
+    ignores: ['dist/**', 'node_modules/**', 'coverage/**', '**/*.min.*', '**/generated/**'],
   },
   {
-    files: ["**/*.ts"],
+    files: ['**/*.ts'],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
-        project: ["./tsconfig.json", "./tsconfig.app.json", "./tsconfig.spec.json"],
+        project: ['./tsconfig.json', './tsconfig.app.json', './tsconfig.spec.json'],
         tsconfigRootDir: __dirname,
-        sourceType: "module"
-      }
+        sourceType: 'module',
+      },
     },
     plugins: {
-      "@typescript-eslint": tsPlugin,
-      "@angular-eslint": angularPlugin
+      '@typescript-eslint': tsPlugin,
+      '@angular-eslint': angularPlugin,
     },
     rules: {
       ...tsPlugin.configs.recommended.rules,
       ...angularPlugin.configs.recommended.rules,
-      ...prettierConfig.rules
-    }
+      ...prettierConfig.rules,
+    },
   },
   {
-    files: ["**/*.html"],
+    files: ['**/*.html'],
     languageOptions: {
-      parser: angularTemplateParser
+      parser: angularTemplateParser,
     },
     plugins: {
-      "@angular-eslint/template": angularTemplatePlugin
+      '@angular-eslint/template': angularTemplatePlugin,
     },
     rules: {
       ...angularTemplatePlugin.configs.recommended.rules,
-      ...prettierConfig.rules
-    }
-  }
+      ...prettierConfig.rules,
+    },
+  },
 ];

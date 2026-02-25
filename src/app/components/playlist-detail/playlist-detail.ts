@@ -15,7 +15,7 @@ import { AlbumTracklistComponent } from '../shared/album-tracklist/album-trackli
   standalone: true,
   imports: [LucideAngularModule, AlbumTracklistComponent],
   templateUrl: './playlist-detail.html',
-  styleUrl: './playlist-detail.css'
+  styleUrl: './playlist-detail.css',
 })
 export class PlaylistDetailComponent {
   private playlistsService = inject(PlaylistsService);
@@ -63,7 +63,7 @@ export class PlaylistDetailComponent {
     }
   }
 
-  songs = computed(() => (this.playlist()?.items ?? []).map(item => item.song));
+  songs = computed(() => (this.playlist()?.items ?? []).map((item) => item.song));
 
   playlistDuration = computed(() => this.playlist()?.duration ?? 0);
 
@@ -90,7 +90,7 @@ export class PlaylistDetailComponent {
   }
 
   toggleQuickAdd(): void {
-    this.quickAddMode.update(value => !value);
+    this.quickAddMode.update((value) => !value);
   }
 
   getAlbumArtworkUrl(albumId: number): string {
@@ -136,7 +136,7 @@ export class PlaylistDetailComponent {
     const items = [...playlist.items];
     moveItemInArray(items, event.previousIndex, event.currentIndex);
 
-    const songIds = items.map(item => item.song.id);
+    const songIds = items.map((item) => item.song.id);
     try {
       const updated = await this.playlistsService.reorderPlaylist(playlist.id, songIds);
       this.playlist.set(updated);
@@ -149,10 +149,10 @@ export class PlaylistDetailComponent {
     const query = this.filter().toLowerCase();
     const songs = this.library.songs();
     if (!query) return songs;
-    return songs.filter(song => {
+    return songs.filter((song) => {
       const title = song.title?.toLowerCase() ?? '';
       const album = song.album?.toLowerCase() ?? '';
-      const artists = song.primary_artists?.map(a => a.name.toLowerCase()).join(' ') ?? '';
+      const artists = song.primary_artists?.map((a) => a.name.toLowerCase()).join(' ') ?? '';
       return title.includes(query) || album.includes(query) || artists.includes(query);
     });
   });

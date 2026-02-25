@@ -10,13 +10,12 @@
     /* Matte lift */
     3px 3px 8px rgba(0, 0, 0, 0.22),
     1px 1px 2px rgba(0, 0, 0, 0.32),
-    /* Edge definition */
-    inset 1px 1px 0 rgba(255, 255, 255, 0.08),
+    /* Edge definition */ inset 1px 1px 0 rgba(255, 255, 255, 0.08),
     inset -1px -1px 0 rgba(0, 0, 0, 0.12);
 }
 
 /* Dark mode adjustments for album cards */
-[data-theme="dark"] .album-card {
+[data-theme='dark'] .album-card {
   background-image:
     linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0) 45%),
     linear-gradient(hsl(var(--b2) / 1), hsl(var(--b2) / 1));

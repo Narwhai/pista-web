@@ -72,7 +72,7 @@ export const appConfig: ApplicationConfig = {
         ChevronRight,
         Pencil,
         Check,
-      })
+      }),
     ),
-  ]
+  ],
 };

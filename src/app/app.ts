@@ -4,17 +4,12 @@ import { PlayerBarComponent } from './components/player-bar/player-bar';
 import { SidebarComponent } from './components/sidebar/sidebar';
 import { ThemeService } from './services/theme';
 
-
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [
-    PlayerBarComponent,
-    RouterOutlet,
-    SidebarComponent
-  ],
+  imports: [PlayerBarComponent, RouterOutlet, SidebarComponent],
   templateUrl: './app.html',
-  styleUrl: './app.css'
+  styleUrl: './app.css',
 })
 export class AppComponent implements OnInit {
   title = 'web-music-player';

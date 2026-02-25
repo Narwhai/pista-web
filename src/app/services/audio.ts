@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { Song } from '../_shared/models/song';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AudioService {
   private audio = new Audio();
@@ -41,7 +41,7 @@ export class AudioService {
     const list = this.playlist();
     if (!current || list.length === 0) return;
 
-    const index = list.findIndex(s => s.id === current.id);
+    const index = list.findIndex((s) => s.id === current.id);
     if (index !== -1 && index < list.length - 1) {
       this.playSong(list[index + 1], list);
     } else {
@@ -61,7 +61,7 @@ export class AudioService {
     const list = this.playlist();
     if (!current || list.length === 0) return;
 
-    const index = list.findIndex(s => s.id === current.id);
+    const index = list.findIndex((s) => s.id === current.id);
     if (index > 0) {
       this.playSong(list[index - 1], list);
     } else {

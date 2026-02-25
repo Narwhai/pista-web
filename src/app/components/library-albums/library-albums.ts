@@ -21,7 +21,7 @@ interface AlbumGroup {
   standalone: true,
   imports: [AlbumCardComponent, AlbumTracklistComponent, ViewControlsComponent],
   templateUrl: './library-albums.html',
-  styleUrl: './library-albums.css'
+  styleUrl: './library-albums.css',
 })
 export class LibraryAlbumsComponent {
   private library = inject(LibraryService);
@@ -88,7 +88,7 @@ export class LibraryAlbumsComponent {
         release_type: firstSong.release_type,
         track_count: sortedSongs.length,
         duration,
-        songs: sortedSongs
+        songs: sortedSongs,
       });
     });
 
@@ -141,7 +141,7 @@ export class LibraryAlbumsComponent {
       groups.push({
         key,
         name,
-        albums: sortedAlbums
+        albums: sortedAlbums,
       });
     });
 
@@ -165,7 +165,9 @@ export class LibraryAlbumsComponent {
       let comparison = 0;
       switch (sortBy) {
         case 'artist':
-          comparison = getArtistSortKey(a.artists || []).localeCompare(getArtistSortKey(b.artists || []));
+          comparison = getArtistSortKey(a.artists || []).localeCompare(
+            getArtistSortKey(b.artists || []),
+          );
           break;
         case 'year':
           comparison = (a.year || 0) - (b.year || 0);
@@ -177,7 +179,9 @@ export class LibraryAlbumsComponent {
           comparison = (a.duration || 0) - (b.duration || 0);
           break;
         default:
-          comparison = getArtistSortKey(a.artists || []).localeCompare(getArtistSortKey(b.artists || []));
+          comparison = getArtistSortKey(a.artists || []).localeCompare(
+            getArtistSortKey(b.artists || []),
+          );
       }
 
       if (comparison === 0) {

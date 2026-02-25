@@ -20,7 +20,7 @@ import { Song } from '../_shared/models/song';
 // }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LibraryService {
   private http = inject(HttpClient);
@@ -52,7 +52,9 @@ export class LibraryService {
     if (!query) {
       return this.refreshLibrary();
     }
-    const songs = await firstValueFrom(this.http.get<Song[]>(`${this.apiUrl}/search?q=${encodeURIComponent(query)}`));
+    const songs = await firstValueFrom(
+      this.http.get<Song[]>(`${this.apiUrl}/search?q=${encodeURIComponent(query)}`),
+    );
     this.songs.set(songs || []);
   }
 }

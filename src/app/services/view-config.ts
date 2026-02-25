@@ -10,7 +10,17 @@ export type ViewLayout = 'grid' | 'list';
 export type AlbumGroupBy = 'artist' | 'year' | 'genre' | 'release_type' | 'none';
 
 // Song-level grouping options
-export type SongGroupBy = 'artist' | 'album' | 'year' | 'duration' | 'producers' | 'engineers' | 'composers' | 'lyricists' | 'format' | 'none';
+export type SongGroupBy =
+  | 'artist'
+  | 'album'
+  | 'year'
+  | 'duration'
+  | 'producers'
+  | 'engineers'
+  | 'composers'
+  | 'lyricists'
+  | 'format'
+  | 'none';
 
 // Album-level sorting options
 export type AlbumSortBy = 'artist' | 'year' | 'track_count' | 'duration';
@@ -40,14 +50,14 @@ const DEFAULT_ALBUM_CONFIG: ViewConfig = {
   groupBy: 'artist',
   sortBy: 'artist',
   sortDirection: 'asc',
-  layout: 'grid'
+  layout: 'grid',
 };
 
 const DEFAULT_SONG_CONFIG: ViewConfig = {
   level: 'song',
   groupBy: 'none',
   sortBy: 'title',
-  sortDirection: 'asc'
+  sortDirection: 'asc',
 };
 
 const DEFAULT_PLAYLIST_CONFIG: ViewConfig = {
@@ -55,14 +65,38 @@ const DEFAULT_PLAYLIST_CONFIG: ViewConfig = {
   groupBy: 'none',
   sortBy: 'title',
   sortDirection: 'asc',
-  layout: 'grid'
+  layout: 'grid',
 };
 
 // Available options per level
-export const ALBUM_GROUP_BY_OPTIONS: AlbumGroupBy[] = ['artist', 'year', 'genre', 'release_type', 'none'];
+export const ALBUM_GROUP_BY_OPTIONS: AlbumGroupBy[] = [
+  'artist',
+  'year',
+  'genre',
+  'release_type',
+  'none',
+];
 export const ALBUM_SORT_BY_OPTIONS: AlbumSortBy[] = ['artist', 'year', 'track_count', 'duration'];
-export const SONG_GROUP_BY_OPTIONS: SongGroupBy[] = ['artist', 'album', 'year', 'duration', 'producers', 'engineers', 'composers', 'lyricists', 'format', 'none'];
-export const SONG_SORT_BY_OPTIONS: SongSortBy[] = ['title', 'duration', 'format', 'artist', 'album', 'year'];
+export const SONG_GROUP_BY_OPTIONS: SongGroupBy[] = [
+  'artist',
+  'album',
+  'year',
+  'duration',
+  'producers',
+  'engineers',
+  'composers',
+  'lyricists',
+  'format',
+  'none',
+];
+export const SONG_SORT_BY_OPTIONS: SongSortBy[] = [
+  'title',
+  'duration',
+  'format',
+  'artist',
+  'album',
+  'year',
+];
 
 // Label mappings for display
 export const GROUP_BY_LABELS: Record<string, string> = {
@@ -77,7 +111,7 @@ export const GROUP_BY_LABELS: Record<string, string> = {
   engineers: 'Engineers',
   composers: 'Composers',
   lyricists: 'Lyricists',
-  format: 'Format'
+  format: 'Format',
 };
 
 export const SORT_BY_LABELS: Record<string, string> = {
@@ -87,18 +121,18 @@ export const SORT_BY_LABELS: Record<string, string> = {
   duration: 'Duration',
   title: 'Title',
   album: 'Album',
-  format: 'Format'
+  format: 'Format',
 };
 
 export const SORT_DIRECTION_LABELS: Record<string, string> = {
   asc: 'Ascending',
-  desc: 'Descending'
+  desc: 'Descending',
 };
 
 const STORAGE_KEY = 'viewConfigs';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ViewConfigService {
   // View ID -> config signal mapping
@@ -151,13 +185,13 @@ export class ViewConfigService {
     // Effect to sync new config to legacy signals
     effect(() => {
       const config = this.getConfig('library')();
-      
+
       // Map level to viewMode
       const viewMode: ViewMode = config.level === 'album' ? 'album' : 'table';
       if (this.viewMode() !== viewMode) {
         this.viewMode.set(viewMode);
       }
-      
+
       // Map groupBy
       const groupBy = this.mapGroupByToLegacy(config.groupBy);
       if (this.groupBy() !== groupBy) {
@@ -166,13 +200,13 @@ export class ViewConfigService {
           this.lastGroupBy.set(groupBy);
         }
       }
-      
+
       // Map sortBy
       const sortBy = this.mapSortByToLegacy(config.sortBy, config.level);
       if (this.sortBy() !== sortBy) {
         this.sortBy.set(sortBy);
       }
-      
+
       // Map groupSortBy (for album view sorting of groups)
       const groupSortBy = this.mapSortByToGroupSortBy(config.sortBy);
       if (this.groupSortBy() !== groupSortBy) {
@@ -184,22 +218,22 @@ export class ViewConfigService {
   // Mapping functions between new and legacy formats
   private mapGroupByToLegacy(groupBy: string): GroupBy {
     const mapping: Record<string, GroupBy> = {
-      'artist': 'album_artist',
-      'album': 'album',
-      'year': 'year',
-      'none': 'none',
+      artist: 'album_artist',
+      album: 'album',
+      year: 'year',
+      none: 'none',
       // Legacy values pass through
-      'album_artist': 'album_artist'
+      album_artist: 'album_artist',
     };
     return mapping[groupBy] || 'none';
   }
 
   private mapGroupByFromLegacy(groupBy: GroupBy): string {
     const mapping: Record<GroupBy, string> = {
-      'album_artist': 'artist',
-      'album': 'album',
-      'year': 'year',
-      'none': 'none'
+      album_artist: 'artist',
+      album: 'album',
+      year: 'year',
+      none: 'none',
     };
     return mapping[groupBy];
   }
@@ -207,32 +241,38 @@ export class ViewConfigService {
   private normalizeGroupBy(value: string | undefined, level: ViewLevel, fallback: string): string {
     if (!value) return fallback;
     const normalized = value === 'album_artist' ? 'artist' : value;
-    const options: string[] = level === 'album'
-      ? [...ALBUM_GROUP_BY_OPTIONS]
-      : level === 'song'
-        ? [...SONG_GROUP_BY_OPTIONS]
-        : ['none'];
+    const options: string[] =
+      level === 'album'
+        ? [...ALBUM_GROUP_BY_OPTIONS]
+        : level === 'song'
+          ? [...SONG_GROUP_BY_OPTIONS]
+          : ['none'];
     return options.includes(normalized) ? normalized : fallback;
   }
 
   private normalizeSortBy(value: string | undefined, level: ViewLevel, fallback: string): string {
     if (!value) return fallback;
     const normalized = value === 'album_artist' ? 'artist' : value;
-    const options: string[] = level === 'album'
-      ? [...ALBUM_SORT_BY_OPTIONS]
-      : level === 'song'
-        ? [...SONG_SORT_BY_OPTIONS]
-        : ['title'];
+    const options: string[] =
+      level === 'album'
+        ? [...ALBUM_SORT_BY_OPTIONS]
+        : level === 'song'
+          ? [...SONG_SORT_BY_OPTIONS]
+          : ['title'];
     return options.includes(normalized) ? normalized : fallback;
   }
 
   private normalizeConfig(raw: Partial<ViewConfig>): ViewConfig {
-    const level: ViewLevel = raw.level === 'song' || raw.level === 'album' || raw.level === 'playlist' ? raw.level : 'album';
-    const defaults = level === 'album'
-      ? DEFAULT_ALBUM_CONFIG
-      : level === 'song'
-        ? DEFAULT_SONG_CONFIG
-        : DEFAULT_PLAYLIST_CONFIG;
+    const level: ViewLevel =
+      raw.level === 'song' || raw.level === 'album' || raw.level === 'playlist'
+        ? raw.level
+        : 'album';
+    const defaults =
+      level === 'album'
+        ? DEFAULT_ALBUM_CONFIG
+        : level === 'song'
+          ? DEFAULT_SONG_CONFIG
+          : DEFAULT_PLAYLIST_CONFIG;
     const layout = raw.layout === 'list' || raw.layout === 'grid' ? raw.layout : defaults.layout;
     return {
       level,
@@ -246,22 +286,22 @@ export class ViewConfigService {
 
   private mapSortByToLegacy(sortBy: string, level: ViewLevel): SortBy {
     const mapping: Record<string, SortBy> = {
-      'artist': 'album_artist',
-      'album': 'album',
-      'year': 'year',
-      'title': 'title',
+      artist: 'album_artist',
+      album: 'album',
+      year: 'year',
+      title: 'title',
       // Legacy values pass through
-      'album_artist': 'album_artist'
+      album_artist: 'album_artist',
     };
     return mapping[sortBy] || (level === 'album' ? 'album_artist' : 'title');
   }
 
   private mapSortByToGroupSortBy(sortBy: string): GroupSortBy {
     const mapping: Record<string, GroupSortBy> = {
-      'artist': 'name',
-      'year': 'year',
-      'track_count': 'track_count',
-      'name': 'name'
+      artist: 'name',
+      year: 'year',
+      track_count: 'track_count',
+      name: 'name',
     };
     return mapping[sortBy] || 'name';
   }
@@ -288,11 +328,12 @@ export class ViewConfigService {
   // Update config
   setLevel(viewId: string, level: ViewLevel): void {
     const signal = this.getConfigSignal(viewId);
-    const defaults = level === 'album'
-      ? DEFAULT_ALBUM_CONFIG
-      : level === 'song'
-        ? DEFAULT_SONG_CONFIG
-        : DEFAULT_PLAYLIST_CONFIG;
+    const defaults =
+      level === 'album'
+        ? DEFAULT_ALBUM_CONFIG
+        : level === 'song'
+          ? DEFAULT_SONG_CONFIG
+          : DEFAULT_PLAYLIST_CONFIG;
 
     // Update level and reset groupBy/sortBy to appropriate defaults
     const newConfig: ViewConfig = {
@@ -301,7 +342,7 @@ export class ViewConfigService {
       sortBy: defaults.sortBy,
       sortDirection: defaults.sortDirection,
       layout: defaults.layout,
-      columns: undefined
+      columns: undefined,
     };
     signal.set(newConfig);
     this.saveToStorage(viewId, newConfig);
@@ -357,11 +398,12 @@ export class ViewConfigService {
 
   // Reset config to defaults
   resetConfig(viewId: string, level: ViewLevel = 'album'): void {
-    const defaults = level === 'album'
-      ? DEFAULT_ALBUM_CONFIG
-      : level === 'song'
-        ? DEFAULT_SONG_CONFIG
-        : DEFAULT_PLAYLIST_CONFIG;
+    const defaults =
+      level === 'album'
+        ? DEFAULT_ALBUM_CONFIG
+        : level === 'song'
+          ? DEFAULT_SONG_CONFIG
+          : DEFAULT_PLAYLIST_CONFIG;
     const signal = this.getConfigSignal(viewId);
     signal.set({ ...defaults });
     this.saveToStorage(viewId, { ...defaults });

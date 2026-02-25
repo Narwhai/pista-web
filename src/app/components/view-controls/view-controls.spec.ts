@@ -8,9 +8,8 @@ describe('ViewControls', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ViewControls]
-    })
-    .compileComponents();
+      imports: [ViewControls],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ViewControls);
     component = fixture.componentInstance;
