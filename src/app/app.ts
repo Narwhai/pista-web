@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { PlayerBarComponent } from './components/player-bar/player-bar';
 import { SidebarComponent } from './components/sidebar/sidebar';
@@ -11,12 +11,8 @@ import { ThemeService } from './services/theme';
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class AppComponent implements OnInit {
+export class AppComponent {
   title = 'web-music-player';
 
-  constructor(private readonly themeService: ThemeService) {}
-
-  ngOnInit(): void {
-    // Theme is automatically applied by the service's effect
-  }
+  private readonly themeService = inject(ThemeService);
 }

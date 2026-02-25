@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input, signal, OnInit, Signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, Signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
@@ -51,7 +51,7 @@ interface AlbumGroupHeader {
   templateUrl: './artist-view.html',
   styleUrl: './artist-view.css',
 })
-export class ArtistViewComponent implements OnInit {
+export class ArtistViewComponent {
   private http = inject(HttpClient);
   private router = inject(Router);
   audio = inject(AudioService);
@@ -536,10 +536,6 @@ export class ArtistViewComponent implements OnInit {
         this.loadArtist();
       }
     });
-  }
-
-  async ngOnInit() {
-    // Initial load handled by effect
   }
 
   async loadArtist() {

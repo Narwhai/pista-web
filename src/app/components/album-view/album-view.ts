@@ -154,7 +154,7 @@ export class AlbumViewComponent {
   }
 
   // Format artist array as clickable string
-  formatArtistsList(artists: any[]): string {
+  formatArtistsList(artists: Song['primary_artists']): string {
     if (!artists || artists.length === 0) return '';
     return artists.map((a) => a.name).join(', ');
   }

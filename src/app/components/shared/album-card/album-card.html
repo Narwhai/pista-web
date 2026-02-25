@@ -28,7 +28,7 @@
       <div class="text-xs text-base-content/70">
         {{ album().year }} • {{ album().track_count ?? 0 }} tracks
       </div>
-      @if (showArtists() && album().artists?.length) {
+      @if (showArtists() && album().artists.length) {
         <div class="text-xs text-base-content/70 mt-1 truncate">
           {{ formatArtistNames(album().artists) }}
         </div>
@@ -66,7 +66,7 @@
       <h3 class="font-bold text-sm truncate">{{ album().name }}</h3>
       <div class="text-xs text-base-content/70">
         {{ album().year }}
-        @if (showArtists() && album().artists?.length) {
+        @if (showArtists() && album().artists.length) {
           • {{ formatArtistNames(album().artists) }}
         }
       </div>

@@ -32,12 +32,16 @@ export class GroupViewComponent {
 
     const groupsMap = new Map<string, Song[]>();
 
+    type GroupableSongKey = keyof Pick<Song, 'album' | 'year' | 'genre'>;
+
     songs.forEach((song) => {
-      const key = (song as any)[groupBy] || 'Unknown';
-      if (!groupsMap.has(key)) {
-        groupsMap.set(key, []);
+      const key = groupBy as GroupableSongKey;
+      const value = song[key];
+      const label = value === undefined || value === null || value === '' ? 'Unknown' : String(value);
+      if (!groupsMap.has(label)) {
+        groupsMap.set(label, []);
       }
-      groupsMap.get(key)!.push(song);
+      groupsMap.get(label)!.push(song);
     });
 
     const result: Group[] = [];

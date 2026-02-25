@@ -106,10 +106,10 @@ export class TracklistComponent {
     visibility['album'] = columns.includes('album');
     visibility['duration'] = columns.includes('duration');
     visibility['format'] = columns.includes('format');
-    visibility['producers'] = columns.includes('producers') ? (undefined as any) : false;
-    visibility['engineers'] = columns.includes('engineers') ? (undefined as any) : false;
-    visibility['composers'] = columns.includes('composers') ? (undefined as any) : false;
-    visibility['lyricists'] = columns.includes('lyricists') ? (undefined as any) : false;
+    visibility['producers'] = columns.includes('producers') ? true : false;
+    visibility['engineers'] = columns.includes('engineers') ? true : false;
+    visibility['composers'] = columns.includes('composers') ? true : false;
+    visibility['lyricists'] = columns.includes('lyricists') ? true : false;
 
     return visibility;
   }
@@ -123,7 +123,7 @@ export class TracklistComponent {
     this.columnMenuOpen.set(!this.columnMenuOpen());
   }
 
-  onContainerClick(event: Event): void {
+  onContainerClick(): void {
     if (!this.showColumnMenu()) {
       return;
     }
@@ -151,31 +151,6 @@ export class TracklistComponent {
     // Create the table once
     this.table = this.createTable();
 
-    const debugState = computed(
-      () => ({
-        count: this.songs().length,
-        columns: this.stableColumns().join('|'),
-        showHeader: this.showHeader(),
-        showTrackNumber: this.showTrackNumber(),
-      }),
-      {
-        equal: (a, b) =>
-          a.count === b.count &&
-          a.columns === b.columns &&
-          a.showHeader === b.showHeader &&
-          a.showTrackNumber === b.showTrackNumber,
-      },
-    );
-
-    effect(() => {
-      const state = debugState();
-      // console.log('[tracklist] input songs', {
-      //   count: state.count,
-      //   columns: state.columns.split('|').filter(Boolean),
-      //   showHeader: state.showHeader,
-      //   showTrackNumber: state.showTrackNumber,
-      // });
-    });
 
     effect(() => {
       const columns = this.stableColumns();
@@ -257,8 +232,8 @@ export class TracklistComponent {
   }
 
   // Column Definitions - simple accessor functions
-  private buildColumnDefs(): ColumnDef<Song, any>[] {
-    const defs: ColumnDef<Song, any>[] = [];
+  private buildColumnDefs(): ColumnDef<Song, unknown>[] {
+    const defs: ColumnDef<Song, unknown>[] = [];
 
     // Track number column
     if (this.showTrackNumber()) {
@@ -422,24 +397,27 @@ export class TracklistComponent {
       },
       onSortingChange: (updater) => {
         const current = this.sorting();
-        const next = typeof updater === 'function' ? (updater as Function)(current) : updater;
+        const next =
+          typeof updater === 'function'
+            ? (updater as (value: SortingState) => SortingState)(current)
+            : updater;
         this.sorting.set(next);
       },
       onColumnSizingChange: (updater) => {
         const current = this.columnSizing();
-        const next = typeof updater === 'function' ? (updater as Function)(current) : updater;
+        const next =
+          typeof updater === 'function'
+            ? (updater as (value: ColumnSizingState) => ColumnSizingState)(current)
+            : updater;
         this.columnSizing.set(next);
       },
       onColumnVisibilityChange: (updater) => {
         const current = this.columnVisibility();
 
-        let next: VisibilityState;
-
-        if (typeof updater === 'function') {
-          next = (updater as Function)(current);
-        } else {
-          next = updater;
-        }
+        const next =
+          typeof updater === 'function'
+            ? (updater as (value: VisibilityState) => VisibilityState)(current)
+            : updater;
 
         // Merge with current to ensure we don't lose any columns
         const merged = { ...current, ...next };
@@ -447,7 +425,10 @@ export class TracklistComponent {
       },
       onColumnOrderChange: (updater) => {
         const current = this.columnOrder();
-        const next = typeof updater === 'function' ? (updater as Function)(current) : updater;
+        const next =
+          typeof updater === 'function'
+            ? (updater as (value: ColumnOrderState) => ColumnOrderState)(current)
+            : updater;
         this.columnOrder.set(next);
       },
       initialState: {

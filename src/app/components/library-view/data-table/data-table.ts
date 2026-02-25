@@ -12,7 +12,6 @@ import {
 } from '../../../services/artist-utils';
 import { Album } from '../../../_shared/models/album';
 import { Song } from '../../../_shared/models/song';
-import { Artist } from '../../../_shared/models/artist';
 import { SongTitleComponent } from '../../shared/song-title/song-title';
 import { AlbumTracklistComponent } from '../../shared/album-tracklist/album-tracklist';
 
@@ -479,11 +478,6 @@ export class DataTableComponent {
 
   // Dynamic Background Logic (commented out ColorThief feature)
   albumStyles = new Map<string, { [key: string]: string }>();
-
-  onImageLoad(event: Event, album: Album) {
-    console.log('onImageLoad:');
-    // ColorThief implementation commented out
-  }
 
   getAlbumStyle(album: Album): { [key: string]: string } {
     const key = `${formatArtistNames(album.artists)}|${album.name}`;
