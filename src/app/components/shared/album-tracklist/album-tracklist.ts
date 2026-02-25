@@ -1,6 +1,7 @@
 import { Component, inject, computed, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
+import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { Album } from '../../../_shared/models/album';
 import { Artist } from '../../../_shared/models/artist';
 import { Song } from '../../../_shared/models/song';
@@ -8,6 +9,7 @@ import { TracklistComponent, TracklistColumn } from '../tracklist/tracklist';
 import { formatArtistNames } from '../../../services/artist-utils';
 
 export type ArtworkSize = 'small' | 'medium' | 'large';
+export type ArtworkMode = 'single' | 'grid';
 
 @Component({
   selector: 'app-album-tracklist',
@@ -32,12 +34,18 @@ export class AlbumTracklistComponent {
   // Tracklist configuration
   readonly columns = input<TracklistColumn[]>(['duration']);
   readonly showHeader = input(false);
+  readonly dragDropEnabled = input(false);
+  readonly dragDropData = input<Song[]>([]);
+  readonly disableSorting = input(false);
+  readonly useRowIndexForTrackNumber = input(false);
 
   // Header configuration
   readonly artworkSize = input<ArtworkSize>('medium');
+  readonly artworkMode = input<ArtworkMode>('single');
   readonly showTrackCount = input(true);
   readonly showDuration = input(true);
   readonly showPlayButton = input(true);
+  readonly playLabel = input('Play Album');
   readonly navigateOnClick = input(true);
 
   // Outputs
@@ -48,6 +56,7 @@ export class AlbumTracklistComponent {
   readonly artistClick = output<Artist>();
   readonly playAlbum = output<Song[]>();
   readonly songDoubleClick = output<Song>();
+  readonly dragDrop = output<CdkDragDrop<Song[]>>();
 
   private router = inject(Router);
 
@@ -72,6 +81,14 @@ export class AlbumTracklistComponent {
     return songs.reduce((total, song) => total + (song.duration || 0), 0);
   });
 
+  readonly coverGridUrls = computed(() => {
+    const songs = this.resolvedSongs();
+    return [0, 1, 2, 3].map((index) => {
+      const song = songs[index];
+      return song ? this.getSongAlbumArtworkUrl(song.album_id) : '';
+    });
+  });
+
   // Artwork size classes
   readonly artworkSizeClass = computed(() => {
     switch (this.artworkSize()) {
@@ -87,6 +104,10 @@ export class AlbumTracklistComponent {
   getArtworkUrl(): string {
     const id = this.resolvedAlbumId();
     return `http://localhost:8080/api/album-artwork/${id}`;
+  }
+
+  getSongAlbumArtworkUrl(albumId: number): string {
+    return `http://localhost:8080/api/album-artwork/${albumId}`;
   }
 
   /**
@@ -140,5 +161,9 @@ export class AlbumTracklistComponent {
    */
   onSongDoubleClick(song: Song): void {
     this.songDoubleClick.emit(song);
+  }
+
+  onDragDrop(event: CdkDragDrop<Song[]>): void {
+    this.dragDrop.emit(event);
   }
 }

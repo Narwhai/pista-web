@@ -19,6 +19,7 @@ import {
   type VisibilityState,
   type ColumnOrderState,
 } from '@tanstack/angular-table';
+import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { Song } from '../../../_shared/models/song';
 import { AudioService } from '../../../services/audio';
 import { SongTitleComponent } from '../song-title/song-title';
@@ -32,7 +33,7 @@ export type TracklistColumn = 'cover' | 'album' | 'artist' | 'duration' | 'forma
 @Component({
   selector: 'app-tracklist',
   standalone: true,
-  imports: [SongTitleComponent, FormsModule, LucideAngularModule],
+  imports: [SongTitleComponent, FormsModule, LucideAngularModule, DragDropModule],
   templateUrl: './tracklist.html',
   styleUrl: './tracklist.css'
 })
@@ -44,10 +45,15 @@ export class TracklistComponent {
   showHeader = input(true);
   showTrackNumber = input(true);
   showColumnMenu = input(true);
+  dragDropEnabled = input(false);
+  dragDropData = input<Song[]>([]);
+  disableSorting = input(false);
+  useRowIndexForTrackNumber = input(false);
 
   readonly songClick = output<Song>();
   readonly songDoubleClick = output<Song>();
   readonly columnsChange = output<TracklistColumn[]>();
+  readonly dragDrop = output<CdkDragDrop<Song[]>>();
 
   audio = inject(AudioService);
   private router = inject(Router);
@@ -64,6 +70,7 @@ export class TracklistComponent {
   });
 
   private columnDefs = computed(() => this.buildColumnDefs());
+  private preferredColumnOrder = computed(() => this.getPreferredColumnOrder());
 
   // Get initial visibility state for all columns
   private getInitialColumnVisibility(): VisibilityState {
@@ -163,6 +170,8 @@ export class TracklistComponent {
         duration: columns.includes('duration'),
         format: columns.includes('format'),
       }));
+
+      this.columnOrder.set(this.preferredColumnOrder());
     });
 
     effect(() => {
@@ -225,9 +234,9 @@ export class TracklistComponent {
         id: 'trackNumber',
         header: '#',
         size: 40,
-        enableSorting: true,
+        enableSorting: !this.disableSorting(),
         enableResizing: false,
-        accessorFn: (row) => row.track_number,
+        accessorFn: (row, index) => this.useRowIndexForTrackNumber() ? index + 1 : row.track_number,
       });
     }
 
@@ -249,7 +258,7 @@ export class TracklistComponent {
       header: 'Title',
       size: 300,
       minSize: 150,
-      enableSorting: true,
+      enableSorting: !this.disableSorting(),
       enableResizing: true,
       accessorFn: (row) => row.title,
     });
@@ -261,7 +270,7 @@ export class TracklistComponent {
         header: 'Album',
         size: 200,
         minSize: 100,
-        enableSorting: true,
+        enableSorting: !this.disableSorting(),
         enableResizing: true,
         accessorFn: (row) => row.album,
       });
@@ -274,7 +283,7 @@ export class TracklistComponent {
         header: 'Length',
         size: 70,
         minSize: 60,
-        enableSorting: true,
+        enableSorting: !this.disableSorting(),
         enableResizing: true,
         accessorFn: (row) => row.duration,
       });
@@ -287,7 +296,7 @@ export class TracklistComponent {
         header: 'Format',
         size: 70,
         minSize: 60,
-        enableSorting: true,
+        enableSorting: !this.disableSorting(),
         enableResizing: true,
         accessorFn: (row) => this.getFileFormat(row.path),
       });
@@ -408,7 +417,11 @@ export class TracklistComponent {
         const next = typeof updater === 'function' ? (updater as Function)(current) : updater;
         this.columnOrder.set(next);
       },
-      enableMultiSort: true,
+      initialState: {
+        columnOrder: this.preferredColumnOrder(),
+      },
+      enableMultiSort: !this.disableSorting(),
+      enableSorting: !this.disableSorting(),
       enableColumnResizing: true,
       enableColumnOrdering: true,
       columnResizeMode: 'onChange',
@@ -464,6 +477,10 @@ export class TracklistComponent {
     this.songClick.emit(song);
   }
 
+  onDrop(event: CdkDragDrop<Song[]>): void {
+    this.dragDrop.emit(event);
+  }
+
   onRowDoubleClick(song: Song): void {
     this.songDoubleClick.emit(song);
   }
@@ -517,6 +534,29 @@ export class TracklistComponent {
   private mapVisibilityToColumns(visibility: VisibilityState): TracklistColumn[] {
     const available = this.getAvailableColumns().map(column => column.id) as TracklistColumn[];
     return available.filter(column => visibility[column] !== false);
+  }
+
+  private getPreferredColumnOrder(): ColumnOrderState {
+    const columns = this.stableColumns();
+    const order: ColumnOrderState = [];
+
+    if (this.showTrackNumber()) {
+      order.push('trackNumber');
+    }
+
+    if (columns.includes('cover')) order.push('cover');
+
+    order.push('title');
+    if (columns.includes('album')) order.push('album');
+    if (columns.includes('format')) order.push('format');
+    if (columns.includes('producers')) order.push('producers');
+    if (columns.includes('engineers')) order.push('engineers');
+    if (columns.includes('composers')) order.push('composers');
+    if (columns.includes('lyricists')) order.push('lyricists');
+    if (columns.includes('roles')) order.push('roles');
+    if (columns.includes('duration')) order.push('duration');
+
+    return order;
   }
 
   isRoleColumn(columnId: string): boolean {

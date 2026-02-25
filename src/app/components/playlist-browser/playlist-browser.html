@@ -33,8 +33,17 @@
           <div class="card bg-base-100 hover:bg-base-50 transition-all cursor-pointer" (click)="openPlaylist(playlist)">
             <div class="grid grid-cols-2 grid-rows-2 gap-1 p-3">
               @for (cell of [0,1,2,3]; track cell) {
-                <div class="aspect-square bg-base-200 rounded flex items-center justify-center text-xs text-base-content/40">
-                  <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                <div class="aspect-square bg-base-200 rounded flex items-center justify-center text-xs text-base-content/40 overflow-hidden">
+                  @if (getArtworkUrl(playlist, cell)) {
+                    <img
+                      [src]="getArtworkUrl(playlist, cell)"
+                      (error)="$event.target.style.display='none'"
+                      class="w-full h-full object-cover"
+                      alt=""
+                    />
+                  } @else {
+                    <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                  }
                 </div>
               }
             </div>
@@ -54,8 +63,17 @@
             <div class="flex items-center gap-4">
               <div class="w-16 h-16 grid grid-cols-2 grid-rows-2 gap-1">
                 @for (cell of [0,1,2,3]; track cell) {
-                  <div class="bg-base-200 rounded flex items-center justify-center text-xs text-base-content/40">
-                    <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                  <div class="bg-base-200 rounded flex items-center justify-center text-xs text-base-content/40 overflow-hidden">
+                    @if (getArtworkUrl(playlist, cell)) {
+                      <img
+                        [src]="getArtworkUrl(playlist, cell)"
+                        (error)="$event.target.style.display='none'"
+                        class="w-full h-full object-cover"
+                        alt=""
+                      />
+                    } @else {
+                      <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                    }
                   </div>
                 }
               </div>

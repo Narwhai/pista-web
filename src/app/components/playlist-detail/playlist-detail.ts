@@ -1,6 +1,6 @@
 import { Component, effect, inject, input, signal, computed, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
-import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { LucideAngularModule } from 'lucide-angular';
 
 import { PlaylistsService } from '../../services/playlists';
@@ -8,11 +8,12 @@ import { Playlist } from '../../_shared/models/playlist';
 import { Song } from '../../_shared/models/song';
 import { AudioService } from '../../services/audio';
 import { LibraryService } from '../../services/library';
+import { AlbumTracklistComponent } from '../shared/album-tracklist/album-tracklist';
 
 @Component({
   selector: 'app-playlist-detail',
   standalone: true,
-  imports: [LucideAngularModule, DragDropModule],
+  imports: [LucideAngularModule, AlbumTracklistComponent],
   templateUrl: './playlist-detail.html',
   styleUrl: './playlist-detail.css'
 })
@@ -70,6 +71,12 @@ export class PlaylistDetailComponent {
     const songs = this.songs();
     if (songs.length === 0) return;
     this.audio.playSong(songs[0], songs);
+  }
+
+  playSong(song: Song): void {
+    const songs = this.songs();
+    if (!song || songs.length === 0) return;
+    this.audio.playSong(song, songs);
   }
 
   formatDuration(seconds: number): string {

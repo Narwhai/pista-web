@@ -2,14 +2,37 @@
   <!-- Album Header -->
   <div class="flex items-center gap-4 mb-4 pb-4 border-b border-base-300">
     <!-- Album Cover -->
-    <img
-      [src]="getArtworkUrl()"
-      (error)="$event.target.style.display='none'"
-      [class]="artworkSizeClass()"
-      class="object-cover rounded flex-shrink-0 cursor-pointer"
-      alt=""
-      (click)="onAlbumClick()"
-    />
+    @if (artworkMode() === 'grid') {
+      <div
+        class="grid grid-cols-2 grid-rows-2 gap-1 cursor-pointer"
+        [class]="artworkSizeClass()"
+        (click)="onAlbumClick()"
+      >
+        @for (cell of [0, 1, 2, 3]; track cell) {
+          <div class="bg-base-200 rounded overflow-hidden flex items-center justify-center">
+            @if (coverGridUrls()[cell]) {
+              <img
+                [src]="coverGridUrls()[cell]"
+                (error)="$event.target.style.display='none'"
+                class="w-full h-full object-cover"
+                alt=""
+              />
+            } @else {
+              <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <img
+        [src]="getArtworkUrl()"
+        (error)="$event.target.style.display='none'"
+        [class]="artworkSizeClass()"
+        class="object-cover rounded flex-shrink-0 cursor-pointer"
+        alt=""
+        (click)="onAlbumClick()"
+      />
+    }
 
 
     <!-- Album Info -->
@@ -35,7 +58,9 @@
           <span>{{ resolvedYear() }}</span>
         }
         @if (showTrackCount() && trackCount() > 0) {
-          <span class="text-base-content/50">•</span>
+          @if (resolvedYear()) {
+            <span class="text-base-content/50">•</span>
+          }
           <span>{{ trackCount() }} tracks</span>
         }
         @if (showDuration() && totalDuration() > 0) {
@@ -47,7 +72,7 @@
       @if (showPlayButton() && resolvedSongs().length > 0) {
           <button class="btn btn-sm btn-primary mt-4 px-8" (click)="onPlayClick($event)">
           <lucide-icon name="play" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
-          Play Album
+          {{ playLabel() }}
         </button>
       }
     </div>
@@ -59,6 +84,11 @@
     [songs]="resolvedSongs()"
     [columns]="columns()"
     [showHeader]="showHeader()"
+    [dragDropEnabled]="dragDropEnabled()"
+    [dragDropData]="dragDropData()"
+    [disableSorting]="disableSorting()"
+    [useRowIndexForTrackNumber]="useRowIndexForTrackNumber()"
+    (dragDrop)="onDragDrop($event)"
     (songDoubleClick)="onSongDoubleClick($event)"
   />
 </div>

@@ -64,9 +64,9 @@ export class PlaylistBrowserComponent {
   }
 
   getArtworkUrl(playlist: PlaylistSummary, index: number): string {
-    // Placeholder: use playlist id to grab album artwork from first items when available.
-    // For now return empty string to show placeholder.
-    return '';
+    const albumId = playlist.cover_album_ids?.[index];
+    if (!albumId) return '';
+    return `http://localhost:8080/api/album-artwork/${albumId}`;
   }
 
   getLayout(): 'grid' | 'list' {

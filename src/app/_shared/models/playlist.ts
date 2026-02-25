@@ -5,6 +5,7 @@ export interface PlaylistSummary {
   name: string;
   item_count: number;
   duration: number;
+  cover_album_ids: number[];
   created_at: string;
   updated_at: string;
 }
