@@ -37,6 +37,16 @@ export const routes: Routes = [
           import('./components/library-songs/library-songs').then((m) => m.LibrarySongsComponent)
       },
       {
+        path: 'playlists',
+        loadComponent: () =>
+          import('./components/playlist-browser/playlist-browser').then((m) => m.PlaylistBrowserComponent)
+      },
+      {
+        path: 'playlist/:id',
+        loadComponent: () =>
+          import('./components/playlist-detail/playlist-detail').then((m) => m.PlaylistDetailComponent)
+      },
+      {
         path: '',
         redirectTo: 'albums',
         pathMatch: 'full'

@@ -26,6 +26,10 @@ import {
   CassetteTape,
   ListMusic,
   BoomBox,
+  Plus,
+  Undo,
+  X,
+  ChevronRight,
 } from 'lucide-angular';
 
 import { routes } from './app.routes';
@@ -60,6 +64,10 @@ export const appConfig: ApplicationConfig = {
         Info,
         ArrowUpDown,
         ArrowLeft,
+        Plus,
+        Undo,
+        X,
+        ChevronRight,
       })
     ),
   ]

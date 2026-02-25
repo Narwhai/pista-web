@@ -1,0 +1,26 @@
+.playlist-detail {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 6rem);
+}
+
+.playlist-scroll {
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.playlist-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start ;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--color-base-300) 60%, transparent);
+  background: color-mix(in oklab, var(--color-base-100) 80%, transparent);
+}
+
+.playlist-row:hover {
+  background: color-mix(in oklab, var(--color-base-200) 80%, transparent);
+}
+
+.playlist-tracklist {
+  min-height: 120px;
+}

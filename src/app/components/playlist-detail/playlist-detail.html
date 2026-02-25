@@ -1,0 +1,154 @@
+<div class="playlist-detail flex flex-col gap-6 p-6 h-full min-h-0">
+  @if (loading()) {
+    <div class="text-base-content/60">Loading playlist...</div>
+  } @else if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  } @else if (playlist()) {
+    <div class="flex items-start justify-between gap-6">
+      <div>
+        <button class="btn btn-ghost btn-sm" (click)="goBack()">
+          <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+          Back to Playlists
+        </button>
+        <h1 class="text-3xl font-semibold mt-2">{{ playlist()?.name }}</h1>
+        <div class="text-sm text-base-content/60 mt-1">
+          {{ playlist()?.item_count }} tracks • {{ formatDuration(playlistDuration()) }}
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="btn btn-primary btn-sm" (click)="playPlaylist()">
+          <lucide-icon name="play" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+          Play
+        </button>
+        <button class="btn btn-outline btn-sm" (click)="toggleQuickAdd()">
+          {{ quickAddMode() ? 'Exit Quick Add' : 'Quick Add' }}
+        </button>
+        <button class="btn btn-ghost btn-sm" (click)="undo()">
+          <lucide-icon name="undo" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+          Undo
+        </button>
+      </div>
+    </div>
+
+    @if (!quickAddMode()) {
+      <div class="card bg-base-100 p-4">
+        <div
+          class="playlist-tracklist"
+          cdkDropList
+          [cdkDropListData]="songs()"
+          (cdkDropListDropped)="drop($event)"
+        >
+          <div class="text-sm text-base-content/60 mb-2">Drag to reorder tracks</div>
+          <div class="flex flex-col gap-2">
+            @for (item of playlist()?.items || []; track item.song.id) {
+              <div class="playlist-row" cdkDrag>
+                <div class="flex items-center gap-3">
+                  <span class="text-xs text-base-content/50 w-6 text-right">{{ item.position }}</span>
+                  <img
+                    [src]="'http://localhost:8080/api/album-artwork/' + item.song.album_id"
+                    (error)="$event.target.style.display='none'"
+                    class="w-10 h-10 object-cover rounded"
+                    alt=""
+                  />
+                  <div>
+                    <div class="font-medium">{{ item.song.title }}</div>
+                    <div class="text-xs text-base-content/60">
+                      {{ formatArtists(item.song.primary_artists) }} • {{ item.song.album }}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 ms-auto me-2">
+                  <span class="text-xs text-base-content/50">{{ formatDuration(item.song.duration) }}</span>
+                  <button class="btn btn-ghost btn-xs" (click)="removeSong(item.song)">
+                    <lucide-icon name="x" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+          @if (songs().length === 0) {
+            <div class="text-center text-base-content/50 py-6">No songs in this playlist.</div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card bg-base-100 p-4 flex flex-col">
+          <h2 class="text-lg font-semibold mb-2">Playlist Tracks</h2>
+          <div class="flex flex-col gap-2 playlist-scroll">
+            @for (item of playlist()?.items || []; track item.song.id) {
+              <div class="playlist-row">
+                <div class="flex items-center">
+                  <span class="text-xs text-base-content/50 text-left me-2">{{ item.position }}</span>
+                  <img
+                    [src]="'http://localhost:8080/api/album-artwork/' + item.song.album_id"
+                    (error)="$event.target.style.display='none'"
+                    class="w-10 h-10 object-cover me-2"
+                    alt=""
+                  />
+                  <div>
+                    <div class="font-medium">{{ item.song.title }}</div>
+                    <div class="text-xs text-base-content/60">
+                      {{ formatArtists(item.song.primary_artists) }} • {{ item.song.album }}
+                    </div>
+                  </div>
+                </div>
+                <div class="ms-auto me-2">
+                  <div class="text-xs text-base-content/60">
+                    {{ formatDuration(item.song.duration) }}
+                  </div>
+                </div>
+                <button class="btn btn-ghost btn-xs" (click)="removeSong(item.song)">
+                  <lucide-icon name="x" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                </button>
+              </div>
+            }
+            @if (songs().length === 0) {
+              <div class="text-center text-base-content/50 py-6">No songs in this playlist.</div>
+            }
+          </div>
+        </div>
+        <div class="card bg-base-100 p-4 flex flex-col">
+          <h2 class="text-lg font-semibold mb-2">Add Songs</h2>
+          <div class="mb-3">
+            <input
+              type="text"
+              placeholder="Search songs..."
+              class="input input-bordered input-sm w-full"
+              [value]="filter()"
+              (input)="onFilterChange($any($event.target).value)"
+            />
+          </div>
+          <div class="flex flex-col gap-2 playlist-scroll">
+            @for (song of quickAddResults(); track song.id) {
+              <div class="playlist-row">
+                <div class="me-2">
+                  <img
+                    [src]="'http://localhost:8080/api/album-artwork/' + song.album_id"
+                    (error)="$event.target.style.display='none'"
+                    class="w-10 h-10 object-cover"
+                    alt=""
+                  />
+                </div>
+                <div>
+                  <div class="font-medium">{{ song.title }}</div>
+                  <div class="text-xs text-base-content/60">
+                    {{ formatArtists(song.primary_artists) }} • {{ song.album }}
+                  </div>
+                </div>
+                <div class="ms-auto me-2">
+                  <div class="text-xs text-base-content/60">
+                    {{ formatDuration(song.duration) }}
+                  </div>
+                </div>
+                <button class="btn btn-ghost btn-xs" (click)="addSong(song)">
+                  <lucide-icon name="plus" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  }
+</div>

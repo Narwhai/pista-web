@@ -1,7 +1,7 @@
 import { Injectable, signal, computed, Signal, effect } from '@angular/core';
 
 // View levels determine available grouping/sorting options
-export type ViewLevel = 'album' | 'song';
+export type ViewLevel = 'album' | 'song' | 'playlist';
 
 // View layout modes for album lists
 export type ViewLayout = 'grid' | 'list';
@@ -48,6 +48,14 @@ const DEFAULT_SONG_CONFIG: ViewConfig = {
   groupBy: 'none',
   sortBy: 'title',
   sortDirection: 'asc'
+};
+
+const DEFAULT_PLAYLIST_CONFIG: ViewConfig = {
+  level: 'playlist',
+  groupBy: 'none',
+  sortBy: 'title',
+  sortDirection: 'asc',
+  layout: 'grid'
 };
 
 // Available options per level
@@ -199,20 +207,32 @@ export class ViewConfigService {
   private normalizeGroupBy(value: string | undefined, level: ViewLevel, fallback: string): string {
     if (!value) return fallback;
     const normalized = value === 'album_artist' ? 'artist' : value;
-    const options = (level === 'album' ? ALBUM_GROUP_BY_OPTIONS : SONG_GROUP_BY_OPTIONS) as readonly string[];
+    const options: string[] = level === 'album'
+      ? [...ALBUM_GROUP_BY_OPTIONS]
+      : level === 'song'
+        ? [...SONG_GROUP_BY_OPTIONS]
+        : ['none'];
     return options.includes(normalized) ? normalized : fallback;
   }
 
   private normalizeSortBy(value: string | undefined, level: ViewLevel, fallback: string): string {
     if (!value) return fallback;
     const normalized = value === 'album_artist' ? 'artist' : value;
-    const options = (level === 'album' ? ALBUM_SORT_BY_OPTIONS : SONG_SORT_BY_OPTIONS) as readonly string[];
+    const options: string[] = level === 'album'
+      ? [...ALBUM_SORT_BY_OPTIONS]
+      : level === 'song'
+        ? [...SONG_SORT_BY_OPTIONS]
+        : ['title'];
     return options.includes(normalized) ? normalized : fallback;
   }
 
   private normalizeConfig(raw: Partial<ViewConfig>): ViewConfig {
-    const level: ViewLevel = raw.level === 'song' || raw.level === 'album' ? raw.level : 'album';
-    const defaults = level === 'album' ? DEFAULT_ALBUM_CONFIG : DEFAULT_SONG_CONFIG;
+    const level: ViewLevel = raw.level === 'song' || raw.level === 'album' || raw.level === 'playlist' ? raw.level : 'album';
+    const defaults = level === 'album'
+      ? DEFAULT_ALBUM_CONFIG
+      : level === 'song'
+        ? DEFAULT_SONG_CONFIG
+        : DEFAULT_PLAYLIST_CONFIG;
     const layout = raw.layout === 'list' || raw.layout === 'grid' ? raw.layout : defaults.layout;
     return {
       level,
@@ -268,8 +288,12 @@ export class ViewConfigService {
   // Update config
   setLevel(viewId: string, level: ViewLevel): void {
     const signal = this.getConfigSignal(viewId);
-    const defaults = level === 'album' ? DEFAULT_ALBUM_CONFIG : DEFAULT_SONG_CONFIG;
-    
+    const defaults = level === 'album'
+      ? DEFAULT_ALBUM_CONFIG
+      : level === 'song'
+        ? DEFAULT_SONG_CONFIG
+        : DEFAULT_PLAYLIST_CONFIG;
+
     // Update level and reset groupBy/sortBy to appropriate defaults
     const newConfig: ViewConfig = {
       level,
@@ -333,7 +357,11 @@ export class ViewConfigService {
 
   // Reset config to defaults
   resetConfig(viewId: string, level: ViewLevel = 'album'): void {
-    const defaults = level === 'album' ? DEFAULT_ALBUM_CONFIG : DEFAULT_SONG_CONFIG;
+    const defaults = level === 'album'
+      ? DEFAULT_ALBUM_CONFIG
+      : level === 'song'
+        ? DEFAULT_SONG_CONFIG
+        : DEFAULT_PLAYLIST_CONFIG;
     const signal = this.getConfigSignal(viewId);
     signal.set({ ...defaults });
     this.saveToStorage(viewId, { ...defaults });
@@ -348,12 +376,20 @@ export class ViewConfigService {
 
   // Get available groupBy options for a level
   getGroupByOptions(level: ViewLevel): string[] {
-    return level === 'album' ? ALBUM_GROUP_BY_OPTIONS : SONG_GROUP_BY_OPTIONS;
+    return level === 'album'
+      ? ALBUM_GROUP_BY_OPTIONS
+      : level === 'song'
+        ? SONG_GROUP_BY_OPTIONS
+        : ['none'];
   }
 
   // Get available sortBy options for a level
   getSortByOptions(level: ViewLevel): string[] {
-    return level === 'album' ? ALBUM_SORT_BY_OPTIONS : SONG_SORT_BY_OPTIONS;
+    return level === 'album'
+      ? ALBUM_SORT_BY_OPTIONS
+      : level === 'song'
+        ? SONG_SORT_BY_OPTIONS
+        : ['title'];
   }
 
   // Legacy methods for backward compatibility
