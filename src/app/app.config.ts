@@ -30,6 +30,8 @@ import {
   Undo,
   X,
   ChevronRight,
+  Pencil,
+  Check,
 } from 'lucide-angular';
 
 import { routes } from './app.routes';
@@ -68,6 +70,8 @@ export const appConfig: ApplicationConfig = {
         Undo,
         X,
         ChevronRight,
+        Pencil,
+        Check,
       })
     ),
   ]

@@ -1,6 +1,6 @@
 <div class="card bg-base-200 p-6">
   <!-- Album Header -->
-  <div class="flex items-center gap-4 mb-4 pb-4 border-b border-base-300">
+  <div class="flex items-start gap-4 mb-4 pb-4 border-b border-base-300">
     <!-- Album Cover -->
     @if (artworkMode() === 'grid') {
       <div
@@ -48,9 +48,51 @@
       </div>
 
       <!-- Album name -->
-      <h3 class="text-lg font-bold truncate cursor-pointer hover:text-primary" (click)="onAlbumClick()">
-        {{ resolvedAlbumName() }}
-      </h3>
+      @if (resolvedEditContext() === 'playlist') {
+        @if (isEditingName()) {
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              class="input input-bordered input-sm w-50"
+              [value]="editNameDraft()"
+              (input)="onEditNameInput($any($event.target).value)"
+            />
+            <button
+              class="btn btn-ghost btn-sm btn-square tooltip"
+              data-tip="Save"
+              type="button"
+              (click)="saveEditName()"
+              aria-label="Save">
+                <lucide-icon name="check" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+            </button>
+            <button
+              class="btn btn-ghost btn-sm btn-square tooltip"
+              data-tip="Cancel"
+              type="button"
+              (click)="cancelInlineEdit()"
+              aria-label="Cancel">
+                <lucide-icon name="x" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+            </button>
+          </div>
+        } @else {
+          <div class="flex items-center gap-2">
+            <h3 class="text-lg font-bold truncate">{{ resolvedAlbumName() }}</h3>
+            <button
+              class="btn btn-ghost btn-sm btn-square tooltip"
+              data-tip="Edit playlist name"
+              type="button"
+              (click)="startInlineEdit()"
+              aria-label="Edit playlist name"
+            >
+              <lucide-icon name="pencil" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+            </button>
+          </div>
+        }
+      } @else {
+        <h3 class="text-lg font-bold truncate cursor-pointer hover:text-primary" (click)="onAlbumClick()">
+          {{ resolvedAlbumName() }}
+        </h3>
+      }
 
       <!-- Album details -->
       <div class="flex items-center gap-2 text-sm text-base-content/70 mt-1">
@@ -77,7 +119,38 @@
       }
     </div>
 
+    @if (showEditButton() && resolvedEditContext() !== 'playlist') {
+      <button
+        class="btn btn-ghost btn-sm btn-square ml-auto"
+        type="button"
+        (click)="openEditModal()"
+        [attr.aria-label]="editTitle()"
+      >
+        <lucide-icon name="pencil" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+      </button>
+    }
   </div>
+
+  @if (showEditButton() && resolvedEditContext() !== 'playlist') {
+    <dialog class="modal" [id]="editDialogId()">
+      <div class="modal-box">
+        <h3 class="font-bold text-lg">{{ editTitle() }}</h3>
+        @if (editModalContent()) {
+          <div class="py-4" [innerHTML]="editModalContent()"></div>
+        } @else {
+          <p class="py-4">{{ editDescription() }}</p>
+        }
+        <div class="modal-action">
+          <form method="dialog" class="mr-auto">
+            <button class="btn">Close</button>
+          </form>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button>close</button>
+      </form>
+    </dialog>
+  }
 
   <!-- Tracklist -->
   <app-tracklist

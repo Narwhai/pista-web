@@ -111,6 +111,13 @@ export class PlaylistDetailComponent {
     this.playlist.set(updated);
   }
 
+  async renamePlaylist(name: string): Promise<void> {
+    const playlist = this.playlist();
+    if (!playlist) return;
+    const updated = await this.playlistsService.renamePlaylist(playlist.id, name);
+    this.playlist.set(updated);
+  }
+
   async undo(): Promise<void> {
     const playlist = this.playlist();
     if (!playlist) return;

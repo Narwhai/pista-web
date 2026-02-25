@@ -1,4 +1,4 @@
-import { Component, inject, computed, input, output } from '@angular/core';
+import { Component, inject, computed, input, output, signal, effect } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
@@ -47,6 +47,11 @@ export class AlbumTracklistComponent {
   readonly showPlayButton = input(true);
   readonly playLabel = input('Play Album');
   readonly navigateOnClick = input(true);
+  readonly editLabel = input('');
+  readonly editContext = input<'auto' | 'album' | 'playlist'>('auto');
+  readonly showEditButton = input(true);
+  readonly editModalContent = input<string | null>(null);
+  readonly editName = input<string | null>(null);
 
   // Outputs
   readonly albumClick = output<Album | {
@@ -57,14 +62,41 @@ export class AlbumTracklistComponent {
   readonly playAlbum = output<Song[]>();
   readonly songDoubleClick = output<Song>();
   readonly dragDrop = output<CdkDragDrop<Song[]>>();
+  readonly editNameSave = output<string>();
 
   private router = inject(Router);
+
+  editDialogId = computed(() => {
+    const suffix = this.album()?.id ?? this.albumId() ?? this.albumName() ?? 'default';
+    return `album-tracklist-edit-${suffix}`.replace(/\s+/g, '-').toLowerCase();
+  });
 
   // Expose utility to template
   formatArtistNames = formatArtistNames;
 
   // Computed properties that work with either Album object or individual props
   readonly resolvedAlbumId = computed(() => this.album()?.id ?? this.albumId());
+
+  readonly resolvedEditContext = computed(() => {
+    const context = this.editContext();
+    if (context !== 'auto') return context;
+    return this.album() || this.albumId() ? 'album' : 'playlist';
+  });
+
+  readonly editTitle = computed(() => {
+    const label = this.editLabel().trim();
+    if (label) return label;
+    return this.resolvedEditContext() === 'playlist' ? 'Edit Playlist' : 'Edit Album';
+  });
+
+  readonly editDescription = computed(() => {
+    return this.resolvedEditContext() === 'playlist'
+      ? 'Update playlist details and manage tracks.'
+      : 'Update album metadata and track information.';
+  });
+
+  editNameDraft = signal('');
+  isEditingName = signal(false);
 
   readonly resolvedAlbumName = computed(() => this.album()?.name ?? this.albumName() ?? 'Unknown Album');
 
@@ -165,5 +197,43 @@ export class AlbumTracklistComponent {
 
   onDragDrop(event: CdkDragDrop<Song[]>): void {
     this.dragDrop.emit(event);
+  }
+
+  openEditModal(): void {
+    const dialog = document.getElementById(this.editDialogId()) as HTMLDialogElement | null;
+    dialog?.showModal();
+  }
+
+  closeEditModal(): void {
+    const dialog = document.getElementById(this.editDialogId()) as HTMLDialogElement | null;
+    dialog?.close();
+  }
+
+  startInlineEdit(): void {
+    this.isEditingName.set(true);
+  }
+
+  cancelInlineEdit(): void {
+    const name = this.editName() ?? this.resolvedAlbumName();
+    this.editNameDraft.set(name);
+    this.isEditingName.set(false);
+  }
+
+  onEditNameInput(value: string): void {
+    this.editNameDraft.set(value);
+  }
+
+  saveEditName(): void {
+    const name = this.editNameDraft().trim();
+    if (!name) return;
+    this.editNameSave.emit(name);
+    this.isEditingName.set(false);
+  }
+
+  constructor() {
+    effect(() => {
+      const name = this.editName() ?? this.resolvedAlbumName();
+      this.editNameDraft.set(name);
+    });
   }
 }
