@@ -139,15 +139,17 @@ export class DataTableComponent {
 
       // Sort artist groups based on groupSortBy configuration
       const groupSortBy = this.config.groupSortBy();
+      const groupSortDirection = this.config.groupSortDirection();
+      const directionMultiplier = groupSortDirection === 'desc' ? -1 : 1;
       artistGroups.sort((a, b) => {
         const valueA = this.getGroupSortValue(a, groupSortBy);
         const valueB = this.getGroupSortValue(b, groupSortBy);
 
         if (typeof valueA === 'string' && typeof valueB === 'string') {
-          return valueA.localeCompare(valueB);
+          return valueA.localeCompare(valueB) * directionMultiplier;
         }
         // For numeric values (year, track_count)
-        return (valueA as number) - (valueB as number);
+        return ((valueA as number) - (valueB as number)) * directionMultiplier;
       });
 
       return artistGroups;
@@ -252,11 +254,13 @@ export class DataTableComponent {
         });
       });
 
-      // Sort years descending (newest first)
+      // Sort years based on group sort direction
+      const groupSortDirection = this.config.groupSortDirection();
+      const directionMultiplier = groupSortDirection === 'desc' ? -1 : 1;
       yearGroups.sort((a, b) => {
         if (a.name === 'Unknown Year') return 1; // Put unknown at the end
         if (b.name === 'Unknown Year') return -1;
-        return Number(b.name) - Number(a.name);
+        return (Number(a.name) - Number(b.name)) * directionMultiplier;
       });
 
       return yearGroups;
@@ -314,6 +318,8 @@ export class DataTableComponent {
 
     const songGroups: SongGroup[] = [];
     const groupSortBy = this.config.groupSortBy();
+    const groupSortDirection = this.config.groupSortDirection();
+    const directionMultiplier = groupSortDirection === 'desc' ? -1 : 1;
 
     groupsMap.forEach((groupSongs, key) => {
       const sortedSongs = this.getSortedSongs(groupSongs);
@@ -346,9 +352,9 @@ export class DataTableComponent {
       const valueB = this.getSongGroupSortValue(b, groupSortBy, groupBy);
 
       if (typeof valueA === 'string' && typeof valueB === 'string') {
-        return valueA.localeCompare(valueB);
+        return valueA.localeCompare(valueB) * directionMultiplier;
       }
-      return (valueA as number) - (valueB as number);
+      return ((valueA as number) - (valueB as number)) * directionMultiplier;
     });
 
     return songGroups;

@@ -63,33 +63,35 @@ export class LibraryAlbumsComponent {
   private buildAlbums(songs: Song[]): Album[] {
     if (!songs || songs.length === 0) return [];
 
-    const albumMap = new Map<number, Song[]>();
+    const albumMap = new Map<number, Album>();
 
     songs.forEach((song) => {
-      if (!albumMap.has(song.album_id)) {
-        albumMap.set(song.album_id, []);
+      let album = albumMap.get(song.album_id);
+
+      if (!album) {
+        album = {
+          id: song.album_id,
+          name: song.album || 'Unknown Album',
+          artists: song.primary_artists || [],
+          year: song.year || 0,
+          genre: song.genre,
+          release_type: song.release_type,
+          track_count: 0,
+          duration: 0,
+          songs: [],
+        };
+        albumMap.set(song.album_id, album);
       }
-      albumMap.get(song.album_id)!.push(song);
+
+      album.songs.push(song);
+      album.duration = (album.duration || 0) + (song.duration || 0);
     });
 
-    const albums: Album[] = [];
+    const albums = Array.from(albumMap.values());
 
-    albumMap.forEach((albumSongs, albumId) => {
-      const sortedSongs = [...albumSongs].sort((a, b) => a.track_number - b.track_number);
-      const firstSong = sortedSongs[0];
-      const duration = sortedSongs.reduce((total, current) => total + (current.duration || 0), 0);
-
-      albums.push({
-        id: albumId,
-        name: firstSong.album || 'Unknown Album',
-        artists: firstSong.primary_artists || [],
-        year: firstSong.year || 0,
-        genre: firstSong.genre,
-        release_type: firstSong.release_type,
-        track_count: sortedSongs.length,
-        duration,
-        songs: sortedSongs,
-      });
+    albums.forEach((album) => {
+      album.songs.sort((a, b) => a.track_number - b.track_number);
+      album.track_count = album.songs.length;
     });
 
     return albums;
@@ -98,8 +100,8 @@ export class LibraryAlbumsComponent {
   private groupAlbums(albums: Album[], config: ViewConfig): AlbumGroup[] {
     if (!albums || albums.length === 0) return [];
 
-    const { groupBy, sortBy, sortDirection } = config;
-    const multiplier = sortDirection === 'desc' ? -1 : 1;
+    const { groupBy, sortBy, sortDirection, groupSortDirection } = config;
+    const groupMultiplier = groupSortDirection === 'desc' ? -1 : 1;
 
     const groupsMap = new Map<string, Album[]>();
 
@@ -129,29 +131,27 @@ export class LibraryAlbumsComponent {
       groupsMap.get(key)!.push(album);
     });
 
-    const groups: AlbumGroup[] = [];
-
-    groupsMap.forEach((groupAlbums, key) => {
+    const groups = Array.from(groupsMap, ([key, groupAlbums]) => {
       const sortedAlbums = this.sortAlbums(groupAlbums, sortBy, sortDirection);
       let name = key;
       if (groupBy === 'year') {
         name = key === '0' ? 'Unknown Year' : key;
       }
 
-      groups.push({
+      return {
         key,
         name,
         albums: sortedAlbums,
-      });
+      };
     });
 
     groups.sort((a, b) => {
       if (groupBy === 'year') {
         const yearA = a.key === '0' ? 0 : parseInt(a.key, 10);
         const yearB = b.key === '0' ? 0 : parseInt(b.key, 10);
-        return multiplier * (yearA - yearB);
+        return groupMultiplier * (yearA - yearB);
       }
-      return multiplier * a.name.localeCompare(b.name);
+      return groupMultiplier * a.name.localeCompare(b.name);
     });
 
     return groups;

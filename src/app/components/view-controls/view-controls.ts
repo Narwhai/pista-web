@@ -40,6 +40,7 @@ export class ViewControlsComponent {
   groupByChange = output<string>();
   sortByChange = output<string>();
   sortDirectionChange = output<'asc' | 'desc'>();
+  groupSortDirectionChange = output<'asc' | 'desc'>();
   layoutChange = output<ViewLayout>();
 
   // Internal state signal for this view instance
@@ -140,11 +141,25 @@ export class ViewControlsComponent {
     this.sortByChange.emit(value);
   }
 
+  protected onSortByValueChange(value: string): void {
+    const viewId = this.viewId();
+    this.configService.setSortBy(viewId, value);
+    this.sortByChange.emit(value);
+  }
+
   protected onSortDirectionChange(event: Event): void {
     const select = event.target as HTMLSelectElement;
     const value = select.value as 'asc' | 'desc';
     const viewId = this.viewId();
     this.configService.setSortDirection(viewId, value);
     this.sortDirectionChange.emit(value);
+  }
+
+  protected onGroupSortToggle(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const value = input.checked ? 'asc' : 'desc';
+    const viewId = this.viewId();
+    this.configService.setGroupSortDirection(viewId, value);
+    this.groupSortDirectionChange.emit(value);
   }
 }

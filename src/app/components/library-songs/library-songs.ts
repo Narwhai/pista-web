@@ -73,8 +73,8 @@ export class LibrarySongsComponent {
       return [];
     }
 
-    const { groupBy, sortBy, sortDirection } = config;
-    const multiplier = sortDirection === 'desc' ? -1 : 1;
+    const { groupBy, sortBy, sortDirection, groupSortDirection } = config;
+    const groupMultiplier = groupSortDirection === 'desc' ? -1 : 1;
 
     const groups = this.groupSongs(songs, groupBy, sortBy, sortDirection);
 
@@ -103,7 +103,7 @@ export class LibrarySongsComponent {
         default:
           comparison = a.name.localeCompare(b.name);
       }
-      return multiplier * comparison;
+      return groupMultiplier * comparison;
     });
 
     return groups;

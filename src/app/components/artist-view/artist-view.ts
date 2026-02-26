@@ -127,8 +127,9 @@ export class ArtistViewComponent {
   private getAlbumGroupsForSection(songs: Song[], config: ViewConfig): AlbumGroupHeader[] {
     if (!songs || songs.length === 0) return [];
 
-    const { groupBy, sortBy, sortDirection } = config;
+    const { groupBy, sortBy, sortDirection, groupSortDirection } = config;
     const multiplier = sortDirection === 'desc' ? -1 : 1;
+    const groupMultiplier = groupSortDirection === 'desc' ? -1 : 1;
 
     // Group songs by album first
     const albumMap = new Map<number, Song[]>();
@@ -247,9 +248,9 @@ export class ArtistViewComponent {
       if (groupBy === 'year') {
         const yearA = a.key === '0' ? 0 : parseInt(a.key, 10);
         const yearB = b.key === '0' ? 0 : parseInt(b.key, 10);
-        return multiplier * (yearA - yearB);
+        return groupMultiplier * (yearA - yearB);
       }
-      return multiplier * a.name.localeCompare(b.name);
+      return groupMultiplier * a.name.localeCompare(b.name);
     });
 
     return result;
@@ -349,8 +350,9 @@ export class ArtistViewComponent {
       return [];
     }
 
-    const { groupBy, sortBy, sortDirection } = config;
+    const { groupBy, sortBy, sortDirection, groupSortDirection } = config;
     const multiplier = sortDirection === 'desc' ? -1 : 1;
+    const groupMultiplier = groupSortDirection === 'desc' ? -1 : 1;
 
     // Group songs
     const groups = this.groupSongs(songs, groupBy);
@@ -387,7 +389,7 @@ export class ArtistViewComponent {
         default:
           comparison = a.name.localeCompare(b.name);
       }
-      return multiplier * comparison;
+      return groupMultiplier * comparison;
     });
 
     return groups;

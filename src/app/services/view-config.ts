@@ -38,6 +38,7 @@ export type ViewMode = 'table' | 'album';
 export interface ViewConfig {
   level: ViewLevel;
   groupBy: string;
+  groupSortDirection: 'asc' | 'desc';
   sortBy: string;
   sortDirection: 'asc' | 'desc';
   layout?: ViewLayout;
@@ -48,6 +49,7 @@ export interface ViewConfig {
 const DEFAULT_ALBUM_CONFIG: ViewConfig = {
   level: 'album',
   groupBy: 'artist',
+  groupSortDirection: 'asc',
   sortBy: 'artist',
   sortDirection: 'asc',
   layout: 'grid',
@@ -56,6 +58,7 @@ const DEFAULT_ALBUM_CONFIG: ViewConfig = {
 const DEFAULT_SONG_CONFIG: ViewConfig = {
   level: 'song',
   groupBy: 'none',
+  groupSortDirection: 'asc',
   sortBy: 'title',
   sortDirection: 'asc',
 };
@@ -63,6 +66,7 @@ const DEFAULT_SONG_CONFIG: ViewConfig = {
 const DEFAULT_PLAYLIST_CONFIG: ViewConfig = {
   level: 'playlist',
   groupBy: 'none',
+  groupSortDirection: 'asc',
   sortBy: 'title',
   sortDirection: 'asc',
   layout: 'grid',
@@ -145,6 +149,7 @@ export class ViewConfigService {
   lastGroupBy = signal<GroupBy>('album_artist');
   sortBy = signal<SortBy>('album_artist');
   groupSortBy = signal<GroupSortBy>('name');
+  groupSortDirection = signal<'asc' | 'desc'>('asc');
 
   showArtist = signal(true);
   showAlbum = signal(true);
@@ -173,6 +178,11 @@ export class ViewConfigService {
   libraryGroupSortBy = computed<GroupSortBy>(() => {
     const config = this.getConfig('library')();
     return this.mapSortByToGroupSortBy(config.sortBy);
+  });
+
+  libraryGroupSortDirection = computed<'asc' | 'desc'>(() => {
+    const config = this.getConfig('library')();
+    return config.groupSortDirection;
   });
 
   constructor() {
@@ -211,6 +221,11 @@ export class ViewConfigService {
       const groupSortBy = this.mapSortByToGroupSortBy(config.sortBy);
       if (this.groupSortBy() !== groupSortBy) {
         this.groupSortBy.set(groupSortBy);
+      }
+
+      // Map groupSortDirection (for group ordering)
+      if (this.groupSortDirection() !== config.groupSortDirection) {
+        this.groupSortDirection.set(config.groupSortDirection);
       }
     });
   }
@@ -277,6 +292,7 @@ export class ViewConfigService {
     return {
       level,
       groupBy: this.normalizeGroupBy(raw.groupBy, level, defaults.groupBy),
+      groupSortDirection: raw.groupSortDirection === 'desc' ? 'desc' : 'asc',
       sortBy: this.normalizeSortBy(raw.sortBy, level, defaults.sortBy),
       sortDirection: raw.sortDirection === 'desc' ? 'desc' : 'asc',
       layout,
@@ -339,6 +355,7 @@ export class ViewConfigService {
     const newConfig: ViewConfig = {
       level,
       groupBy: defaults.groupBy,
+      groupSortDirection: defaults.groupSortDirection,
       sortBy: defaults.sortBy,
       sortDirection: defaults.sortDirection,
       layout: defaults.layout,
@@ -368,6 +385,14 @@ export class ViewConfigService {
     const signal = this.getConfigSignal(viewId);
     const current = signal();
     const newConfig = { ...current, sortDirection };
+    signal.set(newConfig);
+    this.saveToStorage(viewId, newConfig);
+  }
+
+  setGroupSortDirection(viewId: string, groupSortDirection: 'asc' | 'desc'): void {
+    const signal = this.getConfigSignal(viewId);
+    const current = signal();
+    const newConfig = { ...current, groupSortDirection };
     signal.set(newConfig);
     this.saveToStorage(viewId, newConfig);
   }
@@ -452,6 +477,10 @@ export class ViewConfigService {
 
   setGroupSortBy(sort: GroupSortBy) {
     this.groupSortBy.set(sort);
+  }
+
+  setGroupSortDirectionLegacy(direction: 'asc' | 'desc') {
+    this.groupSortDirection.set(direction);
   }
 
   // Private storage methods
