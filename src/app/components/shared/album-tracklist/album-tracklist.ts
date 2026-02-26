@@ -42,6 +42,7 @@ export class AlbumTracklistComponent {
   // Header configuration
   readonly artworkSize = input<ArtworkSize>('medium');
   readonly artworkMode = input<ArtworkMode>('single');
+  readonly coverImageUrl = input<string | null>(null);
   readonly showTrackCount = input(true);
   readonly showDuration = input(true);
   readonly showPlayButton = input(true);

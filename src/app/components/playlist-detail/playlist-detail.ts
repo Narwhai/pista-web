@@ -67,6 +67,33 @@ export class PlaylistDetailComponent {
 
   playlistDuration = computed(() => this.playlist()?.duration ?? 0);
 
+  coverImageUrl = computed(() => {
+    const playlist = this.playlist();
+    if (!playlist?.has_custom_cover) return null;
+    return `http://localhost:8080/api/playlists/${playlist.id}/cover`;
+  });
+
+  readonly previewBoxSize = 300;
+  showCoverModal = signal(false);
+  coverPreviewUrl = signal<string | null>(null);
+  coverFile = signal<File | null>(null);
+  coverImageWidth = signal(0);
+  coverImageHeight = signal(0);
+  coverDisplayWidth = signal(0);
+  coverDisplayHeight = signal(0);
+  coverCropSize = signal(0);
+  coverCropX = signal(0);
+  coverCropY = signal(0);
+  isCoverDragging = signal(false);
+  isCoverResizing = signal(false);
+  private dragStart = { x: 0, y: 0 };
+  private dragStartOffset = { x: 0, y: 0 };
+  private resizeStartSize = 0;
+  private resizeStartPos = { x: 0, y: 0 };
+
+  coverImageOffsetX = computed(() => (this.previewBoxSize - this.coverDisplayWidth()) / 2);
+  coverImageOffsetY = computed(() => (this.previewBoxSize - this.coverDisplayHeight()) / 2);
+
   async playPlaylist(): Promise<void> {
     const songs = this.songs();
     if (songs.length === 0) return;
@@ -111,11 +138,171 @@ export class PlaylistDetailComponent {
     this.playlist.set(updated);
   }
 
+  async onCoverFileSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) {
+      return;
+    }
+
+    if (this.coverPreviewUrl()) {
+      URL.revokeObjectURL(this.coverPreviewUrl()!);
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    this.coverFile.set(file);
+    this.coverPreviewUrl.set(previewUrl);
+    this.showCoverModal.set(true);
+
+    const imageBitmap = await createImageBitmap(file);
+    const previewSize = this.previewBoxSize;
+    const scale = Math.min(previewSize / imageBitmap.width, previewSize / imageBitmap.height);
+    const displayWidth = imageBitmap.width * scale;
+    const displayHeight = imageBitmap.height * scale;
+    const cropSize = Math.min(displayWidth, displayHeight);
+    const cropX = (displayWidth - cropSize) / 2;
+    const cropY = (displayHeight - cropSize) / 2;
+
+    this.coverImageWidth.set(imageBitmap.width);
+    this.coverImageHeight.set(imageBitmap.height);
+    this.coverDisplayWidth.set(displayWidth);
+    this.coverDisplayHeight.set(displayHeight);
+    this.coverCropSize.set(cropSize);
+    this.coverCropX.set(cropX);
+    this.coverCropY.set(cropY);
+
+    input.value = '';
+  }
+
+  closeCoverModal(): void {
+    if (this.coverPreviewUrl()) {
+      URL.revokeObjectURL(this.coverPreviewUrl()!);
+    }
+    this.coverPreviewUrl.set(null);
+    this.coverFile.set(null);
+    this.coverImageWidth.set(0);
+    this.coverImageHeight.set(0);
+    this.coverDisplayWidth.set(0);
+    this.coverDisplayHeight.set(0);
+    this.coverCropSize.set(0);
+    this.coverCropX.set(0);
+    this.coverCropY.set(0);
+    this.isCoverDragging.set(false);
+    this.isCoverResizing.set(false);
+    this.showCoverModal.set(false);
+  }
+
+  async saveCover(): Promise<void> {
+    const playlist = this.playlist();
+    const file = this.coverFile();
+    if (!playlist || !file) return;
+
+    try {
+      const cropped = await this.cropToSquare(file);
+      const updated = await this.playlistsService.uploadCover(playlist.id, cropped);
+      this.playlist.set(updated);
+      await this.playlistsService.refreshPlaylists();
+      this.closeCoverModal();
+    } catch (error) {
+      console.error('Failed to upload cover image', error);
+    }
+  }
+
+  private async cropToSquare(file: File): Promise<Blob> {
+    const imageBitmap = await createImageBitmap(file);
+    const displayWidth = this.coverDisplayWidth();
+    const displayHeight = this.coverDisplayHeight();
+    if (!displayWidth || !displayHeight) {
+      throw new Error('Preview not ready');
+    }
+
+    const scale = imageBitmap.width / displayWidth;
+    const size = this.coverCropSize() * scale;
+    const offsetX = this.coverCropX() * scale;
+    const offsetY = this.coverCropY() * scale;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Failed to create canvas context');
+    }
+
+    ctx.drawImage(imageBitmap, offsetX, offsetY, size, size, 0, 0, size, size);
+
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          reject(new Error('Failed to generate cover blob'));
+          return;
+        }
+        resolve(blob);
+      }, 'image/jpeg', 0.9);
+    });
+  }
+
   async renamePlaylist(name: string): Promise<void> {
     const playlist = this.playlist();
     if (!playlist) return;
     const updated = await this.playlistsService.renamePlaylist(playlist.id, name);
     this.playlist.set(updated);
+  }
+
+  onCoverPointerDown(event: PointerEvent): void {
+    if (!this.coverPreviewUrl()) return;
+    const target = event.currentTarget as HTMLElement;
+    target.setPointerCapture(event.pointerId);
+    this.isCoverDragging.set(true);
+    this.dragStart = { x: event.clientX, y: event.clientY };
+    this.dragStartOffset = { x: this.coverCropX(), y: this.coverCropY() };
+  }
+
+  onCoverResizePointerDown(event: PointerEvent): void {
+    event.stopPropagation();
+    if (!this.coverPreviewUrl()) return;
+    const target = event.currentTarget as HTMLElement;
+    target.setPointerCapture(event.pointerId);
+    this.isCoverResizing.set(true);
+    this.resizeStartPos = { x: event.clientX, y: event.clientY };
+    this.resizeStartSize = this.coverCropSize();
+  }
+
+  onCoverPointerMove(event: PointerEvent): void {
+    if (this.isCoverResizing()) {
+      const deltaX = event.clientX - this.resizeStartPos.x;
+      const deltaY = event.clientY - this.resizeStartPos.y;
+      const delta = Math.max(deltaX, deltaY);
+
+      const maxSize = Math.min(
+        this.coverDisplayWidth() - this.coverCropX(),
+        this.coverDisplayHeight() - this.coverCropY(),
+      );
+      const minSize = 48;
+      const nextSize = Math.min(Math.max(this.resizeStartSize + delta, minSize), maxSize);
+      this.coverCropSize.set(nextSize);
+      return;
+    }
+
+    if (!this.isCoverDragging()) return;
+
+    const deltaX = event.clientX - this.dragStart.x;
+    const deltaY = event.clientY - this.dragStart.y;
+
+    const size = this.coverCropSize();
+    const maxOffsetX = Math.max(this.coverDisplayWidth() - size, 0);
+    const maxOffsetY = Math.max(this.coverDisplayHeight() - size, 0);
+
+    const nextOffsetX = this.dragStartOffset.x + deltaX;
+    const nextOffsetY = this.dragStartOffset.y + deltaY;
+
+    this.coverCropX.set(Math.min(Math.max(nextOffsetX, 0), maxOffsetX));
+    this.coverCropY.set(Math.min(Math.max(nextOffsetY, 0), maxOffsetY));
+  }
+
+  onCoverPointerUp(): void {
+    this.isCoverDragging.set(false);
+    this.isCoverResizing.set(false);
   }
 
   async undo(): Promise<void> {

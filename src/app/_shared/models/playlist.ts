@@ -6,6 +6,7 @@ export interface PlaylistSummary {
   item_count: number;
   duration: number;
   cover_album_ids: number[];
+  has_custom_cover: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -21,6 +22,7 @@ export interface Playlist {
   items: PlaylistItem[];
   item_count: number;
   duration: number;
+  has_custom_cover: boolean;
   created_at: string;
   updated_at: string;
 }

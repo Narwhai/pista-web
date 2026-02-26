@@ -64,6 +64,9 @@ export class PlaylistBrowserComponent implements OnInit {
   }
 
   getArtworkUrl(playlist: PlaylistSummary, index: number): string {
+    if (playlist.has_custom_cover) {
+      return `http://localhost:8080/api/playlists/${playlist.id}/cover`;
+    }
     const albumId = playlist.cover_album_ids?.[index];
     if (!albumId) return '';
     return `http://localhost:8080/api/album-artwork/${albumId}`;

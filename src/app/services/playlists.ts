@@ -60,4 +60,10 @@ export class PlaylistsService {
   async undoPlaylist(id: number): Promise<Playlist> {
     return firstValueFrom(this.http.post<Playlist>(`${this.apiUrl}/playlists/${id}/undo`, {}));
   }
+
+  async uploadCover(id: number, file: Blob): Promise<Playlist> {
+    const formData = new FormData();
+    formData.append('cover', file, 'playlist-cover.jpg');
+    return firstValueFrom(this.http.put<Playlist>(`${this.apiUrl}/playlists/${id}/cover`, formData));
+  }
 }

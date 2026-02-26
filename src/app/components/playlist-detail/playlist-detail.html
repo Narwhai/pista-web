@@ -11,9 +11,6 @@
           Back to Playlists
         </button>
         <h1 class="text-3xl font-semibold mt-2">{{ playlist()?.name }}</h1>
-        <div class="text-sm text-base-content/60 mt-1">
-          {{ playlist()?.item_count }} tracks • {{ formatDuration(playlistDuration()) }}
-        </div>
       </div>
       <div class="flex items-center gap-2">
         <button class="btn btn-primary btn-sm" (click)="playPlaylist()">
@@ -23,6 +20,15 @@
         <button class="btn btn-outline btn-sm" (click)="toggleQuickAdd()">
           {{ quickAddMode() ? 'Exit Quick Add' : 'Quick Add' }}
         </button>
+        <label class="btn btn-outline btn-sm">
+          Upload Cover
+          <input
+            type="file"
+            accept="image/*"
+            class="hidden"
+            (change)="onCoverFileSelected($event)"
+          />
+        </label>
         <button class="btn btn-ghost btn-sm" (click)="undo()">
           <lucide-icon name="undo" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
           Undo
@@ -38,16 +44,13 @@
           [artists]="[]"
           [songs]="songs()"
           [columns]="['cover', 'album', 'format', 'duration']"
+          [coverImageUrl]="coverImageUrl()"
           [artworkMode]="'grid'"
           [showHeader]="true"
           [showTrackCount]="true"
           [showDuration]="true"
           [showPlayButton]="true"
           [playLabel]="'Play Playlist'"
-          [editContext]="'playlist'"
-          [editName]="playlist()?.name ?? ''"
-          [editModalContent]="'Use Quick Add to manage tracks and update playlist details here.'"
-          (editNameSave)="renamePlaylist($event)"
           [navigateOnClick]="false"
           [dragDropEnabled]="true"
           [dragDropData]="songs()"
@@ -60,7 +63,7 @@
     } @else {
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="card bg-base-100 p-4 flex flex-col">
-          <h2 class="text-lg font-semibold mb-2">Playlist Tracks</h2>
+          <h2 class="text-lg font-semibold mb-13">Playlist Tracks</h2>
           <div class="flex flex-col gap-2 playlist-scroll">
             @for (item of playlist()?.items || []; track item.song.id) {
               <div class="playlist-row">
@@ -138,5 +141,59 @@
         </div>
       </div>
     }
+  }
+
+  @if (showCoverModal()) {
+    <div class="modal modal-open">
+      <div class="modal-box">
+        <h3 class="font-bold text-lg">Upload Playlist Cover</h3>
+        <p class="text-sm text-base-content/60 mt-1">We will center-crop your image to a square.</p>
+        <div class="mt-4 flex items-center justify-center">
+          <div class="playlist-cover-preview w-72 h-72 rounded bg-base-200 overflow-hidden">
+            @if (coverPreviewUrl()) {
+              <div
+                class="playlist-cover-image-wrap"
+                [style.width.px]="coverDisplayWidth()"
+                [style.height.px]="coverDisplayHeight()"
+                [style.transform]="'translate(' + coverImageOffsetX() + 'px,' + coverImageOffsetY() + 'px)'"
+              >
+                <img
+                  [src]="coverPreviewUrl()"
+                  class="playlist-cover-image"
+                  alt="Cover preview"
+                  draggable="false"
+                />
+                <div
+                  class="playlist-cover-crop"
+                  [style.width.px]="coverCropSize()"
+                  [style.height.px]="coverCropSize()"
+                  [style.left.px]="coverCropX()"
+                  [style.top.px]="coverCropY()"
+                  (pointerdown)="onCoverPointerDown($event)"
+                  (pointermove)="onCoverPointerMove($event)"
+                  (pointerup)="onCoverPointerUp()"
+                  (pointerleave)="onCoverPointerUp()"
+                >
+                  <div
+                    class="playlist-cover-handle"
+                    (pointerdown)="onCoverResizePointerDown($event)"
+                  ></div>
+                </div>
+              </div>
+            } @else {
+              <div class="w-full h-full flex items-center justify-center">
+                <lucide-icon name="music" class="w-8 h-8" [strokeWidth]="1"></lucide-icon>
+              </div>
+            }
+          </div>
+        </div>
+        <p class="text-xs text-base-content/60 mt-2">Drag the square or resize handle to adjust the crop.</p>
+        <div class="modal-action">
+          <button class="btn btn-ghost" (click)="closeCoverModal()">Cancel</button>
+          <button class="btn btn-primary" (click)="saveCover()">Save Cover</button>
+        </div>
+      </div>
+      <div class="modal-backdrop" (click)="closeCoverModal()"></div>
+    </div>
   }
 </div>
