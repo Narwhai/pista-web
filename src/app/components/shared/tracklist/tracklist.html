@@ -38,7 +38,7 @@
   }
 
   <!-- Table -->
-  <table class="table table-sm w-full table-fixed">
+  <table class="table table-sm w-full table-fixed tracklist-table">
     @if (showHeader()) {
       <thead>
         @for (headerGroup of headerGroups(); track headerGroup.id) {
@@ -175,9 +175,35 @@
                 <!-- Duration -->
                 @case ('duration') {
                   <div
-                    class="text-right whitespace-nowrap h-full flex items-center justify-end px-2"
+                    class="text-right whitespace-nowrap h-full flex items-center justify-end px-2 gap-1"
                   >
                     {{ formatDuration(row.original.duration) }}
+                    <div
+                      class="dropdown dropdown-end"
+                      [class.dropdown-open]="isRowMenuOpen(row.original)"
+                    >
+                      <button
+                        class="btn btn-ghost btn-xs btn-square opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+                        (click)="toggleRowMenu(row.original, $event)"
+                        aria-label="Song actions"
+                      >
+                        <lucide-icon name="ellipsis" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                      </button>
+                      @if (isRowMenuOpen(row.original)) {
+                        <ul
+                          class="dropdown-content menu bg-base-100 rounded-box z-[60] w-48 p-2 shadow"
+                        >
+                          <li>
+                            <button
+                              type="button"
+                              (click)="openAddToPlaylistModal(row.original, $event)"
+                            >
+                              Add to Playlist
+                            </button>
+                          </li>
+                        </ul>
+                      }
+                    </div>
                   </div>
                 }
                 <!-- Role columns: Producers -->
@@ -299,3 +325,92 @@
     </div>
   }
 </div>
+
+@if (playlistModalSong(); as selectedSong) {
+  <div class="modal modal-open" (click)="closeAddToPlaylistModal()">
+    <div class="modal-box max-w-2xl" (click)="$event.stopPropagation()">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="font-bold text-lg">Add to Playlist</h3>
+          <p class="text-sm text-base-content/60 mt-1 truncate">{{ selectedSong.title }}</p>
+        </div>
+        <button
+          class="btn btn-ghost btn-sm btn-square"
+          type="button"
+          (click)="closeAddToPlaylistModal()"
+          aria-label="Close add to playlist modal"
+        >
+          <lucide-icon name="x" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+        </button>
+      </div>
+
+      <div class="mt-4">
+        <input
+          type="text"
+          class="input input-bordered w-full"
+          placeholder="Search playlists..."
+          [value]="playlistFilter()"
+          (input)="onPlaylistFilterChange($any($event.target).value)"
+        />
+      </div>
+
+      <div class="mt-4 max-h-[26rem] overflow-y-auto space-y-3 pr-1">
+        @if (playlists().length === 0) {
+          <div class="alert">
+            <span>No playlists yet.</span>
+          </div>
+        } @else if (filteredPlaylists().length === 0) {
+          <div class="text-sm text-base-content/60 py-8 text-center">
+            No playlists match your search.
+          </div>
+        } @else {
+          @for (playlist of filteredPlaylists(); track playlist.id) {
+            <button
+              type="button"
+              class="card card-side w-full bg-base-100 border border-base-300 hover:bg-base-200 transition-colors text-left"
+              [disabled]="playlistActionLoading() === playlist.id"
+              (click)="addSongToPlaylist(selectedSong, playlist.id, $event)"
+            >
+              <figure class="w-20 h-20 shrink-0 bg-base-200 overflow-hidden">
+                @if (getPlaylistArtworkUrl(playlist)) {
+                  <img
+                    [src]="getPlaylistArtworkUrl(playlist)"
+                    (error)="$event.target.style.display = 'none'"
+                    class="w-full h-full object-cover"
+                    alt=""
+                  />
+                } @else {
+                  <div class="w-full h-full flex items-center justify-center text-base-content/40">
+                    <lucide-icon name="music" class="w-5 h-5" [strokeWidth]="1"></lucide-icon>
+                  </div>
+                }
+              </figure>
+              <div class="card-body p-4 min-w-0">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <h4 class="font-semibold truncate">{{ playlist.name }}</h4>
+                    <p class="text-sm text-base-content/60">{{ playlist.item_count }} tracks</p>
+                  </div>
+                  @if (playlistActionLoading() === playlist.id) {
+                    <span class="loading loading-spinner loading-sm"></span>
+                  } @else {
+                    <span class="badge badge-ghost">Add</span>
+                  }
+                </div>
+              </div>
+            </button>
+          }
+        }
+      </div>
+
+      <div class="modal-action">
+        <button class="btn btn-ghost" type="button" (click)="closeAddToPlaylistModal()">
+          Cancel
+        </button>
+      </div>
+    </div>
+    <div class="modal-backdrop">
+      <button type="button" (click)="closeAddToPlaylistModal()">close</button>
+    </div>
+  </div>
+}

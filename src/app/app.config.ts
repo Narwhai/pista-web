@@ -33,6 +33,7 @@ import {
   ChevronRight,
   Pencil,
   Check,
+  Ellipsis,
 } from 'lucide-angular';
 
 import { routes } from './app.routes';
@@ -74,6 +75,7 @@ export const appConfig: ApplicationConfig = {
         ChevronRight,
         Pencil,
         Check,
+        Ellipsis,
       }),
     ),
   ],

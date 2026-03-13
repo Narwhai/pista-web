@@ -14,6 +14,7 @@ table tbody tr td {
   max-height: 40px !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
+  overflow: visible !important;
 }
 
 /* Ensure cover images don't expand row height */
@@ -35,4 +36,21 @@ table thead tr th {
   max-height: 40px !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
+}
+
+.tracklist-table {
+  overflow: visible !important;
+}
+
+.tracklist-table tbody,
+.tracklist-table tr {
+  overflow: visible !important;
+}
+
+.tracklist-table .dropdown {
+  position: relative;
+}
+
+.tracklist-table .dropdown-content {
+  z-index: 1000;
 }

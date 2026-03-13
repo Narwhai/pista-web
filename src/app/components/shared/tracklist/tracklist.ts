@@ -22,11 +22,13 @@ import {
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { Song } from '../../../_shared/models/song';
 import { AudioService } from '../../../services/audio';
+import { PlaylistsService } from '../../../services/playlists';
 import { SongTitleComponent } from '../song-title/song-title';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 
 import { CreditEntry } from '../../../_shared/models/song';
+import { PlaylistSummary } from '../../../_shared/models/playlist';
 
 export type TracklistColumn =
   | 'cover'
@@ -75,6 +77,7 @@ export class TracklistComponent {
 
   audio = inject(AudioService);
   private router = inject(Router);
+  private playlistsService = inject(PlaylistsService);
 
   // TanStack Table State
   sorting = signal<SortingState>([]);
@@ -82,6 +85,10 @@ export class TracklistComponent {
   columnVisibility = signal<VisibilityState>(this.getInitialColumnVisibility());
   columnOrder = signal<ColumnOrderState>([]);
   columnMenuOpen = signal(false);
+  rowMenuSongId = signal<number | null>(null);
+  playlistActionLoading = signal<number | null>(null);
+  playlistModalSong = signal<Song | null>(null);
+  playlistFilter = signal('');
 
   private stableColumns = computed(() => this.columns(), {
     equal: (a, b) => this.areColumnsEqual(a, b),
@@ -124,13 +131,12 @@ export class TracklistComponent {
   }
 
   onContainerClick(): void {
-    if (!this.showColumnMenu()) {
-      return;
-    }
-
-    // Close column menu when clicking outside
     if (this.columnMenuOpen()) {
       this.columnMenuOpen.set(false);
+    }
+
+    if (this.rowMenuSongId() !== null) {
+      this.closeRowMenu();
     }
   }
 
@@ -151,10 +157,12 @@ export class TracklistComponent {
     // Create the table once
     this.table = this.createTable();
 
+    void this.playlistsService.refreshPlaylists();
 
     effect(() => {
       const columns = this.stableColumns();
       const showTrackNumber = this.showTrackNumber();
+      const roleData = this.hasRoleDataComputed();
 
       this.columnVisibility.update((prev) => ({
         ...prev,
@@ -164,6 +172,10 @@ export class TracklistComponent {
         album: columns.includes('album'),
         duration: columns.includes('duration'),
         format: columns.includes('format'),
+        producers: columns.includes('producers') ? roleData.producers : false,
+        engineers: columns.includes('engineers') ? roleData.engineers : false,
+        composers: columns.includes('composers') ? roleData.composers : false,
+        lyricists: columns.includes('lyricists') ? roleData.lyricists : false,
       }));
 
       this.columnOrder.set(this.preferredColumnOrder());
@@ -382,6 +394,16 @@ export class TracklistComponent {
   rows = computed(() => this.table.getRowModel().rows);
   headerGroups = computed(() => this.table.getHeaderGroups());
   allLeafColumns = computed(() => this.table.getAllLeafColumns());
+  protected playlists = computed<PlaylistSummary[]>(() => this.playlistsService.playlists());
+  protected filteredPlaylists = computed(() => {
+    const filter = this.playlistFilter().trim().toLowerCase();
+    const playlists = this.playlists();
+    if (!filter) {
+      return playlists;
+    }
+
+    return playlists.filter((playlist) => playlist.name.toLowerCase().includes(filter));
+  });
 
   private createTable(): ReturnType<typeof createAngularTable<Song>> {
     return createAngularTable<Song>(() => ({
@@ -502,6 +524,64 @@ export class TracklistComponent {
   onPlayButtonClick(song: Song, event: Event): void {
     event.stopPropagation();
     this.songDoubleClick.emit(song);
+  }
+
+  toggleRowMenu(song: Song, event: Event): void {
+    event.stopPropagation();
+    const nextSongId = this.rowMenuSongId() === song.id ? null : song.id;
+    this.rowMenuSongId.set(nextSongId);
+  }
+
+  closeRowMenu(): void {
+    this.rowMenuSongId.set(null);
+  }
+
+  isRowMenuOpen(song: Song): boolean {
+    return this.rowMenuSongId() === song.id;
+  }
+
+  openAddToPlaylistModal(song: Song, event: Event): void {
+    event.stopPropagation();
+    this.rowMenuSongId.set(null);
+    this.playlistFilter.set('');
+    this.playlistModalSong.set(song);
+  }
+
+  closeAddToPlaylistModal(): void {
+    this.playlistModalSong.set(null);
+    this.playlistFilter.set('');
+  }
+
+  onPlaylistFilterChange(value: string): void {
+    this.playlistFilter.set(value);
+  }
+
+  async addSongToPlaylist(song: Song, playlistId: number, event?: Event): Promise<void> {
+    event?.stopPropagation();
+    this.playlistActionLoading.set(playlistId);
+
+    try {
+      await this.playlistsService.addSongs(playlistId, [song.id]);
+      await this.playlistsService.refreshPlaylists();
+      this.closeAddToPlaylistModal();
+    } catch (error) {
+      console.error('Failed to add song to playlist', error);
+    } finally {
+      this.playlistActionLoading.set(null);
+    }
+  }
+
+  getPlaylistArtworkUrl(playlist: PlaylistSummary): string {
+    if (playlist.has_custom_cover) {
+      return `http://localhost:8080/api/playlists/${playlist.id}/cover`;
+    }
+
+    const albumId = playlist.cover_album_ids?.[0];
+    if (!albumId) {
+      return '';
+    }
+
+    return this.getSongAlbumArtworkUrl(albumId);
   }
 
   // Column menu helpers
