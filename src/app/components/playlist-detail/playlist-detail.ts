@@ -201,7 +201,6 @@ export class PlaylistDetailComponent {
       const cropped = await this.cropToSquare(file);
       const updated = await this.playlistsService.uploadCover(playlist.id, cropped);
       this.playlist.set(updated);
-      await this.playlistsService.refreshPlaylists();
       this.closeCoverModal();
     } catch (error) {
       console.error('Failed to upload cover image', error);

@@ -40,16 +40,23 @@ export class PlaylistBrowserComponent implements OnInit {
   }
 
   async loadPlaylists() {
+    if (this.playlistsService.playlistsLoaded()) {
+      this.loading.set(false);
+      return;
+    }
+
     this.loading.set(true);
-    await this.playlistsService.refreshPlaylists();
-    this.loading.set(false);
+    try {
+      await this.playlistsService.ensurePlaylistsLoaded();
+    } finally {
+      this.loading.set(false);
+    }
   }
 
   async createPlaylist(): Promise<void> {
     const name = prompt('Playlist name');
     if (!name) return;
     const playlist = await this.playlistsService.createPlaylist(name);
-    await this.playlistsService.refreshPlaylists();
     this.router.navigate(['/library/playlist', playlist.id]);
   }
 

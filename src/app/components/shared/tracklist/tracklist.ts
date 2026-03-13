@@ -164,8 +164,6 @@ export class TracklistComponent {
     // Create the table once
     this.table = this.createTable();
 
-    void this.playlistsService.refreshPlaylists();
-
     effect(() => {
       this.columnVisibility.set(this.effectiveColumnVisibility());
       this.columnOrder.set(this.preferredColumnOrder());
@@ -325,6 +323,7 @@ export class TracklistComponent {
   headerGroups = computed(() => this.table.getHeaderGroups());
   allLeafColumns = computed(() => this.table.getAllLeafColumns());
   protected playlists = computed<PlaylistSummary[]>(() => this.playlistsService.playlists());
+  protected playlistsLoading = computed(() => this.playlistsService.playlistsLoading());
   protected filteredPlaylists = computed(() => {
     const filter = this.playlistFilter().trim().toLowerCase();
     const playlists = this.playlists();
@@ -475,6 +474,7 @@ export class TracklistComponent {
     this.rowMenuSongId.set(null);
     this.playlistFilter.set('');
     this.playlistModalSong.set(song);
+    void this.playlistsService.ensurePlaylistsLoaded();
   }
 
   closeAddToPlaylistModal(): void {
@@ -492,7 +492,6 @@ export class TracklistComponent {
 
     try {
       await this.playlistsService.addSongs(playlistId, [song.id]);
-      await this.playlistsService.refreshPlaylists();
       this.closeAddToPlaylistModal();
     } catch (error) {
       console.error('Failed to add song to playlist', error);
