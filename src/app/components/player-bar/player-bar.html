@@ -55,28 +55,35 @@
         </button>
       </div>
       <div class="flex items-center w-full gap-2.5 text-xs text-base-content/70">
-        <span>{{ formatTime(audio.currentTime()) }}</span>
+        <span class="player-bar-time player-bar-time-start">{{ formattedCurrentTime() }}</span>
         <input
           type="range"
-          class="range range-sm range-primary flex-1 mb-1"
+          class="range range-sm range-primary player-progress-range flex-1 mb-1"
           [min]="0"
           [max]="audio.duration()"
+          step="any"
           [value]="audio.currentTime()"
+          [style.--player-range-progress]="progressPercent()"
+          aria-label="Seek within track"
           (input)="onSeek($event)"
+          (change)="onSeek($event)"
         />
-        <span>{{ formatTime(audio.duration()) }}</span>
+        <span class="player-bar-time player-bar-time-end">{{ formattedDuration() }}</span>
       </div>
     </div>
     <div class="w-52 flex items-center justify-end gap-2.5">
       <lucide-icon name="boom-box" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
       <input
         type="range"
-        class="range range-sm range-secondary"
+        class="range range-sm range-secondary player-volume-range"
         min="0"
         max="1"
         step="0.01"
         [value]="audio.volume()"
+        [style.--player-range-progress]="volumePercent()"
+        aria-label="Volume"
         (input)="onVolumeChange($event)"
+        (change)="onVolumeChange($event)"
       />
     </div>
   </div>

@@ -1,39 +1,108 @@
-import { Injectable, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+
 import { Song } from '../_shared/models/song';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AudioService {
-  private audio = new Audio();
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly audio = new Audio();
 
-  currentSong = signal<Song | null>(null);
-  playlist = signal<Song[]>([]);
-  isPlaying = signal(false);
-  currentTime = signal(0);
-  duration = signal(0);
-  volume = signal(1);
+  private progressAnimationFrameId: number | null = null;
+
+  readonly currentSong = signal<Song | null>(null);
+  readonly playlist = signal<Song[]>([]);
+  readonly isPlaying = signal(false);
+  readonly currentTime = signal(0);
+  readonly duration = signal(0);
+  readonly volume = signal(1);
+
+  private readonly syncCurrentTime = () => {
+    this.currentTime.set(this.normalizeTime(this.audio.currentTime));
+  };
+
+  private readonly syncDuration = () => {
+    this.duration.set(this.normalizeTime(this.audio.duration));
+  };
+
+  private readonly handleMetadataLoaded = () => {
+    this.syncDuration();
+    this.syncCurrentTime();
+  };
+
+  private readonly handlePlay = () => {
+    this.isPlaying.set(true);
+    this.startProgressUpdates();
+  };
+
+  private readonly handlePause = () => {
+    this.syncCurrentTime();
+    this.isPlaying.set(false);
+    this.stopProgressUpdates();
+  };
+
+  private readonly handleEnded = () => {
+    this.syncCurrentTime();
+    this.stopProgressUpdates();
+    this.next();
+  };
+
+  private readonly handleVisibilityChange = () => {
+    this.syncCurrentTime();
+
+    if (this.document.hidden) {
+      this.stopProgressUpdates();
+      return;
+    }
+
+    this.startProgressUpdates();
+  };
 
   constructor() {
-    this.audio.addEventListener('timeupdate', () => {
-      this.currentTime.set(this.audio.currentTime);
-    });
-    this.audio.addEventListener('loadedmetadata', () => {
-      this.duration.set(this.audio.duration);
-    });
-    this.audio.addEventListener('ended', () => {
-      this.next();
+    this.audio.preload = 'metadata';
+
+    this.audio.addEventListener('timeupdate', this.syncCurrentTime);
+    this.audio.addEventListener('loadedmetadata', this.handleMetadataLoaded);
+    this.audio.addEventListener('durationchange', this.syncDuration);
+    this.audio.addEventListener('play', this.handlePlay);
+    this.audio.addEventListener('playing', this.handlePlay);
+    this.audio.addEventListener('pause', this.handlePause);
+    this.audio.addEventListener('seeking', this.syncCurrentTime);
+    this.audio.addEventListener('seeked', this.syncCurrentTime);
+    this.audio.addEventListener('ended', this.handleEnded);
+    this.document.addEventListener('visibilitychange', this.handleVisibilityChange);
+
+    this.destroyRef.onDestroy(() => {
+      this.stopProgressUpdates();
+      this.audio.removeEventListener('timeupdate', this.syncCurrentTime);
+      this.audio.removeEventListener('loadedmetadata', this.handleMetadataLoaded);
+      this.audio.removeEventListener('durationchange', this.syncDuration);
+      this.audio.removeEventListener('play', this.handlePlay);
+      this.audio.removeEventListener('playing', this.handlePlay);
+      this.audio.removeEventListener('pause', this.handlePause);
+      this.audio.removeEventListener('seeking', this.syncCurrentTime);
+      this.audio.removeEventListener('seeked', this.syncCurrentTime);
+      this.audio.removeEventListener('ended', this.handleEnded);
+      this.document.removeEventListener('visibilitychange', this.handleVisibilityChange);
     });
   }
 
   playSong(song: Song, playlist: Song[] = []) {
+    this.stopProgressUpdates();
     this.currentSong.set(song);
+
     if (playlist.length > 0) {
       this.playlist.set(playlist);
     }
+
+    this.currentTime.set(0);
+    this.duration.set(this.normalizeTime(song.duration));
     this.audio.src = `http://localhost:8080/api/stream/${song.id}`;
     this.audio.load();
-    this.play();
+    void this.play();
   }
 
   next() {
@@ -41,7 +110,7 @@ export class AudioService {
     const list = this.playlist();
     if (!current || list.length === 0) return;
 
-    const index = list.findIndex((s) => s.id === current.id);
+    const index = list.findIndex((song) => song.id === current.id);
     if (index !== -1 && index < list.length - 1) {
       this.playSong(list[index + 1], list);
     } else {
@@ -61,7 +130,7 @@ export class AudioService {
     const list = this.playlist();
     if (!current || list.length === 0) return;
 
-    const index = list.findIndex((s) => s.id === current.id);
+    const index = list.findIndex((song) => song.id === current.id);
     if (index > 0) {
       this.playSong(list[index - 1], list);
     } else {
@@ -70,30 +139,125 @@ export class AudioService {
     }
   }
 
-  play() {
-    this.audio.play();
+  async play(): Promise<void> {
     this.isPlaying.set(true);
+
+    try {
+      await this.audio.play();
+      this.startProgressUpdates();
+    } catch {
+      this.isPlaying.set(false);
+      this.stopProgressUpdates();
+    }
   }
 
   pause() {
     this.audio.pause();
     this.isPlaying.set(false);
+    this.stopProgressUpdates();
+    this.syncCurrentTime();
   }
 
   togglePlay() {
     if (this.isPlaying()) {
       this.pause();
-    } else {
-      this.play();
+      return;
     }
+
+    void this.play();
   }
 
   seek(time: number) {
-    this.audio.currentTime = time;
+    const nextTime = this.clampTime(time, this.duration());
+    this.audio.currentTime = nextTime;
+    this.currentTime.set(nextTime);
+
+    if (this.isPlaying()) {
+      this.startProgressUpdates();
+    }
   }
 
   setVolume(vol: number) {
-    this.audio.volume = vol;
-    this.volume.set(vol);
+    const nextVolume = this.clampVolume(vol);
+    this.audio.volume = nextVolume;
+    this.volume.set(nextVolume);
+  }
+
+  private startProgressUpdates() {
+    if (
+      this.progressAnimationFrameId !== null ||
+      this.audio.paused ||
+      this.audio.ended ||
+      this.document.hidden
+    ) {
+      return;
+    }
+
+    const updateProgress = () => {
+      this.progressAnimationFrameId = null;
+      this.syncCurrentTime();
+
+      if (!this.audio.paused && !this.audio.ended && !this.document.hidden) {
+        this.progressAnimationFrameId = this.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    this.progressAnimationFrameId = this.requestAnimationFrame(updateProgress);
+  }
+
+  private stopProgressUpdates() {
+    if (this.progressAnimationFrameId === null) {
+      return;
+    }
+
+    this.cancelAnimationFrame(this.progressAnimationFrameId);
+    this.progressAnimationFrameId = null;
+  }
+
+  private requestAnimationFrame(callback: FrameRequestCallback): number {
+    if (typeof globalThis.requestAnimationFrame === 'function') {
+      return globalThis.requestAnimationFrame(callback);
+    }
+
+    return globalThis.setTimeout(() => callback(this.now()), 16);
+  }
+
+  private cancelAnimationFrame(id: number) {
+    if (typeof globalThis.cancelAnimationFrame === 'function') {
+      globalThis.cancelAnimationFrame(id);
+      return;
+    }
+
+    clearTimeout(id);
+  }
+
+  private now(): number {
+    if (typeof globalThis.performance?.now === 'function') {
+      return globalThis.performance.now();
+    }
+
+    return Date.now();
+  }
+
+  private clampTime(time: number, maxDuration: number): number {
+    const normalizedTime = this.normalizeTime(time);
+
+    if (maxDuration <= 0) {
+      return normalizedTime;
+    }
+
+    return Math.min(normalizedTime, maxDuration);
+  }
+
+  private clampVolume(volume: number): number {
+    return Math.min(Math.max(volume, 0), 1);
+  }
+
+  private normalizeTime(value: number): number {
+    if (!Number.isFinite(value) || value < 0) {
+      return 0;
+    }
+
+    return value;
   }
 }
