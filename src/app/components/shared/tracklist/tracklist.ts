@@ -1,13 +1,4 @@
-import {
-  Component,
-  inject,
-  computed,
-  signal,
-  effect,
-  untracked,
-  input,
-  output,
-} from '@angular/core';
+import { Component, inject, computed, signal, effect, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   createAngularTable,
@@ -82,44 +73,62 @@ export class TracklistComponent {
   // TanStack Table State
   sorting = signal<SortingState>([]);
   columnSizing = signal<ColumnSizingState>({});
-  columnVisibility = signal<VisibilityState>(this.getInitialColumnVisibility());
+  columnVisibility = signal<VisibilityState>({});
   columnOrder = signal<ColumnOrderState>([]);
   columnMenuOpen = signal(false);
   rowMenuSongId = signal<number | null>(null);
   playlistActionLoading = signal<number | null>(null);
   playlistModalSong = signal<Song | null>(null);
   playlistFilter = signal('');
+  private internalVisibleColumns = signal<TracklistColumn[] | null>(null);
 
   private stableColumns = computed(() => this.columns(), {
     equal: (a, b) => this.areColumnsEqual(a, b),
   });
 
+  private selectedColumns = computed(() => {
+    const visibleColumns = this.visibleColumns();
+    if (visibleColumns !== null) {
+      return visibleColumns;
+    }
+
+    return this.internalVisibleColumns() ?? this.stableColumns();
+  });
+
+  private effectiveColumnVisibility = computed<VisibilityState>(() => {
+    const columns = this.stableColumns();
+    const selectedColumns = this.selectedColumns();
+    const roleData = this.hasRoleDataComputed();
+
+    return {
+      trackNumber: this.showTrackNumber(),
+      title: true,
+      cover: columns.includes('cover') && selectedColumns.includes('cover'),
+      album: columns.includes('album') && selectedColumns.includes('album'),
+      duration: columns.includes('duration') && selectedColumns.includes('duration'),
+      format: columns.includes('format') && selectedColumns.includes('format'),
+      roles: columns.includes('roles') && selectedColumns.includes('roles'),
+      producers:
+        columns.includes('producers') &&
+        selectedColumns.includes('producers') &&
+        roleData.producers,
+      engineers:
+        columns.includes('engineers') &&
+        selectedColumns.includes('engineers') &&
+        roleData.engineers,
+      composers:
+        columns.includes('composers') &&
+        selectedColumns.includes('composers') &&
+        roleData.composers,
+      lyricists:
+        columns.includes('lyricists') &&
+        selectedColumns.includes('lyricists') &&
+        roleData.lyricists,
+    };
+  });
+
   private columnDefs = computed(() => this.buildColumnDefs());
   private preferredColumnOrder = computed(() => this.getPreferredColumnOrder());
-
-  // Get initial visibility state for all columns
-  private getInitialColumnVisibility(): VisibilityState {
-    const visibility: VisibilityState = {};
-
-    // Always include trackNumber if enabled
-    visibility['trackNumber'] = this.showTrackNumber();
-
-    // Always include title (it's always in the table)
-    visibility['title'] = true;
-
-    // Include optional columns only if they're in the columns input
-    const columns = this.columns();
-    visibility['cover'] = columns.includes('cover');
-    visibility['album'] = columns.includes('album');
-    visibility['duration'] = columns.includes('duration');
-    visibility['format'] = columns.includes('format');
-    visibility['producers'] = columns.includes('producers') ? true : false;
-    visibility['engineers'] = columns.includes('engineers') ? true : false;
-    visibility['composers'] = columns.includes('composers') ? true : false;
-    visibility['lyricists'] = columns.includes('lyricists') ? true : false;
-
-    return visibility;
-  }
 
   toggleColumnMenu(event: Event): void {
     if (!this.showColumnMenu()) {
@@ -151,8 +160,6 @@ export class TracklistComponent {
     };
   });
 
-  // Initialize role column visibility based on data presence
-  // This runs when songs change and role columns need auto-detection
   constructor() {
     // Create the table once
     this.table = this.createTable();
@@ -160,86 +167,8 @@ export class TracklistComponent {
     void this.playlistsService.refreshPlaylists();
 
     effect(() => {
-      const columns = this.stableColumns();
-      const showTrackNumber = this.showTrackNumber();
-      const roleData = this.hasRoleDataComputed();
-
-      this.columnVisibility.update((prev) => ({
-        ...prev,
-        trackNumber: showTrackNumber,
-        title: true,
-        cover: columns.includes('cover'),
-        album: columns.includes('album'),
-        duration: columns.includes('duration'),
-        format: columns.includes('format'),
-        producers: columns.includes('producers') ? roleData.producers : false,
-        engineers: columns.includes('engineers') ? roleData.engineers : false,
-        composers: columns.includes('composers') ? roleData.composers : false,
-        lyricists: columns.includes('lyricists') ? roleData.lyricists : false,
-      }));
-
+      this.columnVisibility.set(this.effectiveColumnVisibility());
       this.columnOrder.set(this.preferredColumnOrder());
-    });
-
-    effect(() => {
-      const visibleColumns = this.getVisibleColumnsForConfig();
-      if (!visibleColumns) {
-        return;
-      }
-
-      this.columnVisibility.update((prev) => {
-        const next = { ...prev };
-        Object.keys(next).forEach((key) => {
-          if (key !== 'trackNumber' && key !== 'title') {
-            next[key] = false;
-          }
-        });
-        visibleColumns.forEach((column) => {
-          next[column] = true;
-        });
-        return next;
-      });
-    });
-
-    effect(() => {
-      const roleData = this.hasRoleDataComputed();
-
-      // Use untracked to avoid creating a dependency on columnVisibility
-      const currentVisibility = untracked(() => this.columnVisibility());
-
-      const updates: VisibilityState = {};
-
-      // Only update role columns that are still undefined (need auto-detection)
-      // Auto-show if data exists, auto-hide if no data
-      if (
-        currentVisibility['producers'] === undefined &&
-        this.stableColumns().includes('producers')
-      ) {
-        updates['producers'] = roleData.producers;
-      }
-      if (
-        currentVisibility['engineers'] === undefined &&
-        this.stableColumns().includes('engineers')
-      ) {
-        updates['engineers'] = roleData.engineers;
-      }
-      if (
-        currentVisibility['composers'] === undefined &&
-        this.stableColumns().includes('composers')
-      ) {
-        updates['composers'] = roleData.composers;
-      }
-      if (
-        currentVisibility['lyricists'] === undefined &&
-        this.stableColumns().includes('lyricists')
-      ) {
-        updates['lyricists'] = roleData.lyricists;
-      }
-
-      // Only update if there are changes
-      if (Object.keys(updates).length > 0) {
-        this.columnVisibility.update((prev) => ({ ...prev, ...updates }));
-      }
     });
   }
 
@@ -301,8 +230,9 @@ export class TracklistComponent {
       defs.push({
         id: 'duration',
         header: 'Length',
-        size: 70,
-        minSize: 60,
+        size: 96,
+        minSize: 88,
+        maxSize: 112,
         enableSorting: !this.disableSorting(),
         enableResizing: true,
         accessorFn: (row) => row.duration,
@@ -586,20 +516,23 @@ export class TracklistComponent {
 
   // Column menu helpers
   toggleColumnVisibility(columnId: string): void {
-    this.columnVisibility.update((prev) => {
-      const current = prev[columnId] ?? true;
-      const next = {
-        ...prev,
-        [columnId]: !current,
-      };
-
-      const selected = this.mapVisibilityToColumns(next);
-      if (selected.length > 0) {
-        this.columnsChange.emit(selected);
+    const targetColumn = columnId as TracklistColumn;
+    const selectedColumns = this.selectedColumns();
+    const nextSelectedColumns = this.stableColumns().filter((column) => {
+      if (column === targetColumn) {
+        return !selectedColumns.includes(column);
       }
 
-      return next;
+      return selectedColumns.includes(column);
     });
+
+    if (this.visibleColumns() !== null) {
+      this.columnsChange.emit(nextSelectedColumns);
+      return;
+    }
+
+    this.internalVisibleColumns.set(nextSelectedColumns);
+    this.columnsChange.emit(nextSelectedColumns);
   }
 
   getAvailableColumns() {
@@ -611,6 +544,7 @@ export class TracklistComponent {
           'engineers',
           'composers',
           'lyricists',
+          'roles',
           'format',
           'album',
           'cover',
@@ -621,24 +555,6 @@ export class TracklistComponent {
 
   resetColumnSizing(): void {
     this.columnSizing.set({});
-  }
-
-  private getVisibleColumnsForConfig(): TracklistColumn[] | null {
-    const visible = this.visibleColumns();
-    if (visible && visible.length > 0) {
-      return visible;
-    }
-
-    if (this.showColumnMenu()) {
-      return this.columns();
-    }
-
-    return null;
-  }
-
-  private mapVisibilityToColumns(visibility: VisibilityState): TracklistColumn[] {
-    const available = this.getAvailableColumns().map((column) => column.id) as TracklistColumn[];
-    return available.filter((column) => visibility[column] !== false);
   }
 
   private getPreferredColumnOrder(): ColumnOrderState {

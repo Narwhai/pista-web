@@ -174,12 +174,10 @@
                 }
                 <!-- Duration -->
                 @case ('duration') {
-                  <div
-                    class="text-right whitespace-nowrap h-full flex items-center justify-end px-2 gap-1"
-                  >
-                    {{ formatDuration(row.original.duration) }}
+                  <div class="text-left whitespace-nowrap h-full flex items-center px-2">
+                    <span>{{ formatDuration(row.original.duration) }}</span>
                     <div
-                      class="dropdown dropdown-end"
+                      class="dropdown dropdown-end ml-auto"
                       [class.dropdown-open]="isRowMenuOpen(row.original)"
                     >
                       <button
