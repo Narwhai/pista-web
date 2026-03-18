@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 
 import { LibraryService } from '../../services/library';
 import { ViewConfigService, ViewConfig } from '../../services/view-config';
@@ -20,6 +20,7 @@ interface SongGroup {
   imports: [TracklistComponent, ViewControlsComponent],
   templateUrl: './library-songs.html',
   styleUrl: './library-songs.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LibrarySongsComponent {
   private library = inject(LibraryService);
@@ -31,13 +32,15 @@ export class LibrarySongsComponent {
   constructor() {
     effect(() => {
       const config = this.configService.getConfig('library-songs')();
+      const needsLevel = config.level !== 'song';
+      const needsColumns = !config.columns || config.columns.length === 0;
 
-      if (config.level !== 'song') {
-        this.configService.setLevel('library-songs', 'song');
-      }
-
-      if (!config.columns || config.columns.length === 0) {
-        this.configService.setColumns('library-songs', this.defaultColumns);
+      if (needsLevel || needsColumns) {
+        // Batch both updates into a single setConfig to avoid cascading re-renders
+        this.configService.setConfig('library-songs', {
+          ...(needsLevel ? { level: 'song' as const } : {}),
+          ...(needsColumns ? { columns: this.defaultColumns } : {}),
+        });
       }
     });
   }

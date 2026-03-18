@@ -1,0 +1,150 @@
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { LucideAngularModule } from 'lucide-angular';
+
+import { SettingsService } from '../../services/settings';
+import { ThemeService, Theme } from '../../services/theme';
+import { LibraryService } from '../../services/library';
+import { DirectoryPickerComponent } from './directory-picker/directory-picker';
+
+@Component({
+  selector: 'app-settings',
+  standalone: true,
+  imports: [LucideAngularModule, DirectoryPickerComponent],
+  templateUrl: './settings.html',
+  styleUrl: './settings.css',
+})
+export class SettingsComponent implements OnInit {
+  private readonly settingsService = inject(SettingsService);
+  private readonly themeService = inject(ThemeService);
+  private readonly libraryService = inject(LibraryService);
+  private readonly router = inject(Router);
+
+  readonly loading = signal(true);
+  readonly saving = signal(false);
+  readonly scanPath = signal('');
+  readonly scanStatus = signal<'idle' | 'scanning' | 'done'>('idle');
+
+  readonly theme = computed(() => this.themeService.theme());
+
+  readonly defaultVolume = signal('80');
+  readonly musicPaths = signal<string[]>([]);
+  readonly newPath = signal('');
+  readonly showDirectoryPicker = signal(false);
+
+  async ngOnInit(): Promise<void> {
+    await this.settingsService.loadSettings();
+    this.applyLoadedSettings();
+    this.loading.set(false);
+  }
+
+  private applyLoadedSettings(): void {
+    const s = this.settingsService.settings();
+
+    if (s['defaultVolume']) {
+      this.defaultVolume.set(s['defaultVolume']);
+    }
+
+    if (s['musicPaths']) {
+      try {
+        const paths = JSON.parse(s['musicPaths']);
+        if (Array.isArray(paths)) {
+          this.musicPaths.set(paths);
+        }
+      } catch {
+        // ignore parse errors
+      }
+    }
+  }
+
+  // ── Theme ───────────────────────────────────────────────
+
+  setTheme(theme: Theme): void {
+    this.themeService.setTheme(theme);
+    void this.settingsService.set('theme', theme);
+  }
+
+  // ── Playback ────────────────────────────────────────────
+
+  onVolumeChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.defaultVolume.set(input.value);
+  }
+
+  async saveVolume(): Promise<void> {
+    await this.settingsService.set('defaultVolume', this.defaultVolume());
+  }
+
+  // ── Library / Scan Paths ────────────────────────────────
+
+  openDirectoryPicker(): void {
+    this.showDirectoryPicker.set(true);
+  }
+
+  closeDirectoryPicker(): void {
+    this.showDirectoryPicker.set(false);
+  }
+
+  async onDirectorySelected(path: string): Promise<void> {
+    this.showDirectoryPicker.set(false);
+
+    // Don't add duplicates
+    if (this.musicPaths().includes(path)) return;
+
+    const paths = [...this.musicPaths(), path];
+    this.musicPaths.set(paths);
+    await this.settingsService.set('musicPaths', JSON.stringify(paths));
+  }
+
+  async addPath(): Promise<void> {
+    const path = this.newPath().trim();
+    if (!path) return;
+    if (this.musicPaths().includes(path)) return;
+
+    const paths = [...this.musicPaths(), path];
+    this.musicPaths.set(paths);
+    this.newPath.set('');
+    await this.settingsService.set('musicPaths', JSON.stringify(paths));
+  }
+
+  async removePath(index: number): Promise<void> {
+    const paths = this.musicPaths().filter((_, i) => i !== index);
+    this.musicPaths.set(paths);
+    await this.settingsService.set('musicPaths', JSON.stringify(paths));
+  }
+
+  async scanAll(): Promise<void> {
+    const paths = this.musicPaths();
+    if (paths.length === 0) return;
+
+    this.scanStatus.set('scanning');
+    try {
+      for (const path of paths) {
+        await this.libraryService.scanLibrary(path);
+      }
+      this.scanStatus.set('done');
+      setTimeout(() => this.scanStatus.set('idle'), 3000);
+    } catch {
+      this.scanStatus.set('idle');
+    }
+  }
+
+  async scanSinglePath(path: string): Promise<void> {
+    this.scanStatus.set('scanning');
+    try {
+      await this.libraryService.scanLibrary(path);
+      this.scanStatus.set('done');
+      setTimeout(() => this.scanStatus.set('idle'), 3000);
+    } catch {
+      this.scanStatus.set('idle');
+    }
+  }
+
+  goBack(): void {
+    this.router.navigate(['/library/albums']);
+  }
+
+  getVolumePercent(): string {
+    return `${this.defaultVolume()}%`;
+  }
+}

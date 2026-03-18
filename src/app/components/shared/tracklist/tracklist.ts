@@ -1,4 +1,4 @@
-import { Component, inject, computed, signal, effect, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, computed, signal, effect, input, output } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   createAngularTable,
@@ -41,6 +41,7 @@ export type TracklistColumn =
   imports: [SongTitleComponent, FormsModule, LucideAngularModule, DragDropModule],
   templateUrl: './tracklist.html',
   styleUrl: './tracklist.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TracklistComponent {
   songs = input<Song[]>([]);
@@ -163,6 +164,12 @@ export class TracklistComponent {
       composers: songs.some((song) => song.composers && song.composers.length > 0),
       lyricists: songs.some((song) => song.lyricists && song.lyricists.length > 0),
     };
+  }, {
+    equal: (a, b) =>
+      a.producers === b.producers &&
+      a.engineers === b.engineers &&
+      a.composers === b.composers &&
+      a.lyricists === b.lyricists,
   });
 
   constructor() {

@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, NgZone, inject, signal } from '@angular/core';
 
 import { Song } from '../_shared/models/song';
 
@@ -9,6 +9,7 @@ import { Song } from '../_shared/models/song';
 export class AudioService {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly ngZone = inject(NgZone);
   private readonly audio = new Audio();
 
   private progressAnimationFrameId: number | null = null;
@@ -64,16 +65,22 @@ export class AudioService {
   constructor() {
     this.audio.preload = 'metadata';
 
-    this.audio.addEventListener('timeupdate', this.syncCurrentTime);
-    this.audio.addEventListener('loadedmetadata', this.handleMetadataLoaded);
-    this.audio.addEventListener('durationchange', this.syncDuration);
-    this.audio.addEventListener('play', this.handlePlay);
-    this.audio.addEventListener('playing', this.handlePlay);
-    this.audio.addEventListener('pause', this.handlePause);
-    this.audio.addEventListener('seeking', this.syncCurrentTime);
-    this.audio.addEventListener('seeked', this.syncCurrentTime);
-    this.audio.addEventListener('ended', this.handleEnded);
-    this.document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    // Run all audio event listeners outside Angular zone to prevent
+    // zone.js from triggering global change detection on every
+    // timeupdate (~4-15x/sec) and rAF progress update (~60x/sec).
+    // Signal writes still propagate to components that read them.
+    this.ngZone.runOutsideAngular(() => {
+      this.audio.addEventListener('timeupdate', this.syncCurrentTime);
+      this.audio.addEventListener('loadedmetadata', this.handleMetadataLoaded);
+      this.audio.addEventListener('durationchange', this.syncDuration);
+      this.audio.addEventListener('play', this.handlePlay);
+      this.audio.addEventListener('playing', this.handlePlay);
+      this.audio.addEventListener('pause', this.handlePause);
+      this.audio.addEventListener('seeking', this.syncCurrentTime);
+      this.audio.addEventListener('seeked', this.syncCurrentTime);
+      this.audio.addEventListener('ended', this.handleEnded);
+      this.document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    });
 
     this.destroyRef.onDestroy(() => {
       this.stopProgressUpdates();
@@ -193,16 +200,20 @@ export class AudioService {
       return;
     }
 
-    const updateProgress = () => {
-      this.progressAnimationFrameId = null;
-      this.syncCurrentTime();
+    // Run progress rAF loop outside Angular zone to avoid triggering
+    // change detection ~60x/sec. Signal writes still notify dependents.
+    this.ngZone.runOutsideAngular(() => {
+      const updateProgress = () => {
+        this.progressAnimationFrameId = null;
+        this.syncCurrentTime();
 
-      if (!this.audio.paused && !this.audio.ended && !this.document.hidden) {
-        this.progressAnimationFrameId = this.requestAnimationFrame(updateProgress);
-      }
-    };
+        if (!this.audio.paused && !this.audio.ended && !this.document.hidden) {
+          this.progressAnimationFrameId = this.requestAnimationFrame(updateProgress);
+        }
+      };
 
-    this.progressAnimationFrameId = this.requestAnimationFrame(updateProgress);
+      this.progressAnimationFrameId = this.requestAnimationFrame(updateProgress);
+    });
   }
 
   private stopProgressUpdates() {

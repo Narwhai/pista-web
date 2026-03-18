@@ -1,0 +1,180 @@
+<div class="settings-page">
+  <!-- Header -->
+  <div class="settings-header">
+    <button class="btn btn-sm btn-square" (click)="goBack()" title="Back">
+      <lucide-icon name="arrow-left" class="w-5 h-5" [strokeWidth]="1"></lucide-icon>
+    </button>
+    <h1 class="text-xl font-semibold">Settings</h1>
+  </div>
+
+  @if (loading()) {
+    <div class="flex items-center justify-center py-16">
+      <span class="loading loading-spinner loading-md"></span>
+    </div>
+  } @else {
+    <div class="settings-sections">
+      <!-- Theme -->
+      <section class="settings-section">
+        <h2 class="settings-section__title">
+          <lucide-icon name="sun" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+          Appearance
+        </h2>
+        <div class="settings-section__body">
+          <div class="settings-field">
+            <label class="settings-field__label">Theme</label>
+            <div class="join">
+              <button
+                class="btn btn-sm join-item"
+                [class.btn-active]="theme() === 'light'"
+                (click)="setTheme('light')"
+              >
+                <lucide-icon name="sun" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                Light
+              </button>
+              <button
+                class="btn btn-sm join-item"
+                [class.btn-active]="theme() === 'dark'"
+                (click)="setTheme('dark')"
+              >
+                <lucide-icon name="moon" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                Dark
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Playback -->
+      <section class="settings-section">
+        <h2 class="settings-section__title">
+          <lucide-icon name="play" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+          Playback
+        </h2>
+        <div class="settings-section__body">
+          <div class="settings-field">
+            <label class="settings-field__label">Default Volume</label>
+            <div class="flex items-center gap-3">
+              <input
+                type="range"
+                class="range range-sm range-primary flex-1"
+                min="0"
+                max="100"
+                step="1"
+                [value]="defaultVolume()"
+                (input)="onVolumeChange($event)"
+                (change)="saveVolume()"
+              />
+              <span class="text-sm tabular-nums w-10 text-right opacity-70">
+                {{ getVolumePercent() }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Library -->
+      <section class="settings-section">
+        <h2 class="settings-section__title">
+          <lucide-icon name="turntable" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+          Library
+        </h2>
+        <div class="settings-section__body">
+          <div class="settings-field">
+            <label class="settings-field__label">Music Directories</label>
+
+            <!-- Path list -->
+            @if (musicPaths().length > 0) {
+              <div class="settings-paths">
+                @for (path of musicPaths(); track path; let i = $index) {
+                  <div class="settings-path-item">
+                    <span class="settings-path-item__text" [title]="path">{{ path }}</span>
+                    <div class="flex gap-1">
+                      <button
+                        class="btn btn-xs btn-square"
+                        title="Scan this path"
+                        (click)="scanSinglePath(path)"
+                        [disabled]="scanStatus() === 'scanning'"
+                      >
+                        <lucide-icon
+                          name="search"
+                          class="w-3.5 h-3.5"
+                          [strokeWidth]="1.5"
+                        ></lucide-icon>
+                      </button>
+                      <button
+                        class="btn btn-xs btn-square"
+                        title="Remove"
+                        (click)="removePath(i)"
+                      >
+                        <lucide-icon
+                          name="x"
+                          class="w-3.5 h-3.5"
+                          [strokeWidth]="1.5"
+                        ></lucide-icon>
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="text-sm opacity-50 italic">No music directories configured.</p>
+            }
+
+            <!-- Add path -->
+            <div class="flex gap-2 mt-2">
+              <button class="btn btn-sm" (click)="openDirectoryPicker()">
+                <lucide-icon name="folder-open" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                Browse…
+              </button>
+            </div>
+          </div>
+
+          @if (musicPaths().length > 0) {
+            <div class="settings-field">
+              <button
+                class="btn btn-sm btn-primary"
+                (click)="scanAll()"
+                [disabled]="scanStatus() === 'scanning'"
+              >
+                @if (scanStatus() === 'scanning') {
+                  <span class="loading loading-spinner loading-xs"></span>
+                  Scanning…
+                } @else if (scanStatus() === 'done') {
+                  <lucide-icon name="check" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                  Scan Complete
+                } @else {
+                  <lucide-icon name="search" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                  Scan All Directories
+                }
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- About -->
+      <section class="settings-section">
+        <h2 class="settings-section__title">
+          <lucide-icon name="info" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+          About
+        </h2>
+        <div class="settings-section__body">
+          <div class="settings-field">
+            <p class="text-sm opacity-70">
+              <strong>Web Music Player</strong><br />
+              A full-stack music player with Go backend and Angular frontend.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  }
+</div>
+
+<!-- Directory picker modal -->
+@if (showDirectoryPicker()) {
+  <app-directory-picker
+    (selected)="onDirectorySelected($event)"
+    (cancelled)="closeDirectoryPicker()"
+  ></app-directory-picker>
+}

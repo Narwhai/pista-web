@@ -1,0 +1,54 @@
+<div class="modal modal-open">
+  <div class="modal-box dir-picker">
+    <!-- Header -->
+    <h3 class="font-bold text-lg mb-3">Select Directory</h3>
+
+    <!-- Breadcrumb / current path -->
+    <div class="dir-picker__breadcrumb">
+      @if (parentPath()) {
+        <button class="btn btn-xs btn-square" title="Go up" (click)="goUp()">
+          <lucide-icon name="arrow-up" class="w-3.5 h-3.5" [strokeWidth]="1.5"></lucide-icon>
+        </button>
+      }
+      <span class="dir-picker__path" [title]="currentPath()">{{ currentPath() }}</span>
+    </div>
+
+    <!-- Directory listing -->
+    <div class="dir-picker__list">
+      @if (loading()) {
+        <div class="flex items-center justify-center py-8">
+          <span class="loading loading-spinner loading-sm"></span>
+        </div>
+      } @else if (error()) {
+        <div class="py-6 text-center text-sm text-error">{{ error() }}</div>
+      } @else if (directories().length === 0) {
+        <div class="py-6 text-center text-sm opacity-50 italic">No subdirectories</div>
+      } @else {
+        @for (dir of directories(); track dir.path) {
+          <button
+            class="dir-picker__entry"
+            [class.dir-picker__entry--active]="highlightedPath() === dir.path"
+            (click)="onEntryClick(dir)"
+            (dblclick)="onEntryDblClick(dir)"
+          >
+            <lucide-icon name="folder" class="w-4 h-4 shrink-0 opacity-60" [strokeWidth]="1.5"></lucide-icon>
+            <span class="dir-picker__entry-name">{{ dir.name }}</span>
+          </button>
+        }
+      }
+    </div>
+
+    <!-- Actions -->
+    <div class="modal-action">
+      <button class="btn btn-ghost btn-sm" (click)="cancel()">Cancel</button>
+      <button
+        class="btn btn-primary btn-sm"
+        (click)="confirm()"
+        [disabled]="loading()"
+      >
+        Select "{{ selectionLabel() }}"
+      </button>
+    </div>
+  </div>
+  <div class="modal-backdrop" (click)="cancel()"></div>
+</div>

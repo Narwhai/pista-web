@@ -22,6 +22,11 @@ export const routes: Routes = [
       import('./components/language-view/language-view').then((m) => m.LanguageViewComponent),
   },
   {
+    path: 'settings',
+    loadComponent: () =>
+      import('./components/settings/settings').then((m) => m.SettingsComponent),
+  },
+  {
     path: '',
     redirectTo: 'library/albums',
     pathMatch: 'full',

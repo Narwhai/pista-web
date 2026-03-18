@@ -34,6 +34,9 @@ import {
   Pencil,
   Check,
   Ellipsis,
+  Settings,
+  Folder,
+  FolderOpen,
 } from 'lucide-angular';
 
 import { routes } from './app.routes';
@@ -76,6 +79,9 @@ export const appConfig: ApplicationConfig = {
         Pencil,
         Check,
         Ellipsis,
+        Settings,
+        Folder,
+        FolderOpen,
       }),
     ),
   ],
