@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
@@ -115,6 +115,13 @@ export class AlbumViewComponent {
     this.router.navigate(['/label', labelName]);
   }
 
+  navigateToLanguage(language: string, event?: Event) {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.router.navigate(['/language', language]);
+  }
+
   goBack() {
     this.router.navigate(['/']);
   }
@@ -158,4 +165,46 @@ export class AlbumViewComponent {
     if (!artists || artists.length === 0) return '';
     return artists.map((a) => a.name).join(', ');
   }
+
+  // Aggregate unique non-empty languages across album songs
+  aggregatedLanguages = computed(() => {
+    const album = this.album();
+    if (!album || !album.songs) return [];
+
+    const seen = new Set<string>();
+    const result: string[] = [];
+
+    for (const song of album.songs) {
+      if (!song.languages) continue;
+      for (const lang of song.languages) {
+        const lower = lang.toLowerCase();
+        if (!seen.has(lower)) {
+          seen.add(lower);
+          result.push(lang);
+        }
+      }
+    }
+
+    return result;
+  });
+
+  // Aggregate unique non-empty release countries across album songs
+  aggregatedCountries = computed(() => {
+    const album = this.album();
+    if (!album || !album.songs) return [];
+
+    const seen = new Set<string>();
+    const result: string[] = [];
+
+    for (const song of album.songs) {
+      if (!song.release_country) continue;
+      const trimmed = song.release_country.trim();
+      if (trimmed && !seen.has(trimmed.toLowerCase())) {
+        seen.add(trimmed.toLowerCase());
+        result.push(trimmed);
+      }
+    }
+
+    return result;
+  });
 }

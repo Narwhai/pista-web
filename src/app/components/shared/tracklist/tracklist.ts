@@ -31,6 +31,8 @@ export type TracklistColumn =
   | 'engineers'
   | 'composers'
   | 'lyricists'
+  | 'languages'
+  | 'release_country'
   | 'roles';
 
 @Component({
@@ -108,6 +110,9 @@ export class TracklistComponent {
       duration: columns.includes('duration') && selectedColumns.includes('duration'),
       format: columns.includes('format') && selectedColumns.includes('format'),
       roles: columns.includes('roles') && selectedColumns.includes('roles'),
+      languages: columns.includes('languages') && selectedColumns.includes('languages'),
+      release_country:
+        columns.includes('release_country') && selectedColumns.includes('release_country'),
       producers:
         columns.includes('producers') &&
         selectedColumns.includes('producers') &&
@@ -299,6 +304,32 @@ export class TracklistComponent {
       });
     }
 
+    // Languages column
+    if (this.stableColumns().includes('languages')) {
+      defs.push({
+        id: 'languages',
+        header: 'Language',
+        size: 120,
+        minSize: 80,
+        enableSorting: false,
+        enableResizing: true,
+        accessorFn: (row) => row.languages ?? [],
+      });
+    }
+
+    // Release Country column
+    if (this.stableColumns().includes('release_country')) {
+      defs.push({
+        id: 'release_country',
+        header: 'Country',
+        size: 120,
+        minSize: 80,
+        enableSorting: false,
+        enableResizing: true,
+        accessorFn: (row) => row.release_country ?? '',
+      });
+    }
+
     // Roles column - for Credits section
     if (this.stableColumns().includes('roles')) {
       defs.push({
@@ -433,6 +464,11 @@ export class TracklistComponent {
     this.router.navigate(['/album', encodeURIComponent(albumID)]);
   }
 
+  navigateToLanguage(language: string, event: Event): void {
+    event.stopPropagation();
+    this.router.navigate(['/language', language]);
+  }
+
   isCurrentSong(song: Song): boolean {
     const current = this.audio.currentSong();
     return current?.id === song.id;
@@ -548,6 +584,8 @@ export class TracklistComponent {
           'album',
           'cover',
           'duration',
+          'languages',
+          'release_country',
         ].includes(col.id),
       );
   }
@@ -569,6 +607,8 @@ export class TracklistComponent {
     order.push('title');
     if (columns.includes('album')) order.push('album');
     if (columns.includes('format')) order.push('format');
+    if (columns.includes('languages')) order.push('languages');
+    if (columns.includes('release_country')) order.push('release_country');
     if (columns.includes('producers')) order.push('producers');
     if (columns.includes('engineers')) order.push('engineers');
     if (columns.includes('composers')) order.push('composers');

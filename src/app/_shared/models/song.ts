@@ -17,6 +17,8 @@ export interface Song {
   original_date?: string;
   record_label?: string;
   release_type?: string;
+  languages?: string[];
+  release_country?: string;
   year: number;
   genre: string;
   track_number: number;

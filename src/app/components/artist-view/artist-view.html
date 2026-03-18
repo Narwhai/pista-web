@@ -100,7 +100,8 @@
                 <app-tracklist
                   [songs]="songs"
                   [creditEntries]="credits()"
-                  [columns]="['cover', 'album', 'roles']"
+                  [columns]="['cover', 'album', 'languages', 'release_country', 'roles']"
+                  [visibleColumns]="['cover', 'album', 'roles']"
                   [showHeader]="true"
                   [showTrackNumber]="false"
                   (songDoubleClick)="playSong($event, songs)"
@@ -116,7 +117,8 @@
                   <app-tracklist
                     [songs]="group.songs"
                     [creditEntries]="credits()"
-                    [columns]="['cover', 'album', 'roles']"
+                    [columns]="['cover', 'album', 'languages', 'release_country', 'roles']"
+                    [visibleColumns]="['cover', 'album', 'roles']"
                     [showHeader]="false"
                     [showTrackNumber]="false"
                     (songDoubleClick)="playSong($event, group.songs)"

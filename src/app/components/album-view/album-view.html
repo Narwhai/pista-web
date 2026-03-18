@@ -86,7 +86,7 @@
         <h2 class="text-2xl font-bold mb-6">Tracklist</h2>
         <app-tracklist
           [songs]="album.songs"
-          [columns]="['producers', 'engineers', 'composers', 'lyricists', 'format', 'duration']"
+          [columns]="['languages', 'release_country', 'producers', 'engineers', 'composers', 'lyricists', 'format', 'duration']"
           (songDoubleClick)="playSong($event)"
         />
       </section>
@@ -110,6 +110,47 @@
           @if (!isLast) {
             <span class="text-base-content/50">•</span>
           }
+        }
+      </div>
+    }
+
+    @if (aggregatedLanguages().length > 0 || aggregatedCountries().length > 0) {
+      <div
+        class="pt-4 text-base-content/70 text-sm flex flex-wrap gap-x-6 gap-y-1"
+        [class.mt-8]="!album.labels || album.labels.length === 0"
+        [class.mt-2]="album.labels && album.labels.length > 0"
+        [class.border-t]="!album.labels || album.labels.length === 0"
+        [class.border-base-300]="!album.labels || album.labels.length === 0"
+      >
+        @if (aggregatedLanguages().length > 0) {
+          <span>
+            <strong class="text-base-content font-semibold"
+              >Language@if (aggregatedLanguages().length > 1) {
+                s
+              }:</strong
+            >
+            @for (lang of aggregatedLanguages(); track lang; let isLast = $last) {
+              <a
+                class="hover:underline cursor-pointer"
+                (click)="navigateToLanguage(lang, $event)"
+              >{{ lang }}</a>
+              @if (!isLast) {
+                ,
+              }
+            }
+          </span>
+        }
+        @if (aggregatedCountries().length > 0) {
+          <span>
+            <strong class="text-base-content font-semibold"
+              >Release Countr@if (aggregatedCountries().length > 1) {
+                ies
+              } @else {
+                y
+              }:</strong
+            >
+            {{ aggregatedCountries().join(', ') }}
+          </span>
         }
       </div>
     }

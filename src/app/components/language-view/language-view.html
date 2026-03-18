@@ -1,0 +1,53 @@
+@if (loading()) {
+  <div class="p-8 text-center text-base-content/70">
+    <span class="loading loading-spinner loading-lg"></span>
+    <p class="mt-4">Loading songs...</p>
+  </div>
+}
+
+@if (error()) {
+  <div class="p-8 text-center">
+    <div class="alert alert-error max-w-md mx-auto">
+      <p>{{ error() }}</p>
+    </div>
+    <button class="btn btn-primary mt-4 gap-2" (click)="goBack()">
+      <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+      Back to Library
+    </button>
+  </div>
+}
+
+@if (!loading()) {
+  <div class="p-8 max-w-6xl mx-auto">
+    <div class="mb-8">
+      <button class="btn btn-ghost btn-sm mb-4 gap-2" (click)="goBack()">
+        <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+        Back
+      </button>
+      <h1 class="text-5xl font-bold mb-2">{{ language() }}</h1>
+      <div class="text-base-content/70 text-sm">
+        @if (songs().length > 0) {
+          <span>{{ songs().length }} {{ songs().length === 1 ? 'song' : 'songs' }}</span>
+          <span class="mx-1">•</span>
+          <span>{{ formatTotalDuration(totalDuration()) }}</span>
+        }
+      </div>
+    </div>
+
+    @if (songs().length > 0) {
+      <div class="bg-base-100 p-4">
+        <app-tracklist
+          [songs]="songs()"
+          [columns]="['cover', 'album', 'languages', 'release_country', 'duration']"
+          [showHeader]="true"
+          [showTrackNumber]="true"
+          (songDoubleClick)="playSong($event)"
+        />
+      </div>
+    } @else {
+      <div class="text-center text-base-content/70 py-12">
+        <p>No songs found for this language.</p>
+      </div>
+    }
+  </div>
+}

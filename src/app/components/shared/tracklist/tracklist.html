@@ -288,6 +288,30 @@
                     }
                   </div>
                 }
+                <!-- Languages -->
+                @case ('languages') {
+                  <div
+                    class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2 text-base-content/70"
+                  >
+                    @for (lang of row.original.languages ?? []; track lang; let isLast = $last) {
+                      <a
+                        class="hover:underline cursor-pointer"
+                        (click)="navigateToLanguage(lang, $event)"
+                      >{{ lang }}</a>
+                      @if (!isLast) {
+                        <span>,&nbsp;</span>
+                      }
+                    }
+                  </div>
+                }
+                <!-- Release Country -->
+                @case ('release_country') {
+                  <div
+                    class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2 text-base-content/70"
+                  >
+                    {{ row.original.release_country }}
+                  </div>
+                }
                 <!-- Roles column for Credits section -->
                 @case ('roles') {
                   <div class="whitespace-nowrap h-full flex items-center px-2 gap-1">

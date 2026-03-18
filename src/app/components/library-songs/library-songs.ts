@@ -53,6 +53,19 @@ export class LibrarySongsComponent {
     'lyricists',
   ];
 
+  availableColumns: TracklistColumn[] = [
+    'cover',
+    'album',
+    'duration',
+    'format',
+    'producers',
+    'engineers',
+    'composers',
+    'lyricists',
+    'languages',
+    'release_country',
+  ];
+
   columnSelection = computed(() => {
     const config = this.songsConfig();
     return (config.columns as TracklistColumn[] | undefined) ?? this.defaultColumns;

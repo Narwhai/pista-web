@@ -18,7 +18,7 @@
         }
         <app-tracklist
           [songs]="group.songs"
-          [columns]="defaultColumns"
+          [columns]="availableColumns"
           [visibleColumns]="columnSelection()"
           [showHeader]="songsConfig().groupBy === 'none'"
           [showColumnMenu]="songsConfig().groupBy === 'none'"

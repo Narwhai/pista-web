@@ -232,7 +232,8 @@
             <app-album-tracklist
               [album]="album"
               [songs]="album.songs"
-              [columns]="['format', 'duration']"
+              [columns]="['format', 'languages', 'release_country', 'duration']"
+              [visibleColumns]="['format', 'duration']"
               [showHeader]="true"
               [showTrackCount]="true"
               [showDuration]="true"

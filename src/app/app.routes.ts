@@ -17,6 +17,11 @@ export const routes: Routes = [
       import('./components/label-view/label-view').then((m) => m.LabelViewComponent),
   },
   {
+    path: 'language/:lang',
+    loadComponent: () =>
+      import('./components/language-view/language-view').then((m) => m.LanguageViewComponent),
+  },
+  {
     path: '',
     redirectTo: 'library/albums',
     pathMatch: 'full',

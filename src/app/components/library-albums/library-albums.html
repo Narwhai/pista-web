@@ -22,7 +22,8 @@
             <app-album-tracklist
               [album]="album"
               [songs]="album.songs"
-              [columns]="['producers', 'engineers', 'composers', 'lyricists', 'format', 'duration']"
+              [columns]="['producers', 'engineers', 'composers', 'lyricists', 'format', 'languages', 'release_country', 'duration']"
+              [visibleColumns]="['producers', 'engineers', 'composers', 'lyricists', 'format', 'duration']"
               [showHeader]="true"
               [showTrackCount]="true"
               [showDuration]="true"
