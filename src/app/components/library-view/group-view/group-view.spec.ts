@@ -1,17 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
 
-import { GroupView } from './group-view';
+import { provideLucideIcons } from '../../../testing/provide-icons';
+import { GroupViewComponent } from './group-view';
 
-describe('GroupView', () => {
-  let component: GroupView;
-  let fixture: ComponentFixture<GroupView>;
+describe('GroupViewComponent', () => {
+  let component: GroupViewComponent;
+  let fixture: ComponentFixture<GroupViewComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [GroupView],
+      imports: [GroupViewComponent],
+      providers: [provideLucideIcons(), provideHttpClient()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(GroupView);
+    fixture = TestBed.createComponent(GroupViewComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

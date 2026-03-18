@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { ViewConfig } from './view-config';
+import { ViewConfigService } from './view-config';
 
-describe('ViewConfig', () => {
-  let service: ViewConfig;
+describe('ViewConfigService', () => {
+  let service: ViewConfigService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(ViewConfig);
+    service = TestBed.inject(ViewConfigService);
   });
 
   it('should be created', () => {

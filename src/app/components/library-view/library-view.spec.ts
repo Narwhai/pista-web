@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
 
+import { provideLucideIcons } from '../../testing/provide-icons';
 import { LibraryViewComponent } from './library-view';
 
 describe('LibraryViewComponent', () => {
@@ -9,6 +11,7 @@ describe('LibraryViewComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LibraryViewComponent],
+      providers: [provideLucideIcons(), provideHttpClient()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LibraryViewComponent);

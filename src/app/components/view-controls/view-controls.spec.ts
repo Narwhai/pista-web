@@ -1,22 +1,32 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ViewControls } from './view-controls';
+import { provideLucideIcons } from '../../testing/provide-icons';
+import { ViewControlsComponent } from './view-controls';
 
-describe('ViewControls', () => {
-  let component: ViewControls;
-  let fixture: ComponentFixture<ViewControls>;
+@Component({
+  standalone: true,
+  imports: [ViewControlsComponent],
+  template: `<app-view-controls viewId="test" />`,
+})
+class TestHostComponent {}
+
+describe('ViewControlsComponent', () => {
+  let fixture: ComponentFixture<TestHostComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ViewControls],
+      imports: [TestHostComponent],
+      providers: [provideLucideIcons()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ViewControls);
-    component = fixture.componentInstance;
+    fixture = TestBed.createComponent(TestHostComponent);
+    fixture.detectChanges();
     await fixture.whenStable();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const viewControls = fixture.nativeElement.querySelector('app-view-controls');
+    expect(viewControls).toBeTruthy();
   });
 });

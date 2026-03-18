@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Library } from './library';
+import { LibraryService } from './library';
 
-describe('Library', () => {
-  let service: Library;
+describe('LibraryService', () => {
+  let service: LibraryService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Library);
+    service = TestBed.inject(LibraryService);
   });
 
   it('should be created', () => {

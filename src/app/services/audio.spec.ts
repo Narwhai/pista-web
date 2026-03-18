@@ -39,7 +39,14 @@ describe('AudioService', () => {
     scheduledAnimationFrame = null;
     mockAudio = new MockAudio();
 
-    vi.stubGlobal('Audio', vi.fn(() => mockAudio));
+    // Use a regular function (not arrow) so it can be called with `new`
+    vi.stubGlobal(
+      'Audio',
+      vi.fn(function (this: MockAudio) {
+        Object.setPrototypeOf(mockAudio, MockAudio.prototype);
+        return mockAudio;
+      }),
+    );
     vi.stubGlobal(
       'requestAnimationFrame',
       vi.fn((callback: FrameRequestCallback) => {

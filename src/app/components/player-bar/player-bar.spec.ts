@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 
 import type { Song } from '../../_shared/models/song';
 import { AudioService } from '../../services/audio';
+import { provideLucideIcons } from '../../testing/provide-icons';
 import { PlayerBarComponent } from './player-bar';
 
 class AudioServiceStub {
@@ -33,6 +34,7 @@ describe('PlayerBarComponent', () => {
     await TestBed.configureTestingModule({
       imports: [PlayerBarComponent],
       providers: [
+        provideLucideIcons(),
         { provide: AudioService, useValue: audioService },
         { provide: Router, useValue: router },
       ],
