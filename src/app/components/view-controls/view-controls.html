@@ -126,4 +126,51 @@
       }
     </div>
   }
+
+  @if (showBpmFilter()) {
+    <div class="divider divider-horizontal mx-0"></div>
+    <div class="flex items-center gap-2">
+      <span class="text-xs font-medium text-base-content/70">BPM</span>
+      <label class="input input-sm input-bordered flex items-center gap-1.5 w-24">
+        <span class="text-[10px] text-base-content/50">Min</span>
+        <input
+          type="number"
+          min="1"
+          max="400"
+          inputmode="numeric"
+          class="w-full"
+          [ngModel]="bpmMinInput()"
+          (ngModelChange)="bpmMinInput.set($event)"
+          (keydown)="onBpmKeydown($event)"
+        />
+      </label>
+      <label class="input input-sm input-bordered flex items-center gap-1.5 w-24">
+        <span class="text-[10px] text-base-content/50">Max</span>
+        <input
+          type="number"
+          min="1"
+          max="400"
+          inputmode="numeric"
+          class="w-full"
+          [ngModel]="bpmMaxInput()"
+          (ngModelChange)="bpmMaxInput.set($event)"
+          (keydown)="onBpmKeydown($event)"
+        />
+      </label>
+      <button
+        class="btn btn-sm btn-primary"
+        [disabled]="!hasAnyBpmInput()"
+        (click)="onBpmSearch()"
+      >
+        <lucide-icon name="search" class="w-3.5 h-3.5" [strokeWidth]="1.5"></lucide-icon>
+        Search
+      </button>
+      @if (hasBpmFilter()) {
+        <button class="btn btn-sm btn-ghost" (click)="onBpmClear()">
+          <lucide-icon name="x" class="w-3.5 h-3.5" [strokeWidth]="1.5"></lucide-icon>
+          Clear
+        </button>
+      }
+    </div>
+  }
 </div>

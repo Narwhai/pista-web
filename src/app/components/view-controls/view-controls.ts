@@ -1,4 +1,4 @@
-import { Component, inject, input, output, computed, Signal, effect } from '@angular/core';
+import { Component, inject, input, output, computed, signal, Signal, effect } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -11,6 +11,11 @@ import {
   SORT_BY_LABELS,
   SORT_DIRECTION_LABELS,
 } from '../../services/view-config';
+
+export interface BpmFilterRange {
+  min?: number;
+  max?: number;
+}
 
 @Component({
   selector: 'app-view-controls',
@@ -31,6 +36,7 @@ export class ViewControlsComponent {
   showGroupBy = input(true);
   showSortBy = input(true);
   showLayoutToggle = input(false);
+  showBpmFilter = input(false);
   groupByOptions = input<string[] | undefined>(undefined);
   sortByOptions = input<string[] | undefined>(undefined);
 
@@ -42,6 +48,14 @@ export class ViewControlsComponent {
   sortDirectionChange = output<'asc' | 'desc'>();
   groupSortDirectionChange = output<'asc' | 'desc'>();
   layoutChange = output<ViewLayout>();
+  bpmFilterApply = output<BpmFilterRange | null>();
+
+  // BPM filter local state — ngModel on type="number" emits number | null
+  protected readonly bpmMinInput = signal<number | null>(null);
+  protected readonly bpmMaxInput = signal<number | null>(null);
+  protected readonly activeBpmFilter = signal<BpmFilterRange | null>(null);
+  protected readonly hasBpmFilter = computed(() => this.activeBpmFilter() !== null);
+  protected readonly hasAnyBpmInput = computed(() => this.bpmMinInput() != null || this.bpmMaxInput() != null);
 
   // Internal state signal for this view instance
   protected config: Signal<ViewConfig>;
@@ -161,5 +175,51 @@ export class ViewControlsComponent {
     const viewId = this.viewId();
     this.configService.setGroupSortDirection(viewId, value);
     this.groupSortDirectionChange.emit(value);
+  }
+
+  // ── BPM filter ──────────────────────────────────────────
+
+  protected onBpmSearch(): void {
+    const range = this.getNormalizedBpmRange();
+    this.activeBpmFilter.set(range);
+    this.bpmFilterApply.emit(range);
+  }
+
+  protected onBpmClear(): void {
+    this.bpmMinInput.set(null);
+    this.bpmMaxInput.set(null);
+    this.activeBpmFilter.set(null);
+    this.bpmFilterApply.emit(null);
+  }
+
+  protected onBpmKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter') {
+      this.onBpmSearch();
+    }
+  }
+
+  private getNormalizedBpmRange(): BpmFilterRange | null {
+    const min = this.validBpm(this.bpmMinInput());
+    const max = this.validBpm(this.bpmMaxInput());
+
+    if (min == null && max == null) {
+      return null;
+    }
+
+    if (min != null && max != null && min > max) {
+      return { min: max, max: min };
+    }
+
+    return {
+      min: min ?? undefined,
+      max: max ?? undefined,
+    };
+  }
+
+  private validBpm(value: number | null): number | null {
+    if (value == null || !Number.isFinite(value) || value <= 0) {
+      return null;
+    }
+    return value;
   }
 }

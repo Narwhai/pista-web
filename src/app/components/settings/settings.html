@@ -152,6 +152,60 @@
         </div>
       </section>
 
+      <!-- BPM Analysis -->
+      <section class="settings-section">
+        <h2 class="settings-section__title">
+          <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+          BPM Analysis
+        </h2>
+        <div class="settings-section__body">
+          <div class="settings-field">
+            <label class="settings-field__label">Status</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm opacity-70">{{ bpmCoverageLabel() }}</span>
+              @if (bpmStatus(); as status) {
+                @if (!status.aubio_available) {
+                  <div class="badge badge-warning badge-outline badge-sm">aubio unavailable</div>
+                } @else if (status.analyzing) {
+                  <div class="badge badge-info badge-outline badge-sm">
+                    Analyzing… {{ status.progress_analyzed ?? status.analyzed }}/{{ status.total }}
+                  </div>
+                }
+              }
+            </div>
+          </div>
+
+          @if (bpmError()) {
+            <div class="alert alert-warning alert-sm">
+              <span>{{ bpmError() }}</span>
+            </div>
+          }
+
+          <div class="settings-field">
+            <label class="settings-field__label">Force Analysis</label>
+            <p class="text-xs opacity-60">
+              BPM is automatically detected during library scans. Use this to re-analyze all tracks.
+            </p>
+            <div class="mt-1">
+              <button
+                class="btn btn-sm btn-primary"
+                [class.loading]="bpmAnalysisStarting()"
+                [disabled]="bpmAnalysisStarting() || bpmStatus()?.analyzing || bpmStatus()?.aubio_available === false"
+                (click)="startBpmAnalysis()"
+              >
+                @if (bpmStatus()?.analyzing) {
+                  <span class="loading loading-spinner loading-xs"></span>
+                  Analyzing…
+                } @else {
+                  <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                  Analyze BPM
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- About -->
       <section class="settings-section">
         <h2 class="settings-section__title">

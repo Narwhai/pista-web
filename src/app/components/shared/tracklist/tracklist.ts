@@ -503,8 +503,7 @@ export class TracklistComponent {
       return '—';
     }
 
-    const rounded = Math.round(bpm * 10) / 10;
-    return Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(1);
+    return `${Math.round(bpm)}`;
   }
 
   getFileFormat(path: string): string {

@@ -5,6 +5,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { SettingsService } from '../../services/settings';
 import { ThemeService, Theme } from '../../services/theme';
 import { LibraryService } from '../../services/library';
+import { BpmService } from '../../services/bpm';
 import { DirectoryPickerComponent } from './directory-picker/directory-picker';
 
 @Component({
@@ -18,12 +19,25 @@ export class SettingsComponent implements OnInit {
   private readonly settingsService = inject(SettingsService);
   private readonly themeService = inject(ThemeService);
   private readonly libraryService = inject(LibraryService);
+  private readonly bpmService = inject(BpmService);
   private readonly router = inject(Router);
 
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly scanPath = signal('');
   readonly scanStatus = signal<'idle' | 'scanning' | 'done'>('idle');
+
+  // BPM analysis state
+  readonly bpmStatus = this.bpmService.status;
+  readonly bpmAnalysisStarting = this.bpmService.starting;
+  readonly bpmError = this.bpmService.error;
+  readonly bpmCoverageLabel = computed(() => {
+    const status = this.bpmStatus();
+    if (!status || status.total === 0) {
+      return 'No BPM data yet';
+    }
+    return `${status.analyzed}/${status.total} songs with BPM`;
+  });
 
   readonly theme = computed(() => this.themeService.theme());
 
@@ -146,5 +160,14 @@ export class SettingsComponent implements OnInit {
 
   getVolumePercent(): string {
     return `${this.defaultVolume()}%`;
+  }
+
+  // ── BPM Analysis ────────────────────────────────────────
+
+  async startBpmAnalysis(): Promise<void> {
+    const started = await this.bpmService.startAnalysis();
+    if (started) {
+      await this.bpmService.refreshStatus();
+    }
   }
 }
