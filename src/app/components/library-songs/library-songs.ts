@@ -1,8 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 
 import { LibraryService } from '../../services/library';
 import { ViewConfigService, ViewConfig } from '../../services/view-config';
 import { AudioService } from '../../services/audio';
+import { BpmService } from '../../services/bpm';
+import { PlaylistsService } from '../../services/playlists';
 import { Song } from '../../_shared/models/song';
 import { TracklistComponent, TracklistColumn } from '../shared/tracklist/tracklist';
 import { ViewControlsComponent } from '../view-controls/view-controls';
@@ -17,7 +20,7 @@ interface SongGroup {
 @Component({
   selector: 'app-library-songs',
   standalone: true,
-  imports: [TracklistComponent, ViewControlsComponent],
+  imports: [TracklistComponent, ViewControlsComponent, FormsModule],
   templateUrl: './library-songs.html',
   styleUrl: './library-songs.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,8 +29,53 @@ export class LibrarySongsComponent {
   private library = inject(LibraryService);
   private configService = inject(ViewConfigService);
   private audio = inject(AudioService);
+  private bpm = inject(BpmService);
+  private playlists = inject(PlaylistsService);
+  private wasAnalyzing = false;
 
   songsConfig = computed(() => this.configService.getConfig('library-songs')());
+  protected readonly bpmStatus = this.bpm.status;
+  protected readonly bpmDistribution = this.bpm.distribution;
+  protected readonly bpmStatusLoading = this.bpm.loading;
+  protected readonly bpmAnalysisStarting = this.bpm.starting;
+  protected readonly bpmStatusError = this.bpm.error;
+  protected readonly playlistSaving = signal(false);
+  protected readonly playlistSaveMessage = signal<string | null>(null);
+  protected readonly playlistSaveError = signal<string | null>(null);
+  protected readonly minBpmInput = signal('');
+  protected readonly maxBpmInput = signal('');
+  protected readonly bpmRange = computed(() => this.getNormalizedBpmRange());
+  protected readonly hasBpmFilter = computed(() => this.bpmRange() !== null);
+  protected readonly filteredSongs = computed(() =>
+    this.applyBpmFilter(this.library.songs(), this.bpmRange()),
+  );
+  protected readonly totalSongCount = computed(() => this.library.songs().length);
+  protected readonly filteredSongCount = computed(() => this.filteredSongs().length);
+  protected readonly bpmCoverageLabel = computed(() => {
+    const status = this.bpmStatus();
+    if (!status || status.total === 0) {
+      return 'No BPM data yet';
+    }
+
+    return `${status.analyzed}/${status.total} with BPM`;
+  });
+  protected readonly bpmDistributionEntries = computed(() => {
+    const distribution = this.bpmDistribution();
+    const order = ['0-59', '60-79', '80-99', '100-119', '120-139', '140-159', '160-179', '180-199', '200+'];
+    const maxCount = Math.max(0, ...order.map((label) => distribution[label] ?? 0));
+
+    return order.map((label) => {
+      const count = distribution[label] ?? 0;
+      return {
+        label,
+        count,
+        widthPercent: maxCount > 0 ? (count / maxCount) * 100 : 0,
+      };
+    });
+  });
+  protected readonly hasBpmDistribution = computed(() =>
+    this.bpmDistributionEntries().some((entry) => entry.count > 0),
+  );
 
   constructor() {
     effect(() => {
@@ -42,6 +90,14 @@ export class LibrarySongsComponent {
           ...(needsColumns ? { columns: this.defaultColumns } : {}),
         });
       }
+    });
+
+    effect(() => {
+      const analyzing = this.bpmStatus()?.analyzing ?? false;
+      if (this.wasAnalyzing && !analyzing) {
+        void this.library.refreshLibrary();
+      }
+      this.wasAnalyzing = analyzing;
     });
   }
 
@@ -61,6 +117,7 @@ export class LibrarySongsComponent {
     'album',
     'duration',
     'format',
+    'bpm',
     'producers',
     'engineers',
     'composers',
@@ -74,7 +131,7 @@ export class LibrarySongsComponent {
     return (config.columns as TracklistColumn[] | undefined) ?? this.defaultColumns;
   });
 
-  songGroups = computed(() => this.groupAndSortSongs(this.library.songs(), this.songsConfig()));
+  songGroups = computed(() => this.groupAndSortSongs(this.filteredSongs(), this.songsConfig()));
 
   playSong(song: Song, playlist: Song[]): void {
     this.audio.playSong(song, playlist);
@@ -82,6 +139,52 @@ export class LibrarySongsComponent {
 
   onColumnsChange(columns: TracklistColumn[]): void {
     this.configService.setColumns('library-songs', columns);
+  }
+
+  protected onMinBpmChange(value: string): void {
+    this.minBpmInput.set(value);
+  }
+
+  protected onMaxBpmChange(value: string): void {
+    this.maxBpmInput.set(value);
+  }
+
+  protected clearBpmFilter(): void {
+    this.minBpmInput.set('');
+    this.maxBpmInput.set('');
+  }
+
+  protected async startBpmAnalysis(): Promise<void> {
+    const started = await this.bpm.startAnalysis();
+    if (started) {
+      await this.bpm.refreshStatus();
+    }
+  }
+
+  protected async saveFilteredSongsAsPlaylist(): Promise<void> {
+    const range = this.bpmRange();
+    const songs = this.filteredSongs();
+    if (!range || songs.length === 0) {
+      return;
+    }
+
+    this.playlistSaving.set(true);
+    this.playlistSaveMessage.set(null);
+    this.playlistSaveError.set(null);
+
+    try {
+      const playlist = await this.playlists.createPlaylist(this.getBpmPlaylistName(range));
+      await this.playlists.addSongs(
+        playlist.id,
+        songs.map((song) => song.id),
+      );
+      this.playlistSaveMessage.set(`Created playlist “${playlist.name}” with ${songs.length} songs.`);
+    } catch (error) {
+      console.error('Failed to create BPM playlist', error);
+      this.playlistSaveError.set('Failed to create BPM playlist');
+    } finally {
+      this.playlistSaving.set(false);
+    }
   }
 
   private groupAndSortSongs(songs: Song[], config: ViewConfig): SongGroup[] {
@@ -95,6 +198,14 @@ export class LibrarySongsComponent {
     const groups = this.groupSongs(songs, groupBy, sortBy, sortDirection);
 
     groups.sort((a, b) => {
+      if (sortBy === 'bpm') {
+        return this.compareNullableNumbers(
+          this.averageBpm(a.songs),
+          this.averageBpm(b.songs),
+          groupSortDirection,
+        );
+      }
+
       let comparison = 0;
       switch (sortBy) {
         case 'year':
@@ -232,6 +343,10 @@ export class LibrarySongsComponent {
     const multiplier = sortDirection === 'desc' ? -1 : 1;
 
     return songs.sort((a, b) => {
+      if (sortBy === 'bpm') {
+        return this.compareNullableNumbers(a.bpm, b.bpm, sortDirection);
+      }
+
       let comparison = 0;
 
       switch (sortBy) {
@@ -275,5 +390,114 @@ export class LibrarySongsComponent {
 
       return multiplier * comparison;
     });
+  }
+
+  private getNormalizedBpmRange(): { min?: number; max?: number } | null {
+    const min = this.parsePositiveNumber(this.minBpmInput());
+    const max = this.parsePositiveNumber(this.maxBpmInput());
+
+    if (min === null && max === null) {
+      return null;
+    }
+
+    if (min !== null && max !== null && min > max) {
+      return { min: max, max: min };
+    }
+
+    return {
+      min: min ?? undefined,
+      max: max ?? undefined,
+    };
+  }
+
+  private applyBpmFilter(
+    songs: Song[],
+    range: { min?: number; max?: number } | null,
+  ): Song[] {
+    if (!range) {
+      return songs;
+    }
+
+    return songs.filter((song) => {
+      if (song.bpm == null) {
+        return false;
+      }
+
+      if (range.min != null && song.bpm < range.min) {
+        return false;
+      }
+
+      if (range.max != null && song.bpm > range.max) {
+        return false;
+      }
+
+      return true;
+    });
+  }
+
+  private parsePositiveNumber(value: string): number | null {
+    const trimmed = value.trim();
+    if (!trimmed) {
+      return null;
+    }
+
+    const parsed = Number(trimmed);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return null;
+    }
+
+    return parsed;
+  }
+
+  private compareNullableNumbers(
+    a: number | null | undefined,
+    b: number | null | undefined,
+    direction: 'asc' | 'desc',
+  ): number {
+    const aMissing = a == null || Number.isNaN(a);
+    const bMissing = b == null || Number.isNaN(b);
+
+    if (aMissing && bMissing) {
+      return 0;
+    }
+
+    if (aMissing) {
+      return 1;
+    }
+
+    if (bMissing) {
+      return -1;
+    }
+
+    return direction === 'desc' ? b - a : a - b;
+  }
+
+  private averageBpm(songs: Song[]): number | null {
+    const bpms = songs.flatMap((song) => (song.bpm == null ? [] : [song.bpm]));
+    if (bpms.length === 0) {
+      return null;
+    }
+
+    return bpms.reduce((sum, bpm) => sum + bpm, 0) / bpms.length;
+  }
+
+  private getBpmPlaylistName(range: { min?: number; max?: number }): string {
+    const formatPart = (value: number | undefined) => {
+      if (value == null) {
+        return '';
+      }
+
+      return Number.isInteger(value) ? `${value}` : value.toFixed(1);
+    };
+
+    if (range.min != null && range.max != null) {
+      return `BPM ${formatPart(range.min)}-${formatPart(range.max)}`;
+    }
+
+    if (range.min != null) {
+      return `BPM ${formatPart(range.min)}+`;
+    }
+
+    return `BPM up to ${formatPart(range.max)}`;
   }
 }

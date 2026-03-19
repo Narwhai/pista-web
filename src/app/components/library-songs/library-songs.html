@@ -1,6 +1,15 @@
 <div class="flex flex-col gap-4 p-6 min-h-full">
-  <div class="flex items-center justify-between">
-    <h1 class="text-3xl font-bold">Songs</h1>
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h1 class="text-3xl font-bold">Songs</h1>
+      <p class="text-sm text-base-content/60 mt-1">
+        @if (hasBpmFilter()) {
+          Showing {{ filteredSongCount() }} of {{ totalSongCount() }} songs in BPM range
+        } @else {
+          {{ totalSongCount() }} songs in library
+        }
+      </p>
+    </div>
     <app-view-controls
       viewId="library-songs"
       [level]="songsConfig().level"
@@ -10,22 +19,145 @@
     ></app-view-controls>
   </div>
 
-  <div class="flex flex-col gap-6">
-    @for (group of songGroups(); track group.key) {
-      <div class="flex flex-col gap-3">
-        @if (songsConfig().groupBy !== 'none') {
-          <h2 class="text-xl font-semibold">{{ group.name }}</h2>
-        }
-        <app-tracklist
-          [songs]="group.songs"
-          [columns]="availableColumns"
-          [visibleColumns]="columnSelection()"
-          [showHeader]="songsConfig().groupBy === 'none'"
-          [showColumnMenu]="songsConfig().groupBy === 'none'"
-          (songDoubleClick)="playSong($event, group.songs)"
-          (columnsChange)="onColumnsChange($event)"
-        />
+  <div class="flex flex-wrap items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-3">
+    <div class="flex items-center gap-2 text-sm font-medium text-base-content/80">
+      <span>BPM Range</span>
+    </div>
+
+    <label class="input input-sm input-bordered flex items-center gap-2 w-28">
+      <span class="text-xs text-base-content/60">Min</span>
+      <input
+        type="number"
+        min="1"
+        max="400"
+        inputmode="numeric"
+        [ngModel]="minBpmInput()"
+        (ngModelChange)="onMinBpmChange($event)"
+      />
+    </label>
+
+    <label class="input input-sm input-bordered flex items-center gap-2 w-28">
+      <span class="text-xs text-base-content/60">Max</span>
+      <input
+        type="number"
+        min="1"
+        max="400"
+        inputmode="numeric"
+        [ngModel]="maxBpmInput()"
+        (ngModelChange)="onMaxBpmChange($event)"
+      />
+    </label>
+
+    <button class="btn btn-ghost btn-sm" [disabled]="!hasBpmFilter()" (click)="clearBpmFilter()">
+      Clear
+    </button>
+
+    <div class="badge badge-outline">{{ bpmCoverageLabel() }}</div>
+
+    @if (bpmStatus(); as status) {
+      @if (!status.aubio_available) {
+        <div class="badge badge-warning badge-outline">aubio unavailable</div>
+      } @else if (status.analyzing) {
+        <div class="badge badge-info badge-outline">
+          Analyzing… {{ status.progress_analyzed ?? status.analyzed }}/{{ status.total }}
+        </div>
+      }
+    }
+
+    <button
+      class="btn btn-primary btn-sm ml-auto"
+      [class.loading]="bpmAnalysisStarting()"
+      [disabled]="bpmAnalysisStarting() || bpmStatus()?.analyzing || bpmStatus()?.aubio_available === false"
+      (click)="startBpmAnalysis()"
+    >
+      Analyze BPM
+    </button>
+
+    <button
+      class="btn btn-secondary btn-sm"
+      [class.loading]="playlistSaving()"
+      [disabled]="playlistSaving() || !hasBpmFilter() || filteredSongCount() === 0"
+      (click)="saveFilteredSongsAsPlaylist()"
+    >
+      Save Filtered Playlist
+    </button>
+  </div>
+
+  @if (bpmStatusError()) {
+    <div class="alert alert-warning">
+      <span>{{ bpmStatusError() }}</span>
+    </div>
+  }
+
+  @if (playlistSaveError()) {
+    <div class="alert alert-error">
+      <span>{{ playlistSaveError() }}</span>
+    </div>
+  }
+
+  @if (playlistSaveMessage()) {
+    <div class="alert alert-success">
+      <span>{{ playlistSaveMessage() }}</span>
+    </div>
+  }
+
+  @if (hasBpmDistribution()) {
+    <div class="rounded-box border border-base-300 bg-base-100 px-4 py-3">
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold text-base-content/80">Tempo Distribution</h2>
+          <p class="text-xs text-base-content/60">Songs with detected BPM grouped into common tempo ranges</p>
+        </div>
+        <div class="badge badge-ghost">{{ bpmCoverageLabel() }}</div>
       </div>
+
+      <div class="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        @for (entry of bpmDistributionEntries(); track entry.label) {
+          @if (entry.count > 0) {
+            <div class="flex items-center gap-3">
+              <div class="w-16 shrink-0 text-xs text-base-content/70">{{ entry.label }}</div>
+              <div class="h-3 flex-1 overflow-hidden rounded-full bg-base-200">
+                <div
+                  class="h-full rounded-full bg-primary/70 transition-[width]"
+                  [style.width.%]="entry.widthPercent"
+                ></div>
+              </div>
+              <div class="w-8 shrink-0 text-right text-xs text-base-content/70">{{ entry.count }}</div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+
+  <div class="flex flex-col gap-6">
+    @if (filteredSongCount() === 0) {
+      <div class="alert">
+        <span>
+          @if (hasBpmFilter()) {
+            No songs match the selected BPM range.
+          } @else {
+            No songs to display.
+          }
+        </span>
+      </div>
+    } @else {
+      @for (group of songGroups(); track group.key) {
+        <div class="flex flex-col gap-3">
+          @if (songsConfig().groupBy !== 'none') {
+            <h2 class="text-xl font-semibold">{{ group.name }}</h2>
+          }
+          <app-tracklist
+            [songs]="group.songs"
+            [columns]="availableColumns"
+            [visibleColumns]="columnSelection()"
+            [showHeader]="songsConfig().groupBy === 'none'"
+            [showColumnMenu]="songsConfig().groupBy === 'none'"
+            (songDoubleClick)="playSong($event, group.songs)"
+            (columnsChange)="onColumnsChange($event)"
+          />
+        </div>
+      }
     }
   </div>
 </div>

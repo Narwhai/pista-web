@@ -32,7 +32,7 @@ export class AlbumTracklistComponent {
   readonly songs = input<Song[]>([]);
 
   // Tracklist configuration
-  readonly columns = input<TracklistColumn[]>(['duration', 'languages', 'release_country']);
+  readonly columns = input<TracklistColumn[]>(['duration', 'bpm', 'languages', 'release_country']);
   readonly visibleColumns = input<TracklistColumn[] | null>(null);
   readonly showHeader = input(false);
   readonly dragDropEnabled = input(false);

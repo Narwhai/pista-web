@@ -13,6 +13,7 @@ import {
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { Song } from '../../../_shared/models/song';
 import { AudioService } from '../../../services/audio';
+import { BpmService } from '../../../services/bpm';
 import { PlaylistsService } from '../../../services/playlists';
 import { SongTitleComponent } from '../song-title/song-title';
 import { FormsModule } from '@angular/forms';
@@ -27,6 +28,7 @@ export type TracklistColumn =
   | 'artist'
   | 'duration'
   | 'format'
+  | 'bpm'
   | 'producers'
   | 'engineers'
   | 'composers'
@@ -71,6 +73,7 @@ export class TracklistComponent {
 
   audio = inject(AudioService);
   private router = inject(Router);
+  private bpmService = inject(BpmService);
   private playlistsService = inject(PlaylistsService);
 
   // TanStack Table State
@@ -80,8 +83,14 @@ export class TracklistComponent {
   columnOrder = signal<ColumnOrderState>([]);
   columnMenuOpen = signal(false);
   rowMenuSongId = signal<number | null>(null);
+  bpmAnalyzeLoadingSongId = signal<number | null>(null);
   playlistActionLoading = signal<number | null>(null);
   playlistModalSong = signal<Song | null>(null);
+  bpmModalSong = signal<Song | null>(null);
+  bpmInputValue = signal('');
+  bpmSaveLoading = signal(false);
+  bpmErrorMessage = signal<string | null>(null);
+  tapTimestamps = signal<number[]>([]);
   playlistFilter = signal('');
   failedArtwork = signal<Set<number>>(new Set());
   failedPlaylistArtwork = signal<Set<string>>(new Set());
@@ -112,6 +121,7 @@ export class TracklistComponent {
       album: columns.includes('album') && selectedColumns.includes('album'),
       duration: columns.includes('duration') && selectedColumns.includes('duration'),
       format: columns.includes('format') && selectedColumns.includes('format'),
+      bpm: columns.includes('bpm') && selectedColumns.includes('bpm'),
       roles: columns.includes('roles') && selectedColumns.includes('roles'),
       languages: columns.includes('languages') && selectedColumns.includes('languages'),
       release_country:
@@ -261,6 +271,28 @@ export class TracklistComponent {
         enableSorting: !this.disableSorting(),
         enableResizing: true,
         accessorFn: (row) => this.getFileFormat(row.path),
+      });
+    }
+
+    // BPM column
+    if (this.stableColumns().includes('bpm')) {
+      defs.push({
+        id: 'bpm',
+        header: 'BPM',
+        size: 84,
+        minSize: 72,
+        maxSize: 96,
+        enableSorting: !this.disableSorting(),
+        enableResizing: true,
+        accessorFn: (row) => row.bpm ?? null,
+        sortingFn: (rowA, rowB) => {
+          const a = rowA.original.bpm;
+          const b = rowB.original.bpm;
+          if (a == null && b == null) return 0;
+          if (a == null) return 1;
+          if (b == null) return -1;
+          return a - b;
+        },
       });
     }
 
@@ -466,6 +498,15 @@ export class TracklistComponent {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   }
 
+  formatBpm(bpm: number | undefined): string {
+    if (bpm == null) {
+      return '—';
+    }
+
+    const rounded = Math.round(bpm * 10) / 10;
+    return Number.isInteger(rounded) ? `${rounded}` : rounded.toFixed(1);
+  }
+
   getFileFormat(path: string): string {
     if (!path) return 'Unknown';
     const ext = path.split('.').pop()?.toUpperCase();
@@ -537,6 +578,114 @@ export class TracklistComponent {
   closeAddToPlaylistModal(): void {
     this.playlistModalSong.set(null);
     this.playlistFilter.set('');
+  }
+
+  openBpmModal(song: Song, event: Event): void {
+    event.stopPropagation();
+    this.rowMenuSongId.set(null);
+    this.bpmModalSong.set(song);
+    this.bpmInputValue.set(song.bpm == null ? '' : this.formatBpm(song.bpm));
+    this.bpmErrorMessage.set(null);
+    this.tapTimestamps.set([]);
+  }
+
+  closeBpmModal(): void {
+    this.bpmModalSong.set(null);
+    this.bpmInputValue.set('');
+    this.bpmErrorMessage.set(null);
+    this.tapTimestamps.set([]);
+  }
+
+  onBpmInputChange(value: string): void {
+    this.bpmInputValue.set(value);
+    this.bpmErrorMessage.set(null);
+  }
+
+  resetTapTempo(): void {
+    this.tapTimestamps.set([]);
+  }
+
+  tapTempo(): void {
+    const now = Date.now();
+    const recent = this.tapTimestamps().filter((timestamp) => now - timestamp < 5000);
+    const next = [...recent, now].slice(-6);
+    this.tapTimestamps.set(next);
+
+    if (next.length < 2) {
+      return;
+    }
+
+    const intervals: number[] = [];
+    for (let i = 1; i < next.length; i += 1) {
+      intervals.push(next[i] - next[i - 1]);
+    }
+
+    const averageInterval = intervals.reduce((sum, interval) => sum + interval, 0) / intervals.length;
+    if (averageInterval <= 0) {
+      return;
+    }
+
+    const bpm = 60000 / averageInterval;
+    this.bpmInputValue.set(this.formatBpm(bpm));
+  }
+
+  async saveBpm(): Promise<void> {
+    const song = this.bpmModalSong();
+    if (!song) {
+      return;
+    }
+
+    const rawValue = this.bpmInputValue().trim();
+    const bpm = rawValue === '' ? null : Number(rawValue);
+    if (bpm !== null && (!Number.isFinite(bpm) || bpm <= 0)) {
+      this.bpmErrorMessage.set('Enter a BPM greater than 0, or clear the field to remove it.');
+      return;
+    }
+
+    this.bpmSaveLoading.set(true);
+    this.bpmErrorMessage.set(null);
+
+    try {
+      await this.bpmService.setSongBpm(song.id, bpm);
+      if (bpm == null) {
+        delete song.bpm;
+        delete song.bpm_source;
+      } else {
+        song.bpm = bpm;
+        song.bpm_source = 'manual';
+      }
+      this.closeBpmModal();
+    } catch (error) {
+      console.error('Failed to save BPM', error);
+      this.bpmErrorMessage.set('Failed to save BPM.');
+    } finally {
+      this.bpmSaveLoading.set(false);
+    }
+  }
+
+  async analyzeSongBpm(song: Song, event: Event): Promise<void> {
+    event.stopPropagation();
+    this.rowMenuSongId.set(null);
+    this.bpmAnalyzeLoadingSongId.set(song.id);
+
+    try {
+      const result = await this.bpmService.analyzeSong(song.id);
+      if (result.bpm == null) {
+        delete song.bpm;
+        delete song.bpm_source;
+      } else {
+        song.bpm = result.bpm;
+        song.bpm_source = result.bpm_source ?? 'aubio';
+      }
+    } catch (error) {
+      console.error('Failed to analyze BPM', error);
+    } finally {
+      this.bpmAnalyzeLoadingSongId.set(null);
+    }
+  }
+
+  isAnalyzingSongBpm(song: Song): boolean {
+    return this.bpmAnalyzeLoadingSongId() === song.id;
   }
 
   onPlaylistFilterChange(value: string): void {
@@ -614,6 +763,7 @@ export class TracklistComponent {
           'lyricists',
           'roles',
           'format',
+          'bpm',
           'album',
           'cover',
           'duration',
@@ -640,6 +790,7 @@ export class TracklistComponent {
     order.push('title');
     if (columns.includes('album')) order.push('album');
     if (columns.includes('format')) order.push('format');
+    if (columns.includes('bpm')) order.push('bpm');
     if (columns.includes('languages')) order.push('languages');
     if (columns.includes('release_country')) order.push('release_country');
     if (columns.includes('producers')) order.push('producers');

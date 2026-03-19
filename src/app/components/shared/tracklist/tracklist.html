@@ -178,6 +178,14 @@
                     {{ cell.getValue() }}
                   </div>
                 }
+                <!-- BPM -->
+                @case ('bpm') {
+                  <div class="text-right whitespace-nowrap h-full flex items-center justify-start px-2">
+                    <span [class.text-base-content/40]="row.original.bpm === null">
+                      {{ formatBpm(row.original.bpm) }}
+                    </span>
+                  </div>
+                }
                 <!-- Duration -->
                 @case ('duration') {
                   <div class="text-left whitespace-nowrap h-full flex items-center px-2">
@@ -203,6 +211,25 @@
                               (click)="openAddToPlaylistModal(row.original, $event)"
                             >
                               Add to Playlist
+                            </button>
+                          </li>
+                          <li>
+                            <button
+                              type="button"
+                              [disabled]="isAnalyzingSongBpm(row.original)"
+                              (click)="analyzeSongBpm(row.original, $event)"
+                            >
+                              @if (isAnalyzingSongBpm(row.original)) {
+                                <span class="loading loading-spinner loading-xs"></span>
+                                Analyzing BPM...
+                              } @else {
+                                {{ row.original.bpm == null ? 'Analyze BPM' : 'Re-analyze BPM' }}
+                              }
+                            </button>
+                          </li>
+                          <li>
+                            <button type="button" (click)="openBpmModal(row.original, $event)">
+                              Set BPM
                             </button>
                           </li>
                         </ul>
@@ -449,6 +476,90 @@
     </div>
     <div class="modal-backdrop">
       <button type="button" (click)="closeAddToPlaylistModal()">close</button>
+    </div>
+  </div>
+}
+
+@if (bpmModalSong(); as selectedSong) {
+  <div class="modal modal-open" (click)="closeBpmModal()">
+    <div class="modal-box max-w-lg" (click)="$event.stopPropagation()">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="font-bold text-lg">Set BPM</h3>
+          <p class="text-sm text-base-content/60 mt-1 truncate">{{ selectedSong.title }}</p>
+        </div>
+        <button
+          class="btn btn-ghost btn-sm btn-square"
+          type="button"
+          (click)="closeBpmModal()"
+          aria-label="Close BPM modal"
+        >
+          <lucide-icon name="x" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <label class="form-control">
+          <span class="label-text text-sm mb-2">BPM</span>
+          <input
+            type="number"
+            min="1"
+            max="400"
+            step="0.1"
+            inputmode="decimal"
+            class="input input-bordered w-full"
+            [value]="bpmInputValue()"
+            (input)="onBpmInputChange($any($event.target).value)"
+          />
+        </label>
+
+        <div class="rounded-box border border-base-300 bg-base-200/50 p-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-medium">Tap Tempo</div>
+              <div class="text-xs text-base-content/60">Tap at least twice to estimate BPM</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="btn btn-sm btn-outline" type="button" (click)="resetTapTempo()">
+                Reset
+              </button>
+              <button class="btn btn-sm btn-secondary" type="button" (click)="tapTempo()">
+                Tap
+              </button>
+            </div>
+          </div>
+        </div>
+
+        @if (bpmErrorMessage()) {
+          <div class="alert alert-error">
+            <span>{{ bpmErrorMessage() }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="modal-action">
+        <button class="btn btn-ghost" type="button" (click)="closeBpmModal()">Cancel</button>
+        <button
+          class="btn btn-outline"
+          type="button"
+          [disabled]="bpmSaveLoading()"
+          (click)="onBpmInputChange(''); saveBpm()"
+        >
+          Clear
+        </button>
+        <button
+          class="btn btn-primary"
+          type="button"
+          [class.loading]="bpmSaveLoading()"
+          [disabled]="bpmSaveLoading()"
+          (click)="saveBpm()"
+        >
+          Save BPM
+        </button>
+      </div>
+    </div>
+    <div class="modal-backdrop">
+      <button type="button" (click)="closeBpmModal()">close</button>
     </div>
   </div>
 }

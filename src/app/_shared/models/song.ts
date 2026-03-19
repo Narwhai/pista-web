@@ -19,6 +19,8 @@ export interface Song {
   release_type?: string;
   languages?: string[];
   release_country?: string;
+  bpm?: number;
+  bpm_source?: 'tag' | 'aubio' | 'manual';
   year: number;
   genre: string;
   track_number: number;

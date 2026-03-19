@@ -26,7 +26,7 @@ export type SongGroupBy =
 export type AlbumSortBy = 'artist' | 'year' | 'track_count' | 'duration';
 
 // Song-level sorting options
-export type SongSortBy = 'title' | 'duration' | 'format' | 'artist' | 'album' | 'year';
+export type SongSortBy = 'title' | 'duration' | 'format' | 'bpm' | 'artist' | 'album' | 'year';
 
 // Legacy types for backward compatibility
 export type GroupBy = 'none' | 'album_artist' | 'album' | 'year';
@@ -97,6 +97,7 @@ export const SONG_SORT_BY_OPTIONS: SongSortBy[] = [
   'title',
   'duration',
   'format',
+  'bpm',
   'artist',
   'album',
   'year',
@@ -123,6 +124,7 @@ export const SORT_BY_LABELS: Record<string, string> = {
   year: 'Year',
   track_count: 'Track Count',
   duration: 'Duration',
+  bpm: 'BPM',
   title: 'Title',
   album: 'Album',
   format: 'Format',
