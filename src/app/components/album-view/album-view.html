@@ -19,19 +19,25 @@
 
 @if (album(); as album) {
   <div class="p-8 max-w-6xl mx-auto mt-4 album-card bg-base-200">
-    <div class="mb-8">
+    <div class="mb-1">
       <button class="btn btn-ghost btn-sm mb-6 gap-2" (click)="goBack()">
         <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
         Back
       </button>
 
       <div class="flex gap-8 items-end">
-        <img
-          [src]="getAlbumArtworkUrl(album.id!)"
-          (error)="$event.target.style.display = 'none'"
-          class="w-56 h-56 object-cover shadow-2xl flex-shrink-0"
-          alt=""
-        />
+        @if (headerImageError()) {
+          <div class="w-56 h-56 bg-base-300 flex items-center justify-center shadow-2xl flex-shrink-0">
+            <lucide-icon name="disc-album" class="w-20 h-20 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+          </div>
+        } @else {
+          <img
+            [src]="getAlbumArtworkUrl(album.id!)"
+            (error)="headerImageError.set(true)"
+            class="w-56 h-56 object-cover shadow-2xl flex-shrink-0"
+            alt=""
+          />
+        }
 
         <div class="flex-1 min-w-0">
           <h1 class="text-5xl font-bold mb-4 leading-tight">{{ album.name }}</h1>
@@ -82,8 +88,7 @@
     </div>
 
     @if (album.songs && album.songs.length > 0) {
-      <section class="mt-8">
-        <h2 class="text-2xl font-bold mb-6">Tracklist</h2>
+      <section class="mt-1">
         <app-tracklist
           [songs]="album.songs"
           [columns]="['languages', 'release_country', 'producers', 'engineers', 'composers', 'lyricists', 'format', 'duration']"

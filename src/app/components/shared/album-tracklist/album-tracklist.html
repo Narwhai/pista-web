@@ -3,14 +3,24 @@
   <div class="flex items-start gap-4 mb-4 pb-4 border-b border-base-300">
     <!-- Album Cover -->
     @if (coverImageUrl()) {
-      <img
-        [src]="coverImageUrl()"
-        (error)="$event.target.style.display='none'"
-        [class]="artworkSizeClass()"
-        class="object-cover rounded flex-shrink-0 cursor-pointer"
-        alt=""
-        (click)="onAlbumClick()"
-      />
+      @if (artworkError()) {
+        <div
+          [class]="artworkSizeClass()"
+          class="bg-base-300 flex items-center justify-center rounded flex-shrink-0 cursor-pointer"
+          (click)="onAlbumClick()"
+        >
+          <lucide-icon name="disc-album" class="w-12 h-12 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+        </div>
+      } @else {
+        <img
+          [src]="coverImageUrl()"
+          (error)="artworkError.set(true)"
+          [class]="artworkSizeClass()"
+          class="object-cover rounded flex-shrink-0 cursor-pointer"
+          alt=""
+          (click)="onAlbumClick()"
+        />
+      }
     } @else if (artworkMode() === 'grid') {
       <div
         class="grid grid-cols-2 grid-rows-2 gap-1 cursor-pointer"
@@ -22,7 +32,7 @@
             @if (coverGridUrls()[cell]) {
               <img
                 [src]="coverGridUrls()[cell]"
-                (error)="$event.target.style.display = 'none'"
+                (error)="artworkError.set(true)"
                 class="w-full h-full object-cover"
                 alt=""
               />
@@ -33,14 +43,24 @@
         }
       </div>
     } @else {
-      <img
-        [src]="getArtworkUrl()"
-        (error)="$event.target.style.display = 'none'"
-        [class]="artworkSizeClass()"
-        class="object-cover rounded flex-shrink-0 cursor-pointer"
-        alt=""
-        (click)="onAlbumClick()"
-      />
+      @if (artworkError()) {
+        <div
+          [class]="artworkSizeClass()"
+          class="bg-base-300 flex items-center justify-center rounded flex-shrink-0 cursor-pointer"
+          (click)="onAlbumClick()"
+        >
+          <lucide-icon name="disc-album" class="w-12 h-12 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+        </div>
+      } @else {
+        <img
+          [src]="getArtworkUrl()"
+          (error)="artworkError.set(true)"
+          [class]="artworkSizeClass()"
+          class="object-cover rounded flex-shrink-0 cursor-pointer"
+          alt=""
+          (click)="onAlbumClick()"
+        />
+      }
     }
 
     <!-- Album Info -->

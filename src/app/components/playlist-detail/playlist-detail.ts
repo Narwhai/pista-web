@@ -86,6 +86,7 @@ export class PlaylistDetailComponent {
   coverCropY = signal(0);
   isCoverDragging = signal(false);
   isCoverResizing = signal(false);
+  failedArtwork = signal<Set<number>>(new Set());
   private dragStart = { x: 0, y: 0 };
   private dragStartOffset = { x: 0, y: 0 };
   private resizeStartSize = 0;
@@ -122,6 +123,18 @@ export class PlaylistDetailComponent {
 
   getAlbumArtworkUrl(albumId: number): string {
     return `http://localhost:8080/api/album-artwork/${albumId}`;
+  }
+
+  onArtworkError(albumId: number): void {
+    this.failedArtwork.update(set => {
+      const next = new Set(set);
+      next.add(albumId);
+      return next;
+    });
+  }
+
+  hasArtworkFailed(albumId: number): boolean {
+    return this.failedArtwork().has(albumId);
   }
 
   async removeSong(song: Song): Promise<void> {

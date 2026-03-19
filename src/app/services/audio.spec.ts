@@ -113,7 +113,7 @@ function createSong(overrides: Partial<Song> = {}): Song {
     title: 'Example Song',
     album_id: 1,
     album: 'Example Album',
-    primary_artists: [{ name: 'Primary Artist' }],
+    primary_artists: [{ id: 10, name: 'Primary Artist' }],
     featured_artists: [],
     year: 2024,
     genre: 'Electronic',

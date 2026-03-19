@@ -29,6 +29,7 @@ export class LabelViewComponent {
   albums = signal<Album[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
+  failedArtwork = signal<Set<number>>(new Set());
 
   // View config for this view
   albumsConfig: Signal<ViewConfig> = this.configService.getConfig('label-albums');
@@ -102,6 +103,18 @@ export class LabelViewComponent {
   getAlbumArtworkUrl(albumId: number | undefined): string {
     if (!albumId) return '';
     return `http://localhost:8080/api/album-artwork/${albumId}`;
+  }
+
+  onArtworkError(albumId: number): void {
+    this.failedArtwork.update(set => {
+      const next = new Set(set);
+      next.add(albumId);
+      return next;
+    });
+  }
+
+  hasArtworkFailed(albumId: number): boolean {
+    return this.failedArtwork().has(albumId);
   }
 
   goToAlbum(album: Album) {

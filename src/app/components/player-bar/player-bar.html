@@ -25,7 +25,7 @@
       <div class="min-w-0">
         <div class="font-bold text-sm truncate">{{ song.title }}</div>
         <div class="text-xs text-base-content/70">
-          @for (artist of song.primary_artists; track artist; let isLast = $last) {
+          @for (artist of song.primary_artists; track artist.id; let isLast = $last) {
             <a
               class="hover:text-primary hover:underline cursor-pointer transition-colors duration-200"
               (click)="navigateToArtist(artist.name)"

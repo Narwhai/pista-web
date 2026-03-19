@@ -24,6 +24,7 @@ export class PlaylistBrowserComponent implements OnInit {
   viewConfig = computed(() => this.configService.getConfig('playlist-browser')());
 
   loading = signal(true);
+  failedArtwork = signal<Set<string>>(new Set());
 
   constructor() {
     this.loadPlaylists();
@@ -77,6 +78,18 @@ export class PlaylistBrowserComponent implements OnInit {
     const albumId = playlist.cover_album_ids?.[index];
     if (!albumId) return '';
     return `http://localhost:8080/api/album-artwork/${albumId}`;
+  }
+
+  onArtworkError(url: string): void {
+    this.failedArtwork.update(set => {
+      const next = new Set(set);
+      next.add(url);
+      return next;
+    });
+  }
+
+  hasArtworkFailed(url: string): boolean {
+    return this.failedArtwork().has(url);
   }
 
   getLayout(): 'grid' | 'list' {

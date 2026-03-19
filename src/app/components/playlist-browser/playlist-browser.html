@@ -41,12 +41,18 @@
             @if (playlist.has_custom_cover) {
               <div class="p-3">
                 <div class="aspect-square bg-base-200 rounded overflow-hidden">
-                  <img
-                    [src]="getArtworkUrl(playlist, 0)"
-                    (error)="$event.target.style.display = 'none'"
-                    class="w-full h-full object-cover"
-                    alt=""
-                  />
+                  @if (hasArtworkFailed(getArtworkUrl(playlist, 0))) {
+                    <div class="w-full h-full flex items-center justify-center bg-base-300">
+                      <lucide-icon name="disc-album" class="w-12 h-12 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+                    </div>
+                  } @else {
+                    <img
+                      [src]="getArtworkUrl(playlist, 0)"
+                      (error)="onArtworkError(getArtworkUrl(playlist, 0))"
+                      class="w-full h-full object-cover"
+                      alt=""
+                    />
+                  }
                 </div>
               </div>
             } @else {
@@ -55,13 +61,15 @@
                   <div
                     class="aspect-square bg-base-200 rounded flex items-center justify-center text-xs text-base-content/40 overflow-hidden"
                   >
-                    @if (getArtworkUrl(playlist, cell)) {
+                    @if (getArtworkUrl(playlist, cell) && !hasArtworkFailed(getArtworkUrl(playlist, cell))) {
                       <img
                         [src]="getArtworkUrl(playlist, cell)"
-                        (error)="$event.target.style.display = 'none'"
+                        (error)="onArtworkError(getArtworkUrl(playlist, cell))"
                         class="w-full h-full object-cover"
                         alt=""
                       />
+                    } @else if (getArtworkUrl(playlist, cell) && hasArtworkFailed(getArtworkUrl(playlist, cell))) {
+                      <lucide-icon name="disc-album" class="w-4 h-4 text-base-content/30" [strokeWidth]="1"></lucide-icon>
                     } @else {
                       <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
                     }
@@ -88,12 +96,18 @@
             <div class="flex items-center gap-4">
               @if (playlist.has_custom_cover) {
                 <div class="w-16 h-16 bg-base-200 rounded overflow-hidden">
-                  <img
-                    [src]="getArtworkUrl(playlist, 0)"
-                    (error)="$event.target.style.display = 'none'"
-                    class="w-full h-full object-cover"
-                    alt=""
-                  />
+                  @if (hasArtworkFailed(getArtworkUrl(playlist, 0))) {
+                    <div class="w-full h-full flex items-center justify-center bg-base-300">
+                      <lucide-icon name="disc-album" class="w-6 h-6 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+                    </div>
+                  } @else {
+                    <img
+                      [src]="getArtworkUrl(playlist, 0)"
+                      (error)="onArtworkError(getArtworkUrl(playlist, 0))"
+                      class="w-full h-full object-cover"
+                      alt=""
+                    />
+                  }
                 </div>
               } @else {
                 <div class="w-16 h-16 grid grid-cols-2 grid-rows-2 gap-1">
@@ -101,13 +115,15 @@
                     <div
                       class="bg-base-200 rounded flex items-center justify-center text-xs text-base-content/40 overflow-hidden"
                     >
-                      @if (getArtworkUrl(playlist, cell)) {
+                      @if (getArtworkUrl(playlist, cell) && !hasArtworkFailed(getArtworkUrl(playlist, cell))) {
                         <img
                           [src]="getArtworkUrl(playlist, cell)"
-                          (error)="$event.target.style.display = 'none'"
+                          (error)="onArtworkError(getArtworkUrl(playlist, cell))"
                           class="w-full h-full object-cover"
                           alt=""
                         />
+                      } @else if (getArtworkUrl(playlist, cell) && hasArtworkFailed(getArtworkUrl(playlist, cell))) {
+                        <lucide-icon name="disc-album" class="w-4 h-4 text-base-content/30" [strokeWidth]="1"></lucide-icon>
                       } @else {
                         <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
                       }

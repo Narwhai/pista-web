@@ -83,6 +83,8 @@ export class TracklistComponent {
   playlistActionLoading = signal<number | null>(null);
   playlistModalSong = signal<Song | null>(null);
   playlistFilter = signal('');
+  failedArtwork = signal<Set<number>>(new Set());
+  failedPlaylistArtwork = signal<Set<string>>(new Set());
   private internalVisibleColumns = signal<TracklistColumn[] | null>(null);
 
   private stableColumns = computed(() => this.columns(), {
@@ -446,6 +448,18 @@ export class TracklistComponent {
     return `http://localhost:8080/api/album-artwork/${albumId}`;
   }
 
+  onArtworkError(albumId: number): void {
+    this.failedArtwork.update(set => {
+      const next = new Set(set);
+      next.add(albumId);
+      return next;
+    });
+  }
+
+  hasAlbumArtworkFailed(albumId: number): boolean {
+    return this.failedArtwork().has(albumId);
+  }
+
   formatDuration(seconds: number): string {
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
@@ -541,6 +555,18 @@ export class TracklistComponent {
     } finally {
       this.playlistActionLoading.set(null);
     }
+  }
+
+  hasArtworkFailed(key: string): boolean {
+    return this.failedPlaylistArtwork().has(key);
+  }
+
+  onPlaylistArtworkError(url: string): void {
+    this.failedPlaylistArtwork.update(set => {
+      const next = new Set(set);
+      next.add(url);
+      return next;
+    });
   }
 
   getPlaylistArtworkUrl(playlist: PlaylistSummary): string {

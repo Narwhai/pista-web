@@ -102,6 +102,7 @@ export class AlbumTracklistComponent {
 
   editNameDraft = signal('');
   isEditingName = signal(false);
+  artworkError = signal(false);
 
   readonly resolvedAlbumName = computed(
     () => this.album()?.name ?? this.albumName() ?? 'Unknown Album',

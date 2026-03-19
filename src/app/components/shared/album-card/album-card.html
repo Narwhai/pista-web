@@ -5,12 +5,18 @@
     (click)="onClick()"
   >
     <figure class="px-4 pt-4 relative">
-      <img
-        [src]="getArtworkUrl()"
-        (error)="$event.target.style.display = 'none'"
-        class="w-full aspect-square object-cover"
-        alt=""
-      />
+      @if (imageError()) {
+        <div class="w-full aspect-square bg-base-300 flex items-center justify-center">
+          <lucide-icon name="disc-album" class="w-16 h-16 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+        </div>
+      } @else {
+        <img
+          [src]="getArtworkUrl()"
+          (error)="onImageError()"
+          class="w-full aspect-square object-cover"
+          alt=""
+        />
+      }
       <!-- Play button overlay -->
       <div
         class="play-overlay absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200"
@@ -49,12 +55,18 @@
     (click)="onClick()"
   >
     <div class="relative flex-shrink-0">
-      <img
-        [src]="getArtworkUrl()"
-        (error)="$event.target.style.display = 'none'"
-        class="w-12 h-12 object-cover"
-        alt=""
-      />
+      @if (imageError()) {
+        <div class="w-12 h-12 bg-base-300 flex items-center justify-center">
+          <lucide-icon name="disc-album" class="w-6 h-6 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+        </div>
+      } @else {
+        <img
+          [src]="getArtworkUrl()"
+          (error)="onImageError()"
+          class="w-12 h-12 object-cover"
+          alt=""
+        />
+      }
       <!-- Play button overlay -->
       <div
         class="play-overlay-compact absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200"

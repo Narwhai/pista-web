@@ -28,6 +28,7 @@ export class AlbumViewComponent {
   // Component state
   album = signal<Album | null>(null);
   loading = signal(true);
+  headerImageError = signal(false);
   error = signal<string | null>(null);
 
   // Expose utility functions to template

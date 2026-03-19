@@ -81,6 +81,22 @@ describe('PlayerBarComponent', () => {
 
     expect(router.navigate).toHaveBeenCalledWith(['/artist', 'Primary%20Artist']);
   });
+
+  it('should reuse artist DOM nodes when the song changes but the artist stays the same', async () => {
+    const artistLinkBefore = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
+    expect(artistLinkBefore.textContent).toBe('Primary Artist');
+
+    // Switch to a different song with the same primary artist (same id)
+    audioService.currentSong.set(
+      createSong({ id: 99, title: 'Another Song', primary_artists: [{ id: 10, name: 'Primary Artist' }] }),
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const artistLinkAfter = fixture.nativeElement.querySelector('a') as HTMLAnchorElement;
+    expect(artistLinkAfter.textContent).toBe('Primary Artist');
+    expect(artistLinkAfter).toBe(artistLinkBefore);
+  });
 });
 
 function createSong(overrides: Partial<Song> = {}): Song {
@@ -90,7 +106,7 @@ function createSong(overrides: Partial<Song> = {}): Song {
     title: 'Example Song',
     album_id: 1,
     album: 'Example Album',
-    primary_artists: [{ name: 'Primary Artist' }],
+    primary_artists: [{ id: 10, name: 'Primary Artist' }],
     featured_artists: [],
     year: 2024,
     genre: 'Electronic',

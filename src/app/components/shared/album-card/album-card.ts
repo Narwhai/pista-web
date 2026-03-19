@@ -1,4 +1,4 @@
-import { Component, input, inject, output } from '@angular/core';
+import { Component, input, inject, output, signal, computed } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { Album } from '../../../_shared/models/album';
@@ -19,6 +19,7 @@ export class AlbumCardComponent {
   readonly showArtists = input(false);
   readonly navigateOnClick = input(true);
   readonly tags = input<string[]>([]);
+  readonly imageError = signal(false);
 
   readonly albumClick = output<Album>();
 
@@ -33,6 +34,13 @@ export class AlbumCardComponent {
   getArtworkUrl(): string {
     const albumId = this.album().id;
     return `http://localhost:8080/api/album-artwork/${albumId}`;
+  }
+
+  /**
+   * Handles image load error by showing placeholder
+   */
+  onImageError(): void {
+    this.imageError.set(true);
   }
 
   /**

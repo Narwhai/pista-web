@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -474,6 +474,20 @@ export class DataTableComponent {
 
   getSongAlbumArtworkUrl(song: Song): string {
     return `http://localhost:8080/api/album-artwork/${song.album_id}`;
+  }
+
+  failedArtwork = signal<Set<number>>(new Set());
+
+  onArtworkError(albumId: number): void {
+    this.failedArtwork.update(set => {
+      const next = new Set(set);
+      next.add(albumId);
+      return next;
+    });
+  }
+
+  hasArtworkFailed(albumId: number): boolean {
+    return this.failedArtwork().has(albumId);
   }
 
   formatDuration(seconds: number): string {

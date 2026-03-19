@@ -54,12 +54,18 @@
               (click)="goToAlbum(album)"
             >
               <figure class="px-4 pt-4">
-                <img
-                  [src]="getAlbumArtworkUrl(album.id)"
-                  (error)="$event.target.style.display = 'none'"
-                  class="w-full aspect-square object-cover rounded"
-                  alt=""
-                />
+                @if (album.id && hasArtworkFailed(album.id)) {
+                  <div class="w-full aspect-square bg-base-300 flex items-center justify-center rounded">
+                    <lucide-icon name="disc-album" class="w-16 h-16 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+                  </div>
+                } @else {
+                  <img
+                    [src]="getAlbumArtworkUrl(album.id)"
+                    (error)="album.id && onArtworkError(album.id)"
+                    class="w-full aspect-square object-cover rounded"
+                    alt=""
+                  />
+                }
               </figure>
               <div class="card-body p-4">
                 <h3 class="card-title text-sm font-bold truncate">{{ album.name }}</h3>

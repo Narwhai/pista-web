@@ -136,12 +136,18 @@
                 <!-- Cover Image -->
                 @case ('cover') {
                   <div class="w-auto p-0 h-full whitespace-nowrap flex items-center">
-                    <img
-                      [src]="getSongAlbumArtworkUrl(row.original.album_id)"
-                      (error)="$event.target.style.display = 'none'"
-                      class="h-full w-auto object-contain"
-                      alt=""
-                    />
+                    @if (hasAlbumArtworkFailed(row.original.album_id)) {
+                      <div class="h-full aspect-square bg-base-300 flex items-center justify-center">
+                        <lucide-icon name="disc-album" class="w-5 h-5 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+                      </div>
+                    } @else {
+                      <img
+                        [src]="getSongAlbumArtworkUrl(row.original.album_id)"
+                        (error)="onArtworkError(row.original.album_id)"
+                        class="h-full w-auto object-contain"
+                        alt=""
+                      />
+                    }
                   </div>
                 }
                 <!-- Title -->
@@ -400,13 +406,17 @@
               (click)="addSongToPlaylist(selectedSong, playlist.id, $event)"
             >
               <figure class="w-20 h-20 shrink-0 bg-base-200 overflow-hidden">
-                @if (getPlaylistArtworkUrl(playlist)) {
+                @if (getPlaylistArtworkUrl(playlist) && !hasArtworkFailed(getPlaylistArtworkUrl(playlist)!)) {
                   <img
                     [src]="getPlaylistArtworkUrl(playlist)"
-                    (error)="$event.target.style.display = 'none'"
+                    (error)="onPlaylistArtworkError(getPlaylistArtworkUrl(playlist)!)"
                     class="w-full h-full object-cover"
                     alt=""
                   />
+                } @else if (getPlaylistArtworkUrl(playlist) && hasArtworkFailed(getPlaylistArtworkUrl(playlist)!)) {
+                  <div class="w-full h-full flex items-center justify-center text-base-content/30">
+                    <lucide-icon name="disc-album" class="w-5 h-5" [strokeWidth]="1"></lucide-icon>
+                  </div>
                 } @else {
                   <div class="w-full h-full flex items-center justify-center text-base-content/40">
                     <lucide-icon name="music" class="w-5 h-5" [strokeWidth]="1"></lucide-icon>

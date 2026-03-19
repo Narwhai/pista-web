@@ -71,12 +71,18 @@
                   <span class="text-xs text-base-content/50 text-left me-2">{{
                     item.position
                   }}</span>
-                  <img
-                    [src]="'http://localhost:8080/api/album-artwork/' + item.song.album_id"
-                    (error)="$event.target.style.display = 'none'"
-                    class="w-10 h-10 object-cover me-2"
-                    alt=""
-                  />
+                  @if (hasArtworkFailed(item.song.album_id)) {
+                    <div class="w-10 h-10 bg-base-300 flex items-center justify-center">
+                      <lucide-icon name="disc-album" class="w-5 h-5 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+                    </div>
+                  } @else {
+                    <img
+                      [src]="'http://localhost:8080/api/album-artwork/' + item.song.album_id"
+                      (error)="onArtworkError(item.song.album_id)"
+                      class="w-10 h-10 object-cover me-2"
+                      alt=""
+                    />
+                  }
                   <div>
                     <div class="font-medium">{{ item.song.title }}</div>
                     <div class="text-xs text-base-content/60">
@@ -114,12 +120,18 @@
             @for (song of quickAddResults(); track song.id) {
               <div class="playlist-row">
                 <div class="me-2">
-                  <img
-                    [src]="'http://localhost:8080/api/album-artwork/' + song.album_id"
-                    (error)="$event.target.style.display = 'none'"
-                    class="w-10 h-10 object-cover"
-                    alt=""
-                  />
+                  @if (hasArtworkFailed(song.album_id)) {
+                    <div class="w-10 h-10 bg-base-300 flex items-center justify-center">
+                      <lucide-icon name="disc-album" class="w-5 h-5 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+                    </div>
+                  } @else {
+                    <img
+                      [src]="'http://localhost:8080/api/album-artwork/' + song.album_id"
+                      (error)="onArtworkError(song.album_id)"
+                      class="w-10 h-10 object-cover"
+                      alt=""
+                    />
+                  }
                 </div>
                 <div>
                   <div class="font-medium">{{ song.title }}</div>
