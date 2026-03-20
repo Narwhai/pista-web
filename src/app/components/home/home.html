@@ -1,0 +1,39 @@
+<div class="flex flex-col gap-6 p-6 min-h-full">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <h2 class="text-xl font-semibold">Recently Played</h2>
+    @if (recentSongEntries().length > 0 || recentAlbumEntries().length > 0) {
+      <a routerLink="/history" class="link link-primary text-sm">View More</a>
+    }
+  </div>
+
+  @if (recentSongEntries().length === 0 && recentAlbumEntries().length === 0) {
+    <div class="flex flex-col items-center justify-center gap-3 py-12 text-base-content/40">
+      <lucide-icon name="music" class="w-12 h-12" [strokeWidth]="1"></lucide-icon>
+      <p class="text-sm">Nothing played yet — start listening!</p>
+    </div>
+  } @else {
+    <!-- Recently Played Albums -->
+    @if (recentAlbumEntries().length > 0) {
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        @for (album of recentAlbums(); track album.id) {
+          <app-album-card [album]="album" [showArtists]="true" />
+        }
+      </div>
+    }
+
+    <!-- Recently Played Songs -->
+    @if (recentSongEntries().length > 0) {
+      <app-tracklist
+        [songs]="recentSongs()"
+        [columns]="['cover', 'artist', 'album', 'play_count', 'duration']"
+        [showTrackNumber]="true"
+        [useRowIndexForTrackNumber]="true"
+        [showHeader]="true"
+        [showColumnMenu]="false"
+        [disableSorting]="true"
+        (songDoubleClick)="playSong($event)"
+      />
+    }
+  }
+</div>

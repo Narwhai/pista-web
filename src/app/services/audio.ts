@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 
 import { Song } from '../_shared/models/song';
+import { PlayHistoryService } from './play-history';
 
 @Injectable({
   providedIn: 'root',
@@ -10,8 +11,12 @@ export class AudioService {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly audio = new Audio();
+  private readonly playHistoryService = inject(PlayHistoryService);
 
   private progressAnimationFrameId: number | null = null;
+
+  /** Whether a listen has already been recorded for the currently playing song. */
+  private listenRecordedForCurrentSong = false;
 
   readonly currentSong = signal<Song | null>(null);
   readonly playlist = signal<Song[]>([]);
@@ -22,6 +27,7 @@ export class AudioService {
 
   private readonly syncCurrentTime = () => {
     this.currentTime.set(this.normalizeTime(this.audio.currentTime));
+    this.checkListenThreshold();
   };
 
   private readonly syncDuration = () => {
@@ -47,6 +53,8 @@ export class AudioService {
   private readonly handleEnded = () => {
     this.syncCurrentTime();
     this.stopProgressUpdates();
+    // For songs shorter than 30 s, the threshold is completion — record listen here.
+    this.recordListenOnSongEnd();
     this.next();
   };
 
@@ -93,6 +101,7 @@ export class AudioService {
   playSong(song: Song, playlist: Song[] = []) {
     this.stopProgressUpdates();
     this.currentSong.set(song);
+    this.listenRecordedForCurrentSong = false;
 
     if (playlist.length > 0) {
       this.playlist.set(playlist);
@@ -181,6 +190,39 @@ export class AudioService {
     const nextVolume = this.clampVolume(vol);
     this.audio.volume = nextVolume;
     this.volume.set(nextVolume);
+  }
+
+  /**
+   * Records a listen for the current song if it is shorter than 30 seconds
+   * (threshold = full completion) and has not been recorded yet.
+   * Called from handleEnded, before next() so currentSong is still the finished song.
+   */
+  private recordListenOnSongEnd(): void {
+    if (this.listenRecordedForCurrentSong) return;
+    const song = this.currentSong();
+    if (!song) return;
+
+    if (song.duration < 30) {
+      this.listenRecordedForCurrentSong = true;
+      void this.playHistoryService.recordPlay(song.id);
+    }
+  }
+
+  /**
+   * Records a listen for the current song when playback reaches the 30-second
+   * threshold (only for songs ≥ 30 seconds long).
+   * Called on every timeupdate / animation-frame via syncCurrentTime — fast-path
+   * via the listenRecordedForCurrentSong guard.
+   */
+  private checkListenThreshold(): void {
+    if (this.listenRecordedForCurrentSong) return;
+    const song = this.currentSong();
+    if (!song) return;
+
+    if (song.duration >= 30 && this.audio.currentTime >= 30) {
+      this.listenRecordedForCurrentSong = true;
+      void this.playHistoryService.recordPlay(song.id);
+    }
   }
 
   private startProgressUpdates() {

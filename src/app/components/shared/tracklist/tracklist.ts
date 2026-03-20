@@ -1,4 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject, computed, signal, effect, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  computed,
+  signal,
+  effect,
+  input,
+  output,
+  afterNextRender,
+  DestroyRef,
+  ElementRef,
+  viewChild,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import {
   createAngularTable,
@@ -12,6 +25,7 @@ import {
 } from '@tanstack/angular-table';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { Song } from '../../../_shared/models/song';
+import { Artist } from '../../../_shared/models/artist';
 import { AudioService } from '../../../services/audio';
 import { BpmService } from '../../../services/bpm';
 import { PlaylistsService } from '../../../services/playlists';
@@ -30,6 +44,7 @@ export type TracklistColumn =
   | 'duration'
   | 'format'
   | 'bpm'
+  | 'play_count'
   | 'producers'
   | 'engineers'
   | 'composers'
@@ -37,6 +52,77 @@ export type TracklistColumn =
   | 'languages'
   | 'release_country'
   | 'roles';
+
+/**
+ * Auto-hide priority: lower number = hidden first when space is tight.
+ * Columns not listed here (trackNumber, title, duration) are never auto-hidden.
+ */
+const AUTO_HIDE_PRIORITY: Record<string, number> = {
+  format: 1,
+  languages: 2,
+  release_country: 3,
+  engineers: 4,
+  composers: 5,
+  lyricists: 6,
+  producers: 7,
+  bpm: 8,
+  play_count: 8,
+  roles: 9,
+  artist: 10,
+  album: 10,
+  cover: 11,
+};
+
+/** Minimum comfortable width (px) per column for auto-hide calculations. */
+const COLUMN_COMFORTABLE_WIDTHS: Record<string, number> = {
+  trackNumber: 40,
+  cover: 50,
+  title: 160,
+  artist: 110,
+  album: 110,
+  duration: 90,
+  format: 65,
+  bpm: 80,
+  play_count: 72,
+  languages: 75,
+  release_country: 75,
+  producers: 110,
+  engineers: 110,
+  composers: 110,
+  lyricists: 110,
+  roles: 90,
+};
+
+/** Fixed-width columns: these don't scale with content. */
+const FIXED_COLUMN_SIZES: Record<string, number> = {
+  trackNumber: 40,
+  cover: 50,
+  format: 65,
+  bpm: 84,
+  play_count: 72,
+  languages: 80,
+  release_country: 75,
+  duration: 100,
+};
+
+/** Minimum pixel width for flexible (content-measured) columns. */
+const FLEX_MIN_SIZES: Record<string, number> = {
+  title: 150,
+  artist: 100,
+  album: 100,
+  producers: 80,
+  engineers: 80,
+  composers: 80,
+  lyricists: 80,
+  roles: 80,
+};
+
+/** Approximate px per character at ~13-14px font size. */
+const CHAR_WIDTH_PX = 7;
+/** Total horizontal padding inside a cell (px). */
+const CELL_PADDING_PX = 20;
+/** Maximum ideal width (px) for any single flexible column. */
+const MAX_IDEAL_WIDTH = 500;
 
 @Component({
   selector: 'app-tracklist',
@@ -76,6 +162,10 @@ export class TracklistComponent {
   private router = inject(Router);
   private bpmService = inject(BpmService);
   private playlistsService = inject(PlaylistsService);
+  private destroyRef = inject(DestroyRef);
+
+  // Template reference for ResizeObserver
+  private tableContainer = viewChild<ElementRef<HTMLElement>>('tableContainer');
 
   // TanStack Table State
   sorting = signal<SortingState>([]);
@@ -84,6 +174,13 @@ export class TracklistComponent {
   columnOrder = signal<ColumnOrderState>([]);
   columnMenuOpen = signal(false);
   rowMenuSongId = signal<number | null>(null);
+  rowMenuPosition = signal<{ top: number; left: number; openUpward: boolean } | null>(null);
+  /** The song whose row menu is currently open. */
+  rowMenuSong = computed<Song | null>(() => {
+    const id = this.rowMenuSongId();
+    if (id === null) return null;
+    return this.songs().find((s) => s.id === id) ?? null;
+  });
   bpmAnalyzeLoadingSongId = signal<number | null>(null);
   playlistActionLoading = signal<number | null>(null);
   playlistModalSong = signal<Song | null>(null);
@@ -102,6 +199,15 @@ export class TracklistComponent {
   failedPlaylistArtwork = signal<Set<string>>(new Set());
   private internalVisibleColumns = signal<TracklistColumn[] | null>(null);
 
+  // Track Info modal state
+  trackInfoModalSong = signal<Song | null>(null);
+
+  // Responsive container width (raw from ResizeObserver)
+  private containerWidthRaw = signal(1200);
+
+  /** Quantized container width (20px steps) to avoid excessive recomputation. */
+  private containerWidth = computed(() => Math.round(this.containerWidthRaw() / 20) * 20);
+
   private stableColumns = computed(() => this.columns(), {
     equal: (a, b) => this.areColumnsEqual(a, b),
   });
@@ -115,40 +221,247 @@ export class TracklistComponent {
     return this.internalVisibleColumns() ?? this.stableColumns();
   });
 
+  // Track which columns have data (for auto-show/hide)
+  hasRoleDataComputed = computed(
+    () => {
+      const songs = this.songs();
+      return {
+        producers: songs.some((song) => song.producers && song.producers.length > 0),
+        engineers: songs.some((song) => song.engineers && song.engineers.length > 0),
+        composers: songs.some((song) => song.composers && song.composers.length > 0),
+        lyricists: songs.some((song) => song.lyricists && song.lyricists.length > 0),
+      };
+    },
+    {
+      equal: (a, b) =>
+        a.producers === b.producers &&
+        a.engineers === b.engineers &&
+        a.composers === b.composers &&
+        a.lyricists === b.lyricists,
+    },
+  );
+
+  // ─── Content measurement ────────────────────────────────────────────
+
+  /**
+   * Measures the ideal pixel width for each flexible column based on
+   * the longest content string across all songs. Uses character count
+   * heuristic (no DOM measurement).
+   */
+  private contentWidths = computed(() => {
+    const songs = this.songs();
+    if (songs.length === 0) {
+      return {
+        title: 200,
+        album: 150,
+        producers: 120,
+        engineers: 120,
+        composers: 200,
+        lyricists: 200,
+      };
+    }
+
+    const maxTextWidth = (texts: string[]): number => {
+      if (texts.length === 0) return 0;
+      let max = 0;
+      for (const t of texts) {
+        if (t.length > max) max = t.length;
+      }
+      return Math.min(max * CHAR_WIDTH_PX + CELL_PADDING_PX, MAX_IDEAL_WIDTH);
+    };
+
+    const artistListWidth = (getArtists: (s: Song) => Artist[] | undefined): number => {
+      const texts: string[] = [];
+      for (const s of songs) {
+        const artists = getArtists(s);
+        if (!artists || artists.length === 0) {
+          texts.push('');
+        } else {
+          texts.push(artists.map((a) => a.name).join(', '));
+        }
+      }
+      return maxTextWidth(texts);
+    };
+
+    return {
+      title: maxTextWidth(
+        songs.map((s) => {
+          const feat = s.featured_artists?.filter(
+            (a) => !s.primary_artists?.some((p) => p.id === a.id),
+          );
+          const featSuffix =
+            feat && feat.length > 0 ? ` (feat. ${feat.map((a) => a.name).join(', ')})` : '';
+          return s.title + featSuffix;
+        }),
+      ),
+      artist: maxTextWidth(songs.map((s) => s.primary_artists?.map((a) => a.name).join(', ') ?? '')),
+      album: maxTextWidth(songs.map((s) => s.album || '')),
+      producers: artistListWidth((s) => s.producers),
+      engineers: artistListWidth((s) => s.engineers),
+      composers: artistListWidth((s) => s.composers),
+      lyricists: artistListWidth((s) => s.lyricists),
+    };
+  });
+
+  // ─── Responsive auto-hide ──────────────────────────────────────────
+
+  /**
+   * Determines which columns should be auto-hidden based on container width.
+   * Hides lowest-priority columns first until the remaining columns fit
+   * comfortably in the available space.
+   */
+  private autoHiddenColumns = computed(() => {
+    const containerWidth = this.containerWidth();
+    if (containerWidth <= 0) return new Set<string>();
+
+    const selectedCols = this.selectedColumns();
+    const columns = this.stableColumns();
+    const roleData = this.hasRoleDataComputed();
+
+    // Build set of columns the user wants visible (before auto-hide)
+    const userVisible = new Set<string>();
+    if (this.showTrackNumber()) userVisible.add('trackNumber');
+    userVisible.add('title');
+
+    for (const col of selectedCols) {
+      if (!columns.includes(col)) continue;
+      if (col === 'producers' && !roleData.producers) continue;
+      if (col === 'engineers' && !roleData.engineers) continue;
+      if (col === 'composers' && !roleData.composers) continue;
+      if (col === 'lyricists' && !roleData.lyricists) continue;
+      userVisible.add(col);
+    }
+
+    // Calculate total comfortable width needed
+    let totalNeeded = 0;
+    for (const col of userVisible) {
+      totalNeeded += COLUMN_COMFORTABLE_WIDTHS[col] ?? 80;
+    }
+
+    // If everything fits, no auto-hiding needed
+    if (totalNeeded <= containerWidth) return new Set<string>();
+
+    // Sort hideable columns by priority (lowest number = hide first)
+    const hideableColumns = [...userVisible]
+      .filter((col) => AUTO_HIDE_PRIORITY[col] !== undefined)
+      .sort((a, b) => (AUTO_HIDE_PRIORITY[a] ?? 99) - (AUTO_HIDE_PRIORITY[b] ?? 99));
+
+    const hidden = new Set<string>();
+    for (const col of hideableColumns) {
+      hidden.add(col);
+      totalNeeded -= COLUMN_COMFORTABLE_WIDTHS[col] ?? 80;
+      if (totalNeeded <= containerWidth) break;
+    }
+
+    return hidden;
+  });
+
+  /** Whether any columns are currently auto-hidden due to space constraints. */
+  columnsAutoHidden = computed(() => this.autoHiddenColumns().size > 0);
+
   private effectiveColumnVisibility = computed<VisibilityState>(() => {
     const columns = this.stableColumns();
     const selectedColumns = this.selectedColumns();
     const roleData = this.hasRoleDataComputed();
+    const autoHidden = this.autoHiddenColumns();
+
+    const isUserSelected = (col: string): boolean =>
+      columns.includes(col as TracklistColumn) &&
+      selectedColumns.includes(col as TracklistColumn);
+
+    const isVisible = (col: string, extraCheck: boolean = true): boolean => {
+      if (autoHidden.has(col)) return false;
+      return isUserSelected(col) && extraCheck;
+    };
 
     return {
-      trackNumber: this.showTrackNumber(),
+      trackNumber: this.showTrackNumber() && !autoHidden.has('trackNumber'),
       title: true,
-      cover: columns.includes('cover') && selectedColumns.includes('cover'),
-      album: columns.includes('album') && selectedColumns.includes('album'),
-      duration: columns.includes('duration') && selectedColumns.includes('duration'),
-      format: columns.includes('format') && selectedColumns.includes('format'),
-      bpm: columns.includes('bpm') && selectedColumns.includes('bpm'),
-      roles: columns.includes('roles') && selectedColumns.includes('roles'),
-      languages: columns.includes('languages') && selectedColumns.includes('languages'),
-      release_country:
-        columns.includes('release_country') && selectedColumns.includes('release_country'),
-      producers:
-        columns.includes('producers') &&
-        selectedColumns.includes('producers') &&
-        roleData.producers,
-      engineers:
-        columns.includes('engineers') &&
-        selectedColumns.includes('engineers') &&
-        roleData.engineers,
-      composers:
-        columns.includes('composers') &&
-        selectedColumns.includes('composers') &&
-        roleData.composers,
-      lyricists:
-        columns.includes('lyricists') &&
-        selectedColumns.includes('lyricists') &&
-        roleData.lyricists,
+      cover: isVisible('cover'),
+      artist: isVisible('artist'),
+      album: isVisible('album'),
+      duration: isVisible('duration'),
+      format: isVisible('format'),
+      bpm: isVisible('bpm'),
+      play_count: isVisible('play_count'),
+      roles: isVisible('roles'),
+      languages: isVisible('languages'),
+      release_country: isVisible('release_country'),
+      producers: isVisible('producers', roleData.producers),
+      engineers: isVisible('engineers', roleData.engineers),
+      composers: isVisible('composers', roleData.composers),
+      lyricists: isVisible('lyricists', roleData.lyricists),
     };
+  });
+
+  // ─── Dynamic column sizing ─────────────────────────────────────────
+
+  /**
+   * Computes proportional sizes for flexible columns based on content
+   * measurement and available container width. Fixed columns keep their
+   * static sizes. Flexible columns share remaining space proportionally
+   * to their ideal (content-measured) width.
+   */
+  private computedFlexSizes = computed(() => {
+    const containerWidth = this.containerWidth();
+    const content = this.contentWidths();
+    const visibility = this.effectiveColumnVisibility();
+
+    // Sum fixed column space used by visible fixed columns
+    let fixedTotal = 0;
+    for (const [id, size] of Object.entries(FIXED_COLUMN_SIZES)) {
+      if (visibility[id as keyof VisibilityState]) fixedTotal += size;
+    }
+
+    // Reserve a safety margin to prevent sub-pixel overflow
+    const remainingWidth = Math.max(200, containerWidth - fixedTotal - 8);
+
+    // Collect visible flexible columns with their ideal widths
+    const flexCols: [string, number][] = [];
+    const flexIds = ['title', 'artist', 'album', 'producers', 'engineers', 'composers', 'lyricists', 'roles'];
+
+    for (const id of flexIds) {
+      if (!visibility[id as keyof VisibilityState]) continue;
+      const idealWidth =
+        id === 'roles'
+          ? 100
+          : (content[id as keyof typeof content] ?? 120);
+      flexCols.push([id, Math.max(idealWidth, FLEX_MIN_SIZES[id] ?? 80)]);
+    }
+
+    if (flexCols.length === 0) return {};
+
+    const totalIdeal = flexCols.reduce((sum, [, ideal]) => sum + ideal, 0);
+
+    // First pass: compute proportional sizes (floor to avoid overflow)
+    const sizes: Record<string, number> = {};
+    let totalAssigned = 0;
+    for (let i = 0; i < flexCols.length; i++) {
+      const [id, ideal] = flexCols[i];
+      const proportion = totalIdeal > 0 ? ideal / totalIdeal : 1 / flexCols.length;
+      const size = Math.max(FLEX_MIN_SIZES[id] ?? 80, Math.floor(proportion * remainingWidth));
+      sizes[id] = size;
+      totalAssigned += size;
+    }
+
+    // Second pass: if total exceeds remaining width, shrink the largest
+    // columns first until the total fits
+    if (totalAssigned > remainingWidth) {
+      let overshoot = totalAssigned - remainingWidth;
+      // Sort column ids by size descending for shrink candidates
+      const sortedIds = Object.keys(sizes).sort((a, b) => sizes[b] - sizes[a]);
+      for (const id of sortedIds) {
+        if (overshoot <= 0) break;
+        const minSize = FLEX_MIN_SIZES[id] ?? 80;
+        const shrinkable = sizes[id] - minSize;
+        if (shrinkable <= 0) continue;
+        const reduction = Math.min(shrinkable, overshoot);
+        sizes[id] -= reduction;
+        overshoot -= reduction;
+      }
+    }
+
+    return sizes;
   });
 
   private columnDefs = computed(() => this.buildColumnDefs());
@@ -173,23 +486,6 @@ export class TracklistComponent {
     }
   }
 
-  // Track which columns have data (for auto-show/hide)
-  hasRoleDataComputed = computed(() => {
-    const songs = this.songs();
-    return {
-      producers: songs.some((song) => song.producers && song.producers.length > 0),
-      engineers: songs.some((song) => song.engineers && song.engineers.length > 0),
-      composers: songs.some((song) => song.composers && song.composers.length > 0),
-      lyricists: songs.some((song) => song.lyricists && song.lyricists.length > 0),
-    };
-  }, {
-    equal: (a, b) =>
-      a.producers === b.producers &&
-      a.engineers === b.engineers &&
-      a.composers === b.composers &&
-      a.lyricists === b.lyricists,
-  });
-
   constructor() {
     // Create the table once
     this.table = this.createTable();
@@ -198,18 +494,40 @@ export class TracklistComponent {
       this.columnVisibility.set(this.effectiveColumnVisibility());
       this.columnOrder.set(this.preferredColumnOrder());
     });
+
+    // Set up ResizeObserver after the view renders
+    afterNextRender(() => {
+      const el = this.tableContainer()?.nativeElement;
+      if (!el) return;
+
+      // Initial measurement
+      if (el.clientWidth > 0) {
+        this.containerWidthRaw.set(el.clientWidth);
+      }
+
+      const observer = new ResizeObserver((entries) => {
+        const width = entries[0]?.contentRect.width ?? 0;
+        if (width > 0) {
+          this.containerWidthRaw.set(width);
+        }
+      });
+      observer.observe(el);
+
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
   }
 
-  // Column Definitions - simple accessor functions
+  // Column Definitions - uses dynamic sizing from content measurement
   private buildColumnDefs(): ColumnDef<Song, unknown>[] {
     const defs: ColumnDef<Song, unknown>[] = [];
+    const flexSizes = this.computedFlexSizes();
 
     // Track number column
     if (this.showTrackNumber()) {
       defs.push({
         id: 'trackNumber',
         header: '#',
-        size: 40,
+        size: FIXED_COLUMN_SIZES['trackNumber'],
         enableSorting: !this.disableSorting(),
         enableResizing: false,
         accessorFn: (row, index) =>
@@ -222,67 +540,80 @@ export class TracklistComponent {
       defs.push({
         id: 'cover',
         header: 'Cover',
-        size: 50,
+        size: FIXED_COLUMN_SIZES['cover'],
         enableSorting: false,
         enableResizing: true,
         accessorFn: (row) => row.album_id,
       });
     }
 
-    // Title column
+    // Title column — flexible
     defs.push({
       id: 'title',
       header: 'Title',
-      size: 250,
-      minSize: 150,
+      size: flexSizes['title'] ?? 250,
+      minSize: FLEX_MIN_SIZES['title'],
       enableSorting: !this.disableSorting(),
       enableResizing: true,
       accessorFn: (row) => row.title,
     });
 
-    // Album column
+    // Artist column — flexible
+    if (this.stableColumns().includes('artist')) {
+      defs.push({
+        id: 'artist',
+        header: 'Artist',
+        size: flexSizes['artist'] ?? 150,
+        minSize: FLEX_MIN_SIZES['artist'],
+        enableSorting: !this.disableSorting(),
+        enableResizing: true,
+        accessorFn: (row) => row.primary_artists?.map((a) => a.name).join(', ') ?? '',
+      });
+    }
+
+    // Album column — flexible
     if (this.stableColumns().includes('album')) {
       defs.push({
         id: 'album',
         header: 'Album',
-        size: 200,
-        minSize: 100,
+        size: flexSizes['album'] ?? 200,
+        minSize: FLEX_MIN_SIZES['album'],
         enableSorting: !this.disableSorting(),
         enableResizing: true,
         accessorFn: (row) => row.album,
       });
     }
 
-    // Duration column
+    // Duration column — fixed
     if (this.stableColumns().includes('duration')) {
       defs.push({
         id: 'duration',
         header: 'Length',
-        size: 40,
+        size: FIXED_COLUMN_SIZES['duration'],
         enableSorting: !this.disableSorting(),
         enableResizing: true,
         accessorFn: (row) => row.duration,
       });
     }
 
-    // Format column
+    // Format column — fixed
     if (this.stableColumns().includes('format')) {
       defs.push({
         id: 'format',
         header: 'Format',
-        size: 50,
+        size: FIXED_COLUMN_SIZES['format'],
         enableSorting: !this.disableSorting(),
         enableResizing: true,
         accessorFn: (row) => this.getFileFormat(row.path),
       });
     }
 
-    // BPM column
+    // BPM column — fixed
     if (this.stableColumns().includes('bpm')) {
       defs.push({
         id: 'bpm',
         header: 'BPM',
-        size: 84,
+        size: FIXED_COLUMN_SIZES['bpm'],
         minSize: 72,
         maxSize: 96,
         enableSorting: !this.disableSorting(),
@@ -299,13 +630,27 @@ export class TracklistComponent {
       });
     }
 
-    // Role columns - dynamic visibility
+    // Play Count column — fixed
+    if (this.stableColumns().includes('play_count')) {
+      defs.push({
+        id: 'play_count',
+        header: 'Plays',
+        size: FIXED_COLUMN_SIZES['play_count'],
+        minSize: 56,
+        maxSize: 88,
+        enableSorting: !this.disableSorting(),
+        enableResizing: true,
+        accessorFn: (row) => row.play_count ?? 0,
+      });
+    }
+
+    // Role columns — flexible, content-measured
     if (this.stableColumns().includes('producers')) {
       defs.push({
         id: 'producers',
         header: 'Producers',
-        size: 150,
-        minSize: 100,
+        size: flexSizes['producers'] ?? 150,
+        minSize: FLEX_MIN_SIZES['producers'],
         enableSorting: false,
         enableResizing: true,
         accessorFn: (row) => row.producers,
@@ -316,8 +661,8 @@ export class TracklistComponent {
       defs.push({
         id: 'engineers',
         header: 'Engineers',
-        size: 150,
-        minSize: 100,
+        size: flexSizes['engineers'] ?? 150,
+        minSize: FLEX_MIN_SIZES['engineers'],
         enableSorting: false,
         enableResizing: true,
         accessorFn: (row) => row.engineers,
@@ -328,8 +673,8 @@ export class TracklistComponent {
       defs.push({
         id: 'composers',
         header: 'Composers',
-        size: 375,
-        minSize: 100,
+        size: flexSizes['composers'] ?? 375,
+        minSize: FLEX_MIN_SIZES['composers'],
         enableSorting: false,
         enableResizing: true,
         accessorFn: (row) => row.composers,
@@ -340,45 +685,45 @@ export class TracklistComponent {
       defs.push({
         id: 'lyricists',
         header: 'Lyricists',
-        size: 375,
-        minSize: 100,
+        size: flexSizes['lyricists'] ?? 375,
+        minSize: FLEX_MIN_SIZES['lyricists'],
         enableSorting: false,
         enableResizing: true,
         accessorFn: (row) => row.lyricists,
       });
     }
 
-    // Languages column
+    // Languages column — fixed
     if (this.stableColumns().includes('languages')) {
       defs.push({
         id: 'languages',
         header: 'Language',
-        size: 50,
+        size: FIXED_COLUMN_SIZES['languages'],
         enableSorting: false,
         enableResizing: true,
         accessorFn: (row) => row.languages ?? [],
       });
     }
 
-    // Release Country column
+    // Release Country column — fixed
     if (this.stableColumns().includes('release_country')) {
       defs.push({
         id: 'release_country',
         header: 'Country',
-        size: 60,
+        size: FIXED_COLUMN_SIZES['release_country'],
         enableSorting: false,
         enableResizing: true,
         accessorFn: (row) => row.release_country ?? '',
       });
     }
 
-    // Roles column - for Credits section
+    // Roles column — flexible
     if (this.stableColumns().includes('roles')) {
       defs.push({
         id: 'roles',
         header: 'Roles',
-        size: 120,
-        minSize: 80,
+        size: flexSizes['roles'] ?? 120,
+        minSize: FLEX_MIN_SIZES['roles'],
         enableSorting: false,
         enableResizing: true,
         accessorFn: (row) => this.getRolesForSong(row),
@@ -476,13 +821,14 @@ export class TracklistComponent {
     return true;
   }
 
-  // Helper methods
+  // ─── Helper methods ────────────────────────────────────────────────
+
   getSongAlbumArtworkUrl(albumId: number): string {
     return albumArtworkUrl(albumId, ARTWORK_SIZE.SMALL);
   }
 
   onArtworkError(albumId: number): void {
-    this.failedArtwork.update(set => {
+    this.failedArtwork.update((set) => {
       const next = new Set(set);
       next.add(albumId);
       return next;
@@ -507,6 +853,11 @@ export class TracklistComponent {
     return `${Math.round(bpm)}`;
   }
 
+  formatPlayCount(count: number | undefined): string {
+    if (count == null || count === 0) return '—';
+    return count.toLocaleString();
+  }
+
   getFileFormat(path: string): string {
     if (!path) return 'Unknown';
     const ext = path.split('.').pop()?.toUpperCase();
@@ -529,6 +880,11 @@ export class TracklistComponent {
   navigateToLanguage(language: string, event: Event): void {
     event.stopPropagation();
     this.router.navigate(['/language', language]);
+  }
+
+  navigateToLabel(labelName: string, event: Event): void {
+    event.stopPropagation();
+    this.router.navigate(['/label', labelName]);
   }
 
   isCurrentSong(song: Song): boolean {
@@ -557,15 +913,69 @@ export class TracklistComponent {
     event.stopPropagation();
     const nextSongId = this.rowMenuSongId() === song.id ? null : song.id;
     this.rowMenuSongId.set(nextSongId);
+
+    if (nextSongId !== null) {
+      const button = event.currentTarget as HTMLElement;
+      const rect = button.getBoundingClientRect();
+      const menuWidth = 192; // w-48
+      const menuHeight = 180; // approximate, for space check only
+      const playerBarHeight = 100; // h-25 in player-bar
+      const safeBottom = window.innerHeight - playerBarHeight;
+      const spaceBelow = safeBottom - rect.bottom;
+      const openUpward = spaceBelow < menuHeight && rect.top > menuHeight;
+      const top = openUpward ? rect.top - 4 : rect.bottom + 2;
+      const left = Math.max(4, Math.min(rect.right - menuWidth, window.innerWidth - menuWidth - 4));
+      this.rowMenuPosition.set({ top, left, openUpward });
+    } else {
+      this.rowMenuPosition.set(null);
+    }
   }
 
   closeRowMenu(): void {
     this.rowMenuSongId.set(null);
+    this.rowMenuPosition.set(null);
   }
 
   isRowMenuOpen(song: Song): boolean {
     return this.rowMenuSongId() === song.id;
   }
+
+  // ─── Track Info modal ──────────────────────────────────────────────
+
+  openTrackInfoModal(song: Song, event: Event): void {
+    event.stopPropagation();
+    this.rowMenuSongId.set(null);
+    this.trackInfoModalSong.set(song);
+  }
+
+  closeTrackInfoModal(): void {
+    this.trackInfoModalSong.set(null);
+  }
+
+  // ─── Tooltip helpers ───────────────────────────────────────────────
+
+  getArtistListTooltip(artists: Artist[] | undefined): string {
+    if (!artists || artists.length === 0) return '';
+    return artists.map((a) => a.name).join(', ');
+  }
+
+  getSongTitleTooltip(song: Song): string {
+    let title = song.title;
+    const feat = song.featured_artists?.filter(
+      (a) => !song.primary_artists?.some((p) => p.id === a.id),
+    );
+    if (feat && feat.length > 0) {
+      title += ` (feat. ${feat.map((a) => a.name).join(', ')})`;
+    }
+    return title;
+  }
+
+  getLanguagesTooltip(languages: string[] | undefined): string {
+    if (!languages || languages.length === 0) return '';
+    return languages.join(', ');
+  }
+
+  // ─── Playlist modals ──────────────────────────────────────────────
 
   openAddToPlaylistModal(song: Song, event: Event): void {
     event.stopPropagation();
@@ -624,7 +1034,8 @@ export class TracklistComponent {
       intervals.push(next[i] - next[i - 1]);
     }
 
-    const averageInterval = intervals.reduce((sum, interval) => sum + interval, 0) / intervals.length;
+    const averageInterval =
+      intervals.reduce((sum, interval) => sum + interval, 0) / intervals.length;
     if (averageInterval <= 0) {
       return;
     }
@@ -754,7 +1165,7 @@ export class TracklistComponent {
   }
 
   onPlaylistArtworkError(url: string): void {
-    this.failedPlaylistArtwork.update(set => {
+    this.failedPlaylistArtwork.update((set) => {
       const next = new Set(set);
       next.add(url);
       return next;
@@ -774,7 +1185,25 @@ export class TracklistComponent {
     return this.getSongAlbumArtworkUrl(albumId);
   }
 
-  // Column menu helpers
+  // ─── Column menu helpers ───────────────────────────────────────────
+
+  /**
+   * Checks if a column is selected by the user (independent of auto-hide).
+   * Used by the column menu to show the user's intent rather than
+   * the effective visibility.
+   */
+  isColumnUserSelected(columnId: string): boolean {
+    const col = columnId as TracklistColumn;
+    return this.selectedColumns().includes(col);
+  }
+
+  /**
+   * Checks if a column is currently auto-hidden due to space constraints.
+   */
+  isColumnAutoHidden(columnId: string): boolean {
+    return this.autoHiddenColumns().has(columnId);
+  }
+
   toggleColumnVisibility(columnId: string): void {
     const targetColumn = columnId as TracklistColumn;
     const selectedColumns = this.selectedColumns();
@@ -807,6 +1236,8 @@ export class TracklistComponent {
           'roles',
           'format',
           'bpm',
+          'play_count',
+          'artist',
           'album',
           'cover',
           'duration',
@@ -831,9 +1262,11 @@ export class TracklistComponent {
     if (columns.includes('cover')) order.push('cover');
 
     order.push('title');
+    if (columns.includes('artist')) order.push('artist');
     if (columns.includes('album')) order.push('album');
     if (columns.includes('format')) order.push('format');
     if (columns.includes('bpm')) order.push('bpm');
+    if (columns.includes('play_count')) order.push('play_count');
     if (columns.includes('languages')) order.push('languages');
     if (columns.includes('release_country')) order.push('release_country');
     if (columns.includes('producers')) order.push('producers');

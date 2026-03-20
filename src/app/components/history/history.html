@@ -1,0 +1,77 @@
+<div class="flex flex-col gap-4 p-6 min-h-full">
+  <div class="flex items-center gap-3 mb-2">
+    <a routerLink="/home" class="btn btn-sm btn-ghost btn-square">
+      <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+    </a>
+    <div>
+      <h1 class="text-3xl font-bold">History</h1>
+      <p class="text-sm text-base-content/60 mt-1">Your listening history</p>
+    </div>
+  </div>
+
+  @if (isLoading() && entries().length === 0) {
+    <div class="flex items-center justify-center py-16 text-base-content/40">
+      <span class="loading loading-spinner loading-md"></span>
+    </div>
+  } @else if (entries().length === 0) {
+    <div class="flex flex-col items-center justify-center gap-3 py-16 text-base-content/40">
+      <lucide-icon name="history" class="w-16 h-16" [strokeWidth]="1"></lucide-icon>
+      <p>No listening history yet — start playing some music!</p>
+    </div>
+  } @else {
+    <div class="overflow-x-auto">
+      <table class="table table-sm w-full">
+        <thead>
+          <tr>
+            <th class="w-36">Played</th>
+            <th>Title</th>
+            <th class="hidden md:table-cell">Album</th>
+            <th class="hidden sm:table-cell w-20 text-right">Length</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of entries(); track entry.id) {
+            <tr
+              class="hover cursor-pointer"
+              [class.text-primary]="isCurrentSong(entry)"
+              (dblclick)="playSong(entry)"
+            >
+              <td class="text-xs text-base-content/60 whitespace-nowrap">
+                <span [title]="formatDate(entry.played_at)">
+                  {{ formatRelativeTime(entry.played_at) }}
+                </span>
+              </td>
+              <td>
+                <div class="flex flex-col min-w-0">
+                  <span class="font-medium truncate">{{ entry.song.title }}</span>
+                  <span class="text-xs text-base-content/60 truncate">
+                    {{ formatArtistNames(entry.song.primary_artists) }}
+                  </span>
+                </div>
+              </td>
+              <td class="hidden md:table-cell text-sm text-base-content/70 truncate max-w-xs">
+                {{ entry.song.album }}
+              </td>
+              <td class="hidden sm:table-cell text-sm text-base-content/60 text-right tabular-nums">
+                {{ formatDuration(entry.song.duration) }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (hasMore()) {
+      <div class="flex justify-center mt-4">
+        <button
+          class="btn btn-sm btn-outline"
+          [class.loading]="isLoading()"
+          [disabled]="isLoading()"
+          (click)="loadMore()"
+        >
+          Load More
+        </button>
+      </div>
+    }
+  }
+</div>

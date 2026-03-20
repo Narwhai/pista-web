@@ -194,6 +194,39 @@ textarea:focus-visible {
   border-color: var(--color-primary);
 }
 
+/* Dark mode overrides for input fields */
+/* The light theme uses hardcoded greys above; dark theme needs dark backgrounds
+   so that base-content (near-white) placeholder/text remains readable. */
+[data-theme='dark'] .input,
+[data-theme='dark'] .select,
+[data-theme='dark'] textarea {
+  background: #1c1b1a; /* base-200 */
+  box-shadow:
+    inset 6px 6px 12px #0a0908,
+    inset -6px -6px 12px #2a2927;
+  border-color: #2a2927;
+}
+
+[data-theme='dark'] .input:focus,
+[data-theme='dark'] .select:focus,
+[data-theme='dark'] textarea:focus,
+[data-theme='dark'] .input:focus-visible,
+[data-theme='dark'] .select:focus-visible,
+[data-theme='dark'] textarea:focus-visible {
+  box-shadow:
+    inset 6px 6px 12px #0a0908,
+    inset -6px -6px 12px #2a2927;
+  border-color: var(--color-primary);
+}
+
+[data-theme='dark'] .select:active,
+[data-theme='dark'] .select[aria-expanded='true'] {
+  box-shadow:
+    inset 6px 6px 12px #0a0908,
+    inset -6px -6px 12px #2a2927;
+  border-color: var(--color-primary);
+}
+
 /* Raised buttons with pop */
 .btn {
   box-shadow:

@@ -20,8 +20,8 @@
   <nav class="sidebar__nav">
     <button
       class="btn btn-sm btn-square sidebar__nav-btn"
-      [class.text-primary]="isActive('/library/albums')"
-      (click)="navigateTo('/library/albums')"
+      [class.text-primary]="isActiveExact('/home')"
+      (click)="navigateTo('/home')"
     >
       <span class="sidebar__icon-cell">
         <lucide-icon name="house" class="w-5 h-5 shrink-0" [strokeWidth]="1"></lucide-icon>

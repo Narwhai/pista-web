@@ -1,4 +1,4 @@
-<div class="overflow-x-auto" (click)="onContainerClick()">
+<div class="overflow-x-auto" #tableContainer (click)="onContainerClick()">
   @if (showColumnMenu()) {
     <div class="flex justify-end mb-2">
       <div class="dropdown dropdown-end" [class.dropdown-open]="columnMenuOpen()" #columnMenu>
@@ -10,20 +10,28 @@
           <div class="text-xs font-semibold text-base-content/50 uppercase px-2 py-1">
             Toggle Columns
           </div>
-          @for (column of allLeafColumns(); track column.id) {
-            @if (column.id !== 'trackNumber' && column.id !== 'title') {
-              <div class="form-control">
-                <label class="label cursor-pointer py-1">
-                  <span class="label-text text-sm">{{ column.columnDef.header }}</span>
-                  <input
-                    type="checkbox"
-                    class="checkbox checkbox-sm"
-                    [checked]="column.getIsVisible()"
-                    (change)="toggleColumnVisibility(column.id)"
-                  />
-                </label>
-              </div>
-            }
+          @for (column of getAvailableColumns(); track column.id) {
+            <div class="form-control">
+              <label class="label cursor-pointer py-1">
+                <span class="label-text text-sm flex items-center gap-1.5">
+                  {{ column.columnDef.header }}
+                  @if (isColumnAutoHidden(column.id)) {
+                    <span class="badge badge-xs badge-ghost text-[10px] opacity-70">auto-hidden</span>
+                  }
+                </span>
+                <input
+                  type="checkbox"
+                  class="checkbox checkbox-sm"
+                  [checked]="isColumnUserSelected(column.id)"
+                  (change)="toggleColumnVisibility(column.id)"
+                />
+              </label>
+            </div>
+          }
+          @if (columnsAutoHidden()) {
+            <div class="text-[10px] text-base-content/40 px-2 pt-1">
+              Some columns auto-hidden to fit available width
+            </div>
           }
           <div class="divider my-1"></div>
           <button
@@ -156,14 +164,34 @@
                 @case ('title') {
                   <div
                     class="whitespace-nowrap overflow-hidden text-ellipsis h-full flex items-center px-2"
+                    [title]="getSongTitleTooltip(row.original)"
                   >
                     <app-song-title [song]="row.original" />
+                  </div>
+                }
+                <!-- Artist -->
+                @case ('artist') {
+                  <div
+                    class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2"
+                    [title]="getArtistListTooltip(row.original.primary_artists)"
+                  >
+                    @for (artist of row.original.primary_artists; track artist.id; let last = $last) {
+                      <a
+                        class="link link-hover text-base-content/70"
+                        (click)="navigateToArtist(artist.name, $event)"
+                        >{{ artist.name }}</a
+                      >
+                      @if (!last) {
+                        <span class="text-base-content/70 mr-1">,</span>
+                      }
+                    }
                   </div>
                 }
                 <!-- Album -->
                 @case ('album') {
                   <div
                     class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2"
+                    [title]="row.original.album || ''"
                   >
                     @if (cell.getValue()) {
                       <a
@@ -188,61 +216,32 @@
                     </span>
                   </div>
                 }
+                <!-- Play Count -->
+                @case ('play_count') {
+                  <div class="whitespace-nowrap h-full flex items-center px-2 tabular-nums">
+                    <span [class.text-base-content/40]="!row.original.play_count">
+                      {{ formatPlayCount(row.original.play_count) }}
+                    </span>
+                  </div>
+                }
                 <!-- Duration -->
                 @case ('duration') {
                   <div class="text-left whitespace-nowrap h-full flex items-center px-2">
                     <span>{{ formatDuration(row.original.duration) }}</span>
-                    <div
-                      class="dropdown dropdown-end ml-auto"
-                      [class.dropdown-open]="isRowMenuOpen(row.original)"
+                    <button
+                      class="btn btn-ghost btn-xs btn-square opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity ml-auto"
+                      (click)="toggleRowMenu(row.original, $event)"
+                      aria-label="Song actions"
                     >
-                      <button
-                        class="btn btn-ghost btn-xs btn-square opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
-                        (click)="toggleRowMenu(row.original, $event)"
-                        aria-label="Song actions"
-                      >
-                        <lucide-icon name="ellipsis" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
-                      </button>
-                      @if (isRowMenuOpen(row.original)) {
-                        <ul
-                          class="dropdown-content menu bg-base-100 rounded-box z-[60] w-48 p-2 shadow"
-                        >
-                          <li>
-                            <button
-                              type="button"
-                              (click)="openAddToPlaylistModal(row.original, $event)"
-                            >
-                              Add to Playlist
-                            </button>
-                          </li>
-                          <li>
-                            <button
-                              type="button"
-                              [disabled]="isAnalyzingSongBpm(row.original)"
-                              (click)="analyzeSongBpm(row.original, $event)"
-                            >
-                              @if (isAnalyzingSongBpm(row.original)) {
-                                <span class="loading loading-spinner loading-xs"></span>
-                                Analyzing BPM...
-                              } @else {
-                                {{ row.original.bpm == null ? 'Analyze BPM' : 'Re-analyze BPM' }}
-                              }
-                            </button>
-                          </li>
-                          <li>
-                            <button type="button" (click)="openBpmModal(row.original, $event)">
-                              Set BPM
-                            </button>
-                          </li>
-                        </ul>
-                      }
-                    </div>
+                      <lucide-icon name="ellipsis" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                    </button>
                   </div>
                 }
                 <!-- Role columns: Producers -->
                 @case ('producers') {
                   <div
                     class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2"
+                    [title]="getArtistListTooltip(row.original.producers)"
                   >
                     @for (
                       producer of row.original.producers || [];
@@ -264,6 +263,7 @@
                 @case ('engineers') {
                   <div
                     class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2"
+                    [title]="getArtistListTooltip(row.original.engineers)"
                   >
                     @for (
                       engineer of row.original.engineers || [];
@@ -285,6 +285,7 @@
                 @case ('composers') {
                   <div
                     class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2"
+                    [title]="getArtistListTooltip(row.original.composers)"
                   >
                     @for (
                       composer of row.original.composers || [];
@@ -306,6 +307,7 @@
                 @case ('lyricists') {
                   <div
                     class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2"
+                    [title]="getArtistListTooltip(row.original.lyricists)"
                   >
                     @for (
                       lyricist of row.original.lyricists || [];
@@ -327,6 +329,7 @@
                 @case ('languages') {
                   <div
                     class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2 text-base-content/70"
+                    [title]="getLanguagesTooltip(row.original.languages)"
                   >
                     @for (lang of row.original.languages ?? []; track lang; let isLast = $last) {
                       <a
@@ -343,6 +346,7 @@
                 @case ('release_country') {
                   <div
                     class="text-sm whitespace-nowrap h-full overflow-hidden text-ellipsis flex items-center px-2 text-base-content/70"
+                    [title]="row.original.release_country || ''"
                   >
                     {{ row.original.release_country }}
                   </div>
@@ -383,6 +387,266 @@
   }
 </div>
 
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- Track Info Modal                                                    -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+@if (trackInfoModalSong(); as song) {
+  <div class="modal modal-open" (click)="closeTrackInfoModal()">
+    <div class="modal-box max-w-2xl" (click)="$event.stopPropagation()">
+      <div class="flex items-start justify-between gap-4">
+        <h3 class="font-bold text-lg min-w-0 truncate">{{ song.title }} — Track Info</h3>
+        <button
+          class="btn btn-ghost btn-sm btn-square shrink-0"
+          type="button"
+          (click)="closeTrackInfoModal()"
+          aria-label="Close track info modal"
+        >
+          <lucide-icon name="x" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+        </button>
+      </div>
+
+      <div class="mt-5 text-sm">
+        <!-- Two-column detail grid -->
+        <div class="grid grid-cols-2 gap-x-6 gap-y-3">
+          <!-- ── Left column ── -->
+          <div class="space-y-3">
+            <!-- Artist -->
+            @if (song.primary_artists?.length) {
+              <div class="flex gap-3">
+                <span class="font-semibold w-24 shrink-0 text-base-content/60">
+                  {{ song.primary_artists.length > 1 ? 'Artists' : 'Artist' }}
+                </span>
+                <div class="flex flex-wrap gap-x-1 min-w-0">
+                  @for (artist of song.primary_artists; track artist.id; let isLast = $last) {
+                    <a
+                      class="link link-hover cursor-pointer"
+                      (click)="navigateToArtist(artist.name, $event)"
+                    >{{ artist.name }}</a>
+                    @if (!isLast) { <span class="text-base-content/50">,</span> }
+                  }
+                  @if (song.featured_artists?.length) {
+                    <span class="text-base-content/50">feat.</span>
+                    @for (artist of song.featured_artists; track artist.id; let isLast = $last) {
+                      <a
+                        class="link link-hover cursor-pointer"
+                        (click)="navigateToArtist(artist.name, $event)"
+                      >{{ artist.name }}</a>
+                      @if (!isLast) { <span class="text-base-content/50">,</span> }
+                    }
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- Album -->
+            @if (song.album) {
+              <div class="flex gap-3">
+                <span class="font-semibold w-24 shrink-0 text-base-content/60">Album</span>
+                <span class="min-w-0">
+                  <a
+                    class="link link-hover cursor-pointer"
+                    (click)="navigateToAlbum(song.album_id, $event)"
+                  >{{ song.album }}</a>
+                  @if (song.year) {
+                    <span class="text-base-content/50 ml-1">({{ song.year }})</span>
+                  }
+                </span>
+              </div>
+            }
+
+            <!-- Released -->
+            @if (song.original_date) {
+              <div class="flex gap-3">
+                <span class="font-semibold w-24 shrink-0 text-base-content/60">Released</span>
+                <span>{{ song.original_date }}</span>
+              </div>
+            }
+
+            <!-- Track / Disc -->
+            <div class="flex gap-3">
+              <span class="font-semibold w-24 shrink-0 text-base-content/60">Track</span>
+              <span>
+                {{ song.track_number }}
+                @if (song.disc_number) {
+                  <span class="text-base-content/50 ml-1">(Disc {{ song.disc_number }}@if (song.total_discs) { of {{ song.total_discs }} })</span>
+                }
+              </span>
+            </div>
+
+            <!-- Duration -->
+            <div class="flex gap-3">
+              <span class="font-semibold w-24 shrink-0 text-base-content/60">Duration</span>
+              <span>{{ formatDuration(song.duration) }}</span>
+            </div>
+
+          </div>
+
+          <!-- ── Right column ── -->
+          <div class="space-y-3">
+            <!-- Label -->
+            @if (song.record_label) {
+              <div class="flex gap-3">
+                <span class="font-semibold w-24 shrink-0 text-base-content/60">Label</span>
+                <a
+                  class="link link-hover cursor-pointer"
+                  (click)="navigateToLabel(song.record_label!, $event)"
+                >{{ song.record_label }}</a>
+              </div>
+            }
+
+            <!-- Genre -->
+            @if (song.genre) {
+              <div class="flex gap-3">
+                <span class="font-semibold w-24 shrink-0 text-base-content/60">Genre</span>
+                <span>{{ song.genre }}</span>
+              </div>
+            }
+
+            <!-- Format -->
+            <div class="flex gap-3">
+              <span class="font-semibold w-24 shrink-0 text-base-content/60">Format</span>
+              <span>{{ getFileFormat(song.path) }}</span>
+            </div>
+
+            <!-- BPM -->
+            <div class="flex gap-3">
+              <span class="font-semibold w-24 shrink-0 text-base-content/60">BPM</span>
+              @if (song.bpm !== null) {
+                <span>
+                  {{ formatBpm(song.bpm) }}
+                  @if (song.bpm_source) {
+                    <span class="text-base-content/40 ml-1">({{ song.bpm_source }})</span>
+                  }
+                </span>
+              } @else {
+                <span class="text-base-content/40">—</span>
+              }
+            </div>
+
+            <!-- Country -->
+            <div class="flex gap-3">
+              <span class="font-semibold w-24 shrink-0 text-base-content/60">Country</span>
+              @if (song.release_country) {
+                <span>{{ song.release_country }}</span>
+              } @else {
+                <span class="text-base-content/40">—</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Additional metadata below the two-column grid -->
+        @if (song.languages?.length) {
+          <div class="flex flex-wrap gap-x-5 gap-y-1 mt-4 pt-3 border-t border-base-300 text-xs text-base-content/60">
+            @if (song.languages?.length) {
+              <span>
+                <span class="font-semibold">{{ song.languages!.length > 1 ? 'Languages' : 'Language' }}:</span>
+                @for (lang of song.languages; track lang; let isLast = $last) {
+                  <a
+                    class="hover:underline cursor-pointer"
+                    (click)="navigateToLanguage(lang, $event)"
+                  >{{ lang }}</a>@if (!isLast) {, }
+                }
+              </span>
+            }
+          </div>
+        }
+
+        <!-- Divider before credits -->
+        @if ((song.producers?.length ?? 0) + (song.engineers?.length ?? 0) + (song.composers?.length ?? 0) + (song.lyricists?.length ?? 0) > 0) {
+          <div class="divider mb-2 mt-4 text-xs text-base-content/40">Credits</div>
+        }
+
+        <!-- Producers -->
+        @if (song.producers?.length) {
+          <div class="flex gap-3">
+            <span class="font-semibold w-24 shrink-0 text-base-content/60">
+              {{ song.producers!.length > 1 ? 'Producers' : 'Producer' }}
+            </span>
+            <div class="flex flex-wrap gap-x-1">
+              @for (artist of song.producers; track artist.id; let isLast = $last) {
+                <a
+                  class="link link-hover cursor-pointer"
+                  (click)="navigateToArtist(artist.name, $event)"
+                >{{ artist.name }}</a>
+                @if (!isLast) {
+                  <span class="text-base-content/50">,</span>
+                }
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Engineers -->
+        @if (song.engineers?.length) {
+          <div class="flex gap-3">
+            <span class="font-semibold w-24 shrink-0 text-base-content/60">
+              {{ song.engineers!.length > 1 ? 'Engineers' : 'Engineer' }}
+            </span>
+            <div class="flex flex-wrap gap-x-1">
+              @for (artist of song.engineers; track artist.id; let isLast = $last) {
+                <a
+                  class="link link-hover cursor-pointer"
+                  (click)="navigateToArtist(artist.name, $event)"
+                >{{ artist.name }}</a>
+                @if (!isLast) { <span class="text-base-content/50">,</span> }
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Composers -->
+        @if (song.composers?.length) {
+          <div class="flex gap-3">
+            <span class="font-semibold w-24 shrink-0 text-base-content/60">
+              {{ song.composers!.length > 1 ? 'Composers' : 'Composer' }}
+            </span>
+            <div class="flex flex-wrap">
+              @for (artist of song.composers; track artist.id; let isLast = $last) {
+                <a
+                  class="link link-hover cursor-pointer"
+                  (click)="navigateToArtist(artist.name, $event)"
+                >{{ artist.name }}</a>
+                @if (!isLast) {
+                  <span class="text-base-content/50">,&nbsp;</span>
+                }
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Lyricists -->
+        @if (song.lyricists?.length) {
+          <div class="flex gap-3">
+            <span class="font-semibold w-24 shrink-0 text-base-content/60">
+              {{ song.lyricists!.length > 1 ? 'Lyricists' : 'Lyricist' }}
+            </span>
+            <div class="flex flex-wrap gap-x-1">
+              @for (artist of song.lyricists; track artist.id; let isLast = $last) {
+                <a
+                  class="link link-hover cursor-pointer"
+                  (click)="navigateToArtist(artist.name, $event)"
+                >{{ artist.name }}</a>
+                @if (!isLast) { <span class="text-base-content/50">,</span> }
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="modal-action">
+        <button class="btn btn-ghost" type="button" (click)="closeTrackInfoModal()">Close</button>
+      </div>
+    </div>
+    <div class="modal-backdrop">
+      <button type="button" (click)="closeTrackInfoModal()">close</button>
+    </div>
+  </div>
+}
+
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- Add to Playlist Modal                                               -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
 @if (playlistModalSong(); as selectedSong) {
   <div class="modal modal-open" (click)="closeAddToPlaylistModal()">
     <div class="modal-box max-w-2xl" (click)="$event.stopPropagation()">
@@ -509,6 +773,9 @@
   </div>
 }
 
+<!-- ═══════════════════════════════════════════════════════════════════ -->
+<!-- BPM Modal                                                           -->
+<!-- ═══════════════════════════════════════════════════════════════════ -->
 @if (bpmModalSong(); as selectedSong) {
   <div class="modal modal-open" (click)="closeBpmModal()">
     <div class="modal-box max-w-lg" (click)="$event.stopPropagation()">
@@ -591,6 +858,56 @@
       <button type="button" (click)="closeBpmModal()">close</button>
     </div>
   </div>
+}
+
+<!-- Row context menu (fixed, outside table overflow) -->
+@if (rowMenuSong(); as menuSong) {
+  @if (rowMenuPosition(); as pos) {
+    <!-- Transparent backdrop: click to close -->
+    <div
+      class="fixed inset-0"
+      style="z-index: 9998"
+      (click)="closeRowMenu()"
+    ></div>
+    <!-- Menu panel -->
+    <ul
+      class="menu bg-base-100 rounded-box w-48 p-2 shadow-lg border border-base-300"
+      style="position: fixed; z-index: 9999"
+      [style.top.px]="pos.top"
+      [style.left.px]="pos.left"
+      [style.transform]="pos.openUpward ? 'translateY(-100%)' : ''"
+    >
+      <li>
+        <button type="button" (click)="openTrackInfoModal(menuSong, $event)">
+          Track Info
+        </button>
+      </li>
+      <li>
+        <button type="button" (click)="openAddToPlaylistModal(menuSong, $event)">
+          Add to Playlist
+        </button>
+      </li>
+      <li>
+        <button
+          type="button"
+          [disabled]="isAnalyzingSongBpm(menuSong)"
+          (click)="analyzeSongBpm(menuSong, $event)"
+        >
+          @if (isAnalyzingSongBpm(menuSong)) {
+            <span class="loading loading-spinner loading-xs"></span>
+            Analyzing BPM...
+          } @else {
+            {{ menuSong.bpm == null ? 'Analyze BPM' : 'Re-analyze BPM' }}
+          }
+        </button>
+      </li>
+      <li>
+        <button type="button" (click)="openBpmModal(menuSong, $event)">
+          Set BPM
+        </button>
+      </li>
+    </ul>
+  }
 }
 
 <!-- Toast notification -->

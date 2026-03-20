@@ -2,6 +2,16 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
+    path: 'home',
+    loadComponent: () =>
+      import('./components/home/home').then((m) => m.HomeComponent),
+  },
+  {
+    path: 'history',
+    loadComponent: () =>
+      import('./components/history/history').then((m) => m.HistoryComponent),
+  },
+  {
     path: 'album/:id',
     loadComponent: () =>
       import('./components/album-view/album-view').then((m) => m.AlbumViewComponent),
@@ -28,7 +38,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: 'library/albums',
+    redirectTo: 'home',
     pathMatch: 'full',
   },
   {

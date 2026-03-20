@@ -51,13 +51,24 @@ export class LibrarySongsComponent {
     effect(() => {
       const config = this.configService.getConfig('library-songs')();
       const needsLevel = config.level !== 'song';
-      const needsColumns = !config.columns || config.columns.length === 0;
+      const savedCols = config.columns as TracklistColumn[] | undefined;
+      const needsColumns = !savedCols || savedCols.length === 0;
 
       if (needsLevel || needsColumns) {
         this.configService.setConfig('library-songs', {
           ...(needsLevel ? { level: 'song' as const } : {}),
           ...(needsColumns ? { columns: this.defaultColumns } : {}),
         });
+      } else {
+        // Ensure any column that is both a default and available is present in
+        // the saved selection. This makes newly-added default columns appear
+        // automatically for users who already have a saved config.
+        const missingCols = this.defaultColumns.filter(
+          (col) => this.availableColumns.includes(col) && !savedCols!.includes(col),
+        );
+        if (missingCols.length > 0) {
+          this.configService.setColumns('library-songs', [...savedCols!, ...missingCols]);
+        }
       }
     });
 
@@ -80,6 +91,7 @@ export class LibrarySongsComponent {
     'engineers',
     'composers',
     'lyricists',
+    'play_count'
   ];
 
   availableColumns: TracklistColumn[] = [
@@ -88,6 +100,7 @@ export class LibrarySongsComponent {
     'duration',
     'format',
     'bpm',
+    'play_count',
     'producers',
     'engineers',
     'composers',
