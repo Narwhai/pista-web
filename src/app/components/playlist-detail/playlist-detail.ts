@@ -9,6 +9,7 @@ import { Song } from '../../_shared/models/song';
 import { AudioService } from '../../services/audio';
 import { LibraryService } from '../../services/library';
 import { AlbumTracklistComponent } from '../shared/album-tracklist/album-tracklist';
+import { albumArtworkUrl, playlistCoverUrl, ARTWORK_SIZE } from '../../services/artwork-url';
 
 @Component({
   selector: 'app-playlist-detail',
@@ -70,7 +71,7 @@ export class PlaylistDetailComponent {
   coverImageUrl = computed(() => {
     const playlist = this.playlist();
     if (!playlist?.has_custom_cover) return null;
-    return `http://localhost:8080/api/playlists/${playlist.id}/cover`;
+    return playlistCoverUrl(playlist.id, ARTWORK_SIZE.MEDIUM);
   });
 
   readonly previewBoxSize = 300;
@@ -122,7 +123,7 @@ export class PlaylistDetailComponent {
   }
 
   getAlbumArtworkUrl(albumId: number): string {
-    return `http://localhost:8080/api/album-artwork/${albumId}`;
+    return albumArtworkUrl(albumId, ARTWORK_SIZE.THUMB);
   }
 
   onArtworkError(albumId: number): void {

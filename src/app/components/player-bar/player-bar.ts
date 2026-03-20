@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 
 import { AudioService } from '../../services/audio';
+import { songArtworkUrl, ARTWORK_SIZE } from '../../services/artwork-url';
 
 @Component({
   selector: 'app-player-bar',
@@ -23,6 +24,11 @@ export class PlayerBarComponent {
     this.formatPercentage(this.audio.currentTime(), this.audio.duration()),
   );
   protected readonly volumePercent = computed(() => this.formatPercentage(this.audio.volume(), 1));
+
+  protected readonly artworkUrl = computed(() => {
+    const song = this.audio.currentSong();
+    return song ? songArtworkUrl(song.id, ARTWORK_SIZE.THUMB) : '';
+  });
 
   private readonly resetArtworkFallbackEffect = effect(() => {
     this.audio.currentSong();

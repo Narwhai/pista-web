@@ -13,6 +13,7 @@ import { formatArtistNames } from '../../services/artist-utils';
 import { AlbumCardComponent } from '../shared/album-card/album-card';
 import { TracklistComponent } from '../shared/tracklist/tracklist';
 import { ViewControlsComponent } from '../view-controls/view-controls';
+import { albumArtworkUrl, ARTWORK_SIZE } from '../../services/artwork-url';
 
 interface ArtistWithAlbums extends Artist {
   albums: Album[];
@@ -564,11 +565,11 @@ export class ArtistViewComponent {
   }
 
   getAlbumArtworkUrl(album: Album): string {
-    return `http://localhost:8080/api/album-artwork/${album.id}`;
+    return albumArtworkUrl(album.id!, ARTWORK_SIZE.CARD);
   }
 
   getFeaturedAlbumArtworkUrl(albumId: number): string {
-    return `http://localhost:8080/api/album-artwork/${albumId}`;
+    return albumArtworkUrl(albumId, ARTWORK_SIZE.CARD);
   }
 
   goToAlbum(album: Album) {

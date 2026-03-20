@@ -7,6 +7,7 @@ import { Artist } from '../../../_shared/models/artist';
 import { Song } from '../../../_shared/models/song';
 import { TracklistComponent, TracklistColumn } from '../tracklist/tracklist';
 import { formatArtistNames } from '../../../services/artist-utils';
+import { albumArtworkUrl, ARTWORK_SIZE } from '../../../services/artwork-url';
 
 export type ArtworkSize = 'small' | 'medium' | 'large';
 export type ArtworkMode = 'single' | 'grid';
@@ -141,16 +142,40 @@ export class AlbumTracklistComponent {
     }
   });
 
+  /** Pixel dimension for the current artwork size (used for width/height attrs). */
+  readonly artworkSizePx = computed(() => {
+    switch (this.artworkSize()) {
+      case 'small':
+        return 64;
+      case 'large':
+        return 192;
+      default:
+        return 144;
+    }
+  });
+
+  /** Backend resize bucket for the current artwork size. */
+  readonly artworkRequestSize = computed(() => {
+    switch (this.artworkSize()) {
+      case 'small':
+        return ARTWORK_SIZE.SMALL;
+      case 'large':
+        return ARTWORK_SIZE.LARGE;
+      default:
+        return ARTWORK_SIZE.MEDIUM;
+    }
+  });
+
   /**
-   * Gets the artwork URL for the album
+   * Gets the artwork URL for the album, sized for the current header.
    */
   getArtworkUrl(): string {
     const id = this.resolvedAlbumId();
-    return `http://localhost:8080/api/album-artwork/${id}`;
+    return albumArtworkUrl(id!, this.artworkRequestSize());
   }
 
   getSongAlbumArtworkUrl(albumId: number): string {
-    return `http://localhost:8080/api/album-artwork/${albumId}`;
+    return albumArtworkUrl(albumId, this.artworkRequestSize());
   }
 
   /**

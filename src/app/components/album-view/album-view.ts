@@ -9,6 +9,7 @@ import { Song } from '../../_shared/models/song';
 import { AudioService } from '../../services/audio';
 import { formatArtistNames } from '../../services/artist-utils';
 import { TracklistComponent } from '../shared/tracklist/tracklist';
+import { albumArtworkUrl, ARTWORK_SIZE } from '../../services/artwork-url';
 
 @Component({
   selector: 'app-album-view',
@@ -69,7 +70,7 @@ export class AlbumViewComponent {
   }
 
   getAlbumArtworkUrl(albumId: number): string {
-    return `http://localhost:8080/api/album-artwork/${albumId}`;
+    return albumArtworkUrl(albumId, ARTWORK_SIZE.HEADER);
   }
 
   playSong(song: Song) {

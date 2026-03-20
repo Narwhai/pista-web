@@ -144,6 +144,8 @@
                       <img
                         [src]="getSongAlbumArtworkUrl(row.original.album_id)"
                         (error)="onArtworkError(row.original.album_id)"
+                        width="40"
+                        height="40"
                         class="h-full w-auto object-contain"
                         alt=""
                       />
@@ -437,6 +439,8 @@
                   <img
                     [src]="getPlaylistArtworkUrl(playlist)"
                     (error)="onPlaylistArtworkError(getPlaylistArtworkUrl(playlist)!)"
+                    width="80"
+                    height="80"
                     class="w-full h-full object-cover"
                     alt=""
                   />

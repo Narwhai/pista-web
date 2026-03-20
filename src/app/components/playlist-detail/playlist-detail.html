@@ -77,8 +77,10 @@
                     </div>
                   } @else {
                     <img
-                      [src]="'http://localhost:8080/api/album-artwork/' + item.song.album_id"
+                      [src]="getAlbumArtworkUrl(item.song.album_id)"
                       (error)="onArtworkError(item.song.album_id)"
+                      width="40"
+                      height="40"
                       class="w-10 h-10 object-cover me-2"
                       alt=""
                     />
@@ -126,8 +128,10 @@
                     </div>
                   } @else {
                     <img
-                      [src]="'http://localhost:8080/api/album-artwork/' + song.album_id"
+                      [src]="getAlbumArtworkUrl(song.album_id)"
                       (error)="onArtworkError(song.album_id)"
+                      width="40"
+                      height="40"
                       class="w-10 h-10 object-cover"
                       alt=""
                     />

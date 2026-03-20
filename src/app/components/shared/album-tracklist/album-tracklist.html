@@ -16,6 +16,8 @@
           [src]="coverImageUrl()"
           (error)="artworkError.set(true)"
           [class]="artworkSizeClass()"
+          [width]="artworkSizePx()"
+          [height]="artworkSizePx()"
           class="object-cover rounded flex-shrink-0 cursor-pointer"
           alt=""
           (click)="onAlbumClick()"
@@ -34,6 +36,8 @@
                 [src]="coverGridUrls()[cell]"
                 (error)="artworkError.set(true)"
                 class="w-full h-full object-cover"
+                width="72"
+                height="72"
                 alt=""
               />
             } @else {
@@ -56,6 +60,8 @@
           [src]="getArtworkUrl()"
           (error)="artworkError.set(true)"
           [class]="artworkSizeClass()"
+          [width]="artworkSizePx()"
+          [height]="artworkSizePx()"
           class="object-cover rounded flex-shrink-0 cursor-pointer"
           alt=""
           (click)="onAlbumClick()"

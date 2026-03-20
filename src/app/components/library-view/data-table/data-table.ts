@@ -13,6 +13,7 @@ import {
 import { Album } from '../../../_shared/models/album';
 import { Song } from '../../../_shared/models/song';
 import { SongTitleComponent } from '../../shared/song-title/song-title';
+import { albumArtworkUrl, ARTWORK_SIZE } from '../../../services/artwork-url';
 import { AlbumTracklistComponent } from '../../shared/album-tracklist/album-tracklist';
 
 interface ArtistGroup {
@@ -469,11 +470,11 @@ export class DataTableComponent {
   }
 
   getAlbumArtworkUrl(albumId: number): string {
-    return `http://localhost:8080/api/album-artwork/${albumId}`;
+    return albumArtworkUrl(albumId, ARTWORK_SIZE.CARD);
   }
 
   getSongAlbumArtworkUrl(song: Song): string {
-    return `http://localhost:8080/api/album-artwork/${song.album_id}`;
+    return albumArtworkUrl(song.album_id, ARTWORK_SIZE.CARD);
   }
 
   failedArtwork = signal<Set<number>>(new Set());

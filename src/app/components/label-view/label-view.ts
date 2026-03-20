@@ -8,6 +8,7 @@ import { Album } from '../../_shared/models/album';
 import { ViewConfigService, ViewConfig } from '../../services/view-config';
 import { formatArtistNames } from '../../services/artist-utils';
 import { ViewControlsComponent } from '../view-controls/view-controls';
+import { albumArtworkUrl, ARTWORK_SIZE } from '../../services/artwork-url';
 
 @Component({
   selector: 'app-label-view',
@@ -102,7 +103,7 @@ export class LabelViewComponent {
 
   getAlbumArtworkUrl(albumId: number | undefined): string {
     if (!albumId) return '';
-    return `http://localhost:8080/api/album-artwork/${albumId}`;
+    return albumArtworkUrl(albumId, ARTWORK_SIZE.CARD);
   }
 
   onArtworkError(albumId: number): void {

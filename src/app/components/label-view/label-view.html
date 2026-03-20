@@ -62,6 +62,8 @@
                   <img
                     [src]="getAlbumArtworkUrl(album.id)"
                     (error)="album.id && onArtworkError(album.id)"
+                    width="300"
+                    height="300"
                     class="w-full aspect-square object-cover rounded"
                     alt=""
                   />

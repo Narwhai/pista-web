@@ -51,6 +51,8 @@
                 <img
                   [src]="getSongAlbumArtworkUrl(song)"
                   (error)="onArtworkError(song.album_id)"
+                  width="40"
+                  height="40"
                   class="h-full w-full object-cover aspect-square"
                   alt=""
                 />
@@ -179,6 +181,8 @@
                   <img
                     [src]="getSongAlbumArtworkUrl(song)"
                     (error)="onArtworkError(song.album_id)"
+                    width="40"
+                    height="40"
                     class="h-full w-full object-cover aspect-square"
                     alt=""
                   />

@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import { Album } from '../../../_shared/models/album';
 import { formatArtistNames } from '../../../services/artist-utils';
+import { albumArtworkUrl, ARTWORK_SIZE } from '../../../services/artwork-url';
 
 @Component({
   selector: 'app-album-card',
@@ -29,11 +30,12 @@ export class AlbumCardComponent {
   formatArtistNames = formatArtistNames;
 
   /**
-   * Gets the artwork URL for the album
+   * Gets the artwork URL for the album, sized for the current variant.
    */
   getArtworkUrl(): string {
-    const albumId = this.album().id;
-    return `http://localhost:8080/api/album-artwork/${albumId}`;
+    const albumId = this.album().id!;
+    const size = this.variant() === 'compact' ? ARTWORK_SIZE.THUMB : ARTWORK_SIZE.CARD;
+    return albumArtworkUrl(albumId, size);
   }
 
   /**

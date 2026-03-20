@@ -6,6 +6,7 @@ import { PlaylistsService } from '../../services/playlists';
 import { PlaylistSummary } from '../../_shared/models/playlist';
 import { ViewConfigService } from '../../services/view-config';
 import { ViewControlsComponent } from '../view-controls/view-controls';
+import { albumArtworkUrl, playlistCoverUrl, ARTWORK_SIZE } from '../../services/artwork-url';
 
 @Component({
   selector: 'app-playlist-browser',
@@ -71,13 +72,13 @@ export class PlaylistBrowserComponent implements OnInit {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   }
 
-  getArtworkUrl(playlist: PlaylistSummary, index: number): string {
+  getArtworkUrl(playlist: PlaylistSummary, index: number, size?: number): string {
     if (playlist.has_custom_cover) {
-      return `http://localhost:8080/api/playlists/${playlist.id}/cover`;
+      return playlistCoverUrl(playlist.id, size ?? ARTWORK_SIZE.CARD);
     }
     const albumId = playlist.cover_album_ids?.[index];
     if (!albumId) return '';
-    return `http://localhost:8080/api/album-artwork/${albumId}`;
+    return albumArtworkUrl(albumId, size ?? ARTWORK_SIZE.MEDIUM);
   }
 
   onArtworkError(url: string): void {

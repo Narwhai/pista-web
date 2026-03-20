@@ -21,6 +21,7 @@ import { LucideAngularModule } from 'lucide-angular';
 
 import { CreditEntry } from '../../../_shared/models/song';
 import { PlaylistSummary } from '../../../_shared/models/playlist';
+import { albumArtworkUrl, playlistCoverUrl, ARTWORK_SIZE } from '../../../services/artwork-url';
 
 export type TracklistColumn =
   | 'cover'
@@ -477,7 +478,7 @@ export class TracklistComponent {
 
   // Helper methods
   getSongAlbumArtworkUrl(albumId: number): string {
-    return `http://localhost:8080/api/album-artwork/${albumId}`;
+    return albumArtworkUrl(albumId, ARTWORK_SIZE.THUMB);
   }
 
   onArtworkError(albumId: number): void {
@@ -719,7 +720,7 @@ export class TracklistComponent {
 
   getPlaylistArtworkUrl(playlist: PlaylistSummary): string {
     if (playlist.has_custom_cover) {
-      return `http://localhost:8080/api/playlists/${playlist.id}/cover`;
+      return playlistCoverUrl(playlist.id, ARTWORK_SIZE.THUMB);
     }
 
     const albumId = playlist.cover_album_ids?.[0];

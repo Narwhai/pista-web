@@ -7,10 +7,12 @@
         class="w-12 h-12 bg-base-300 flex items-center justify-center mr-2.5 rounded overflow-hidden relative"
       >
         <img
-          [src]="'http://localhost:8080/api/artwork/' + song.id"
+          [src]="artworkUrl()"
           (load)="onArtworkLoad()"
           (error)="onArtworkError()"
           alt="Album art"
+          width="48"
+          height="48"
           class="w-full h-full object-cover"
           [class.hidden]="showFallbackIcon()"
         />
