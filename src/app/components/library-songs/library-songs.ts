@@ -33,7 +33,6 @@ export class LibrarySongsComponent {
   private wasAnalyzing = false;
 
   songsConfig = computed(() => this.configService.getConfig('library-songs')());
-  protected readonly bpmDistribution = this.bpm.distribution;
   protected readonly playlistSaving = signal(false);
   protected readonly playlistSaveMessage = signal<string | null>(null);
   protected readonly playlistSaveError = signal<string | null>(null);
@@ -46,34 +45,6 @@ export class LibrarySongsComponent {
   );
   protected readonly totalSongCount = computed(() => this.library.songs().length);
   protected readonly filteredSongCount = computed(() => this.filteredSongs().length);
-
-  protected readonly bpmCoverageLabel = computed(() => {
-    const status = this.bpm.status();
-    if (!status || status.total === 0) {
-      return 'No BPM data yet';
-    }
-
-    return `${status.analyzed}/${status.total} with BPM`;
-  });
-
-  protected readonly bpmDistributionEntries = computed(() => {
-    const distribution = this.bpmDistribution();
-    const order = ['0-59', '60-79', '80-99', '100-119', '120-139', '140-159', '160-179', '180-199', '200+'];
-    const maxCount = Math.max(0, ...order.map((label) => distribution[label] ?? 0));
-
-    return order.map((label) => {
-      const count = distribution[label] ?? 0;
-      return {
-        label,
-        count,
-        widthPercent: maxCount > 0 ? (count / maxCount) * 100 : 0,
-      };
-    });
-  });
-
-  protected readonly hasBpmDistribution = computed(() =>
-    this.bpmDistributionEntries().some((entry) => entry.count > 0),
-  );
 
   constructor() {
     effect(() => {

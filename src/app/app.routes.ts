@@ -63,6 +63,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'analytics',
+        loadComponent: () =>
+          import('./components/analytics/analytics').then((m) => m.AnalyticsComponent),
+      },
+      {
         path: '',
         redirectTo: 'albums',
         pathMatch: 'full',

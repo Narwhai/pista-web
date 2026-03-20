@@ -46,35 +46,6 @@
     </div>
   }
 
-  @if (hasBpmDistribution()) {
-    <div class="rounded-box border border-base-300 bg-base-100 px-4 py-3">
-      <div class="mb-3 flex items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-semibold text-base-content/80">Tempo Distribution</h2>
-          <p class="text-xs text-base-content/60">Songs with detected BPM grouped into common tempo ranges</p>
-        </div>
-        <div class="badge badge-ghost">{{ bpmCoverageLabel() }}</div>
-      </div>
-
-      <div class="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-        @for (entry of bpmDistributionEntries(); track entry.label) {
-          @if (entry.count > 0) {
-            <div class="flex items-center gap-3">
-              <div class="w-16 shrink-0 text-xs text-base-content/70">{{ entry.label }}</div>
-              <div class="h-3 flex-1 overflow-hidden rounded-full bg-base-200">
-                <div
-                  class="h-full rounded-full bg-primary/70 transition-[width]"
-                  [style.width.%]="entry.widthPercent"
-                ></div>
-              </div>
-              <div class="w-8 shrink-0 text-right text-xs text-base-content/70">{{ entry.count }}</div>
-            </div>
-          }
-        }
-      </div>
-    </div>
-  }
-
   <div class="flex flex-col gap-6">
     @if (filteredSongCount() === 0) {
       <div class="alert">

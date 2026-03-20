@@ -1,0 +1,288 @@
+@if (hasData()) {
+  <div class="flex flex-col gap-6">
+
+    <!-- ── 1. Horizontal bar chart (original) ────────────────────────── -->
+    <section class="rounded-box border border-base-300 bg-base-100 px-4 py-3">
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold text-base-content/80">Bar Chart</h2>
+          <p class="text-xs text-base-content/60">Songs grouped into common tempo ranges</p>
+        </div>
+        <div class="badge badge-ghost">{{ coverageLabel() }}</div>
+      </div>
+
+      <div class="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        @for (entry of entries(); track entry.label) {
+          @if (entry.count > 0) {
+            <div class="flex items-center gap-3">
+              <div class="w-16 shrink-0 text-xs text-base-content/70">{{ entry.label }}</div>
+              <div class="h-3 flex-1 overflow-hidden rounded-full bg-base-200">
+                <div
+                  class="h-full rounded-full bg-primary/70 transition-[width]"
+                  [style.width.%]="entry.widthPercent"
+                ></div>
+              </div>
+              <div class="w-8 shrink-0 text-right text-xs text-base-content/70">
+                {{ entry.count }}
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </section>
+
+    <!-- ── 2. Area / line chart ──────────────────────────────────────── -->
+    @if (areaChartData(); as chart) {
+      <section class="rounded-box border border-base-300 bg-base-100 px-4 py-3">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-base-content/80">Area Chart</h2>
+            <p class="text-xs text-base-content/60">Per-BPM song count with smoothed curve</p>
+          </div>
+          <div class="badge badge-ghost">{{ coverageLabel() }}</div>
+        </div>
+
+        <div class="w-full overflow-hidden">
+          <svg
+            [attr.viewBox]="'0 0 ' + chartW + ' ' + chartH"
+            class="area-chart-svg"
+            preserveAspectRatio="xMidYMid meet"
+          >
+            <!-- Gradient fill -->
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" class="area-grad-start" />
+                <stop offset="100%" class="area-grad-end" />
+              </linearGradient>
+            </defs>
+
+            <!-- Grid lines -->
+            @for (tick of chart.yTicks; track tick.count) {
+              <line
+                [attr.x1]="pad.left"
+                [attr.y1]="tick.y"
+                [attr.x2]="pad.left + plotW"
+                [attr.y2]="tick.y"
+                class="grid-line"
+              />
+            }
+
+            <!-- Shaded area -->
+            <path [attr.d]="chart.areaPath" class="area-fill" />
+
+            <!-- Line -->
+            <path [attr.d]="chart.linePath" class="area-line" />
+
+            <!-- X-axis ticks -->
+            @for (tick of chart.xTicks; track tick.bpm) {
+              <text
+                [attr.x]="tick.x"
+                [attr.y]="pad.top + plotH + 20"
+                class="axis-label"
+                text-anchor="middle"
+              >
+                {{ tick.bpm }}
+              </text>
+            }
+
+            <!-- Y-axis ticks -->
+            @for (tick of chart.yTicks; track tick.count) {
+              <text
+                [attr.x]="pad.left - 8"
+                [attr.y]="tick.y + 4"
+                class="axis-label"
+                text-anchor="end"
+              >
+                {{ tick.count }}
+              </text>
+            }
+
+            <!-- Axis labels -->
+            <text
+              [attr.x]="pad.left + plotW / 2"
+              [attr.y]="chartH - 2"
+              class="axis-title"
+              text-anchor="middle"
+            >
+              BPM
+            </text>
+          </svg>
+        </div>
+      </section>
+    }
+
+    <!-- ── 3. Heatmap strip ──────────────────────────────────────────── -->
+    @if (heatmapData(); as heat) {
+      <section class="rounded-box border border-base-300 bg-base-100 px-4 py-3">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-base-content/80">Heatmap</h2>
+            <p class="text-xs text-base-content/60">Each column is one BPM value — brighter means more songs</p>
+          </div>
+          <div class="badge badge-ghost">{{ coverageLabel() }}</div>
+        </div>
+
+        <div class="heatmap-scroll">
+          <svg
+            [attr.viewBox]="'0 0 ' + heat.totalW + ' ' + (heat.cellH + 20)"
+            [style.width.px]="heat.totalW"
+            [style.min-width]="'100%'"
+            class="block h-auto"
+            preserveAspectRatio="xMinYMid meet"
+          >
+            @for (cell of heat.cells; track cell.bpm; let i = $index) {
+              <rect
+                [attr.x]="i * (heat.cellW + heat.gap)"
+                y="0"
+                [attr.width]="heat.cellW"
+                [attr.height]="heat.cellH"
+                [attr.fill]="heatColor(cell.intensity)"
+                rx="1"
+              >
+                <title>{{ cell.bpm }} BPM — {{ cell.count }} songs</title>
+              </rect>
+            }
+
+            <!-- Tick labels -->
+            @for (tick of heat.ticks; track tick.bpm) {
+              <text
+                [attr.x]="tick.x"
+                [attr.y]="heat.cellH + 14"
+                class="axis-label"
+                text-anchor="middle"
+              >
+                {{ tick.bpm }}
+              </text>
+            }
+          </svg>
+        </div>
+      </section>
+    }
+
+    <!-- ── 4. Donut chart ────────────────────────────────────────────── -->
+    @if (donutData().length > 0) {
+      <section class="rounded-box border border-base-300 bg-base-100 px-4 py-3">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-base-content/80">Donut Chart</h2>
+            <p class="text-xs text-base-content/60">Proportional breakdown by tempo category</p>
+          </div>
+          <div class="badge badge-ghost">{{ coverageLabel() }}</div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-8">
+          <svg
+            [attr.viewBox]="'0 0 ' + donutSize + ' ' + donutSize"
+            class="donut-svg"
+          >
+            @for (seg of donutData(); track seg.label) {
+              <path
+                [attr.d]="seg.arcPath"
+                [attr.fill]="seg.color"
+                class="donut-segment"
+              >
+                <title>{{ seg.label }} ({{ seg.range }}): {{ seg.count }} songs — {{ seg.percent }}%</title>
+              </path>
+            }
+          </svg>
+
+          <!-- Legend -->
+          <div class="flex flex-col gap-1.5">
+            @for (seg of donutData(); track seg.label) {
+              <div class="flex items-center gap-2 text-xs">
+                <span
+                  class="inline-block h-3 w-3 rounded-sm shrink-0"
+                  [style.background]="seg.color"
+                ></span>
+                <span class="text-base-content/80 font-medium">{{ seg.label }}</span>
+                <span class="text-base-content/50">({{ seg.range }})</span>
+                <span class="ml-auto pl-3 tabular-nums text-base-content/70">
+                  {{ seg.count }}
+                  <span class="text-base-content/40">· {{ seg.percent }}%</span>
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- ── 5. Statistics summary ─────────────────────────────────────── -->
+    @if (stats(); as s) {
+      <section class="rounded-box border border-base-300 bg-base-100 px-4 py-3">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-base-content/80">Statistics</h2>
+            <p class="text-xs text-base-content/60">Key metrics about your library's tempo</p>
+          </div>
+          <div class="badge badge-ghost">{{ s.total }} songs with BPM</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+          <div class="flex flex-col">
+            <span class="stat-value">{{ s.median }}</span>
+            <span class="stat-label">Median BPM</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="stat-value">{{ s.mean }}</span>
+            <span class="stat-label">Mean BPM</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="stat-value">{{ s.mode }}</span>
+            <span class="stat-label">Mode BPM</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="stat-value">{{ s.stdDev }}</span>
+            <span class="stat-label">Std Deviation</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="stat-value">{{ s.min }}</span>
+            <span class="stat-label">Minimum</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="stat-value">{{ s.max }}</span>
+            <span class="stat-label">Maximum</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="stat-value">{{ s.p25 }}</span>
+            <span class="stat-label">25th Percentile</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="stat-value">{{ s.p75 }}</span>
+            <span class="stat-label">75th Percentile</span>
+          </div>
+        </div>
+
+        <!-- Mini box-plot visualisation -->
+        @if (s.max > s.min) {
+          <div class="mt-4">
+            <p class="text-xs text-base-content/50 mb-1">Distribution spread</p>
+            <div class="box-plot-track">
+              <!-- Whisker line (min → max) -->
+              <div
+                class="box-plot-whisker"
+                [style.left.%]="0"
+                [style.right.%]="0"
+              ></div>
+              <!-- IQR box (p25 → p75) -->
+              <div
+                class="box-plot-iqr"
+                [style.left.%]="((s.p25 - s.min) / (s.max - s.min)) * 100"
+                [style.width.%]="((s.p75 - s.p25) / (s.max - s.min)) * 100"
+              ></div>
+              <!-- Median tick -->
+              <div
+                class="box-plot-median"
+                [style.left.%]="((s.median - s.min) / (s.max - s.min)) * 100"
+              ></div>
+              <!-- Endpoint labels -->
+              <span class="box-plot-label" style="left: 0">{{ s.min }}</span>
+              <span class="box-plot-label" style="right: 0; text-align: right">{{ s.max }}</span>
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+  </div>
+}

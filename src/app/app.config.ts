@@ -37,6 +37,7 @@ import {
   Settings,
   Folder,
   FolderOpen,
+  ChartNoAxesColumn,
 } from 'lucide-angular';
 
 import { routes } from './app.routes';
@@ -82,6 +83,7 @@ export const appConfig: ApplicationConfig = {
         Settings,
         Folder,
         FolderOpen,
+        ChartNoAxesColumn,
       }),
     ),
   ],

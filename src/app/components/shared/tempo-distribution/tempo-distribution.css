@@ -1,0 +1,92 @@
+@reference "../../../../styles.css";
+
+/* ── Area / line chart ───────────────────────────────────────────────── */
+
+.area-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.grid-line {
+  stroke: var(--color-base-300);
+  stroke-width: 0.5;
+}
+
+.area-fill {
+  fill: url(#areaGrad);
+}
+
+.area-line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.area-grad-start {
+  stop-color: var(--color-primary);
+  stop-opacity: 0.35;
+}
+
+.area-grad-end {
+  stop-color: var(--color-primary);
+  stop-opacity: 0.03;
+}
+
+.axis-label {
+  font-size: 10px;
+  fill: var(--color-base-content);
+  opacity: 0.5;
+}
+
+.axis-title {
+  font-size: 11px;
+  fill: var(--color-base-content);
+  opacity: 0.4;
+}
+
+/* ── Heatmap strip ───────────────────────────────────────────────────── */
+
+.heatmap-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+/* ── Donut chart ─────────────────────────────────────────────────────── */
+
+.donut-svg {
+  width: 220px;
+  height: 220px;
+  flex-shrink: 0;
+}
+
+.donut-segment {
+  transition: opacity 150ms;
+}
+.donut-segment:hover {
+  opacity: 0.8;
+}
+
+/* ── Box plot ────────────────────────────────────────────────────────── */
+
+.box-plot-track {
+  @apply relative h-6 rounded-full bg-base-200;
+}
+
+.box-plot-whisker {
+  @apply absolute top-1/2 h-0.5 -translate-y-1/2 bg-base-content/20;
+}
+
+.box-plot-iqr {
+  @apply absolute top-1 bottom-1 rounded bg-primary/30;
+}
+
+.box-plot-median {
+  @apply absolute top-0.5 bottom-0.5 w-0.5 -translate-x-1/2 rounded-full bg-primary;
+}
+
+.box-plot-label {
+  @apply absolute -bottom-4 text-[10px] tabular-nums text-base-content/40;
+}
