@@ -6,12 +6,13 @@ import { PlaylistsService } from '../../services/playlists';
 import { PlaylistSummary } from '../../_shared/models/playlist';
 import { ViewConfigService } from '../../services/view-config';
 import { ViewControlsComponent } from '../view-controls/view-controls';
+import { PlaylistSearchComponent } from '../shared/playlist-search/playlist-search';
 import { albumArtworkUrl, playlistCoverUrl, ARTWORK_SIZE } from '../../services/artwork-url';
 
 @Component({
   selector: 'app-playlist-browser',
   standalone: true,
-  imports: [LucideAngularModule, ViewControlsComponent],
+  imports: [LucideAngularModule, ViewControlsComponent, PlaylistSearchComponent],
   templateUrl: './playlist-browser.html',
   styleUrl: './playlist-browser.css',
 })

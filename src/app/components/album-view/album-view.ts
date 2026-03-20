@@ -168,6 +168,20 @@ export class AlbumViewComponent {
     return artists.map((a) => a.name).join(', ');
   }
 
+  // Computed labels for pluralization (avoids whitespace issues with inline @if)
+  labelsLabel = computed(() => {
+    const album = this.album();
+    return album && album.labels && album.labels.length > 1 ? 'Labels' : 'Label';
+  });
+
+  languagesLabel = computed(() => {
+    return this.aggregatedLanguages().length > 1 ? 'Languages' : 'Language';
+  });
+
+  countriesLabel = computed(() => {
+    return this.aggregatedCountries().length > 1 ? 'Release Countries' : 'Release Country';
+  });
+
   // Aggregate unique non-empty languages across album songs
   aggregatedLanguages = computed(() => {
     const album = this.album();

@@ -6,20 +6,22 @@
         Manage your playlists and add songs from the library.
       </p>
     </div>
-    <button class="btn btn-primary btn-sm" (click)="createPlaylist()">
-      <lucide-icon name="plus" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
-      New Playlist
-    </button>
+    <div class="flex items-center gap-2">
+      <app-playlist-search />
+      <app-view-controls
+        viewId="playlist-browser"
+        [level]="'playlist'"
+        [showLevelToggle]="false"
+        [showGroupBy]="false"
+        [showSortBy]="false"
+        [showLayoutToggle]="true"
+      ></app-view-controls>
+      <button class="btn btn-primary btn-sm" (click)="createPlaylist()">
+        <lucide-icon name="plus" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+        New Playlist
+      </button>
+    </div>
   </div>
-
-  <app-view-controls
-    viewId="playlist-browser"
-    [level]="'playlist'"
-    [showLevelToggle]="false"
-    [showGroupBy]="false"
-    [showSortBy]="false"
-    [showLayoutToggle]="true"
-  ></app-view-controls>
 
   @if (loading()) {
     <div class="text-base-content/60">Loading playlists...</div>

@@ -23,6 +23,20 @@ export class PlaylistsService {
     return this.fetchPlaylists();
   }
 
+  async searchPlaylists(query: string): Promise<void> {
+    if (!query) {
+      await this.refreshPlaylists();
+      return;
+    }
+
+    const playlists = await firstValueFrom(
+      this.http.get<PlaylistSummary[]>(
+        `${this.apiUrl}/playlists/search?q=${encodeURIComponent(query)}`,
+      ),
+    );
+    this.playlists.set(playlists || []);
+  }
+
   async refreshPlaylists(): Promise<PlaylistSummary[]> {
     return this.fetchPlaylists(true);
   }

@@ -1,7 +1,9 @@
 <div class="flex flex-col gap-4 p-6 min-h-full">
   <div class="flex items-center justify-between">
     <h1 class="text-3xl font-bold">Albums</h1>
-    <app-view-controls
+    <div class="flex items-center gap-2">
+      <app-library-search />
+      <app-view-controls
       viewId="library-albums"
       [level]="albumConfig().level"
       [showLevelToggle]="false"
@@ -9,6 +11,7 @@
       [showSortBy]="true"
       [showLayoutToggle]="true"
     ></app-view-controls>
+    </div>
   </div>
 
   @if (albumConfig().layout === 'list') {

@@ -87,6 +87,11 @@ export class TracklistComponent {
   bpmAnalyzeLoadingSongId = signal<number | null>(null);
   playlistActionLoading = signal<number | null>(null);
   playlistModalSong = signal<Song | null>(null);
+  newPlaylistName = signal('');
+  newPlaylistLoading = signal(false);
+  toastMessage = signal<string | null>(null);
+  toastType = signal<'success' | 'error'>('error');
+  private toastTimeout: ReturnType<typeof setTimeout> | null = null;
   bpmModalSong = signal<Song | null>(null);
   bpmInputValue = signal('');
   bpmSaveLoading = signal(false);
@@ -228,7 +233,7 @@ export class TracklistComponent {
     defs.push({
       id: 'title',
       header: 'Title',
-      size: 300,
+      size: 250,
       minSize: 150,
       enableSorting: !this.disableSorting(),
       enableResizing: true,
@@ -253,9 +258,7 @@ export class TracklistComponent {
       defs.push({
         id: 'duration',
         header: 'Length',
-        size: 96,
-        minSize: 88,
-        maxSize: 112,
+        size: 40,
         enableSorting: !this.disableSorting(),
         enableResizing: true,
         accessorFn: (row) => row.duration,
@@ -267,8 +270,7 @@ export class TracklistComponent {
       defs.push({
         id: 'format',
         header: 'Format',
-        size: 70,
-        minSize: 60,
+        size: 50,
         enableSorting: !this.disableSorting(),
         enableResizing: true,
         accessorFn: (row) => this.getFileFormat(row.path),
@@ -326,7 +328,7 @@ export class TracklistComponent {
       defs.push({
         id: 'composers',
         header: 'Composers',
-        size: 150,
+        size: 375,
         minSize: 100,
         enableSorting: false,
         enableResizing: true,
@@ -338,7 +340,7 @@ export class TracklistComponent {
       defs.push({
         id: 'lyricists',
         header: 'Lyricists',
-        size: 150,
+        size: 375,
         minSize: 100,
         enableSorting: false,
         enableResizing: true,
@@ -351,8 +353,7 @@ export class TracklistComponent {
       defs.push({
         id: 'languages',
         header: 'Language',
-        size: 120,
-        minSize: 80,
+        size: 50,
         enableSorting: false,
         enableResizing: true,
         accessorFn: (row) => row.languages ?? [],
@@ -364,8 +365,7 @@ export class TracklistComponent {
       defs.push({
         id: 'release_country',
         header: 'Country',
-        size: 120,
-        minSize: 80,
+        size: 60,
         enableSorting: false,
         enableResizing: true,
         accessorFn: (row) => row.release_country ?? '',
@@ -478,7 +478,7 @@ export class TracklistComponent {
 
   // Helper methods
   getSongAlbumArtworkUrl(albumId: number): string {
-    return albumArtworkUrl(albumId, ARTWORK_SIZE.THUMB);
+    return albumArtworkUrl(albumId, ARTWORK_SIZE.SMALL);
   }
 
   onArtworkError(albumId: number): void {
@@ -571,6 +571,8 @@ export class TracklistComponent {
     event.stopPropagation();
     this.rowMenuSongId.set(null);
     this.playlistFilter.set('');
+    this.newPlaylistName.set('');
+    this.newPlaylistLoading.set(false);
     this.playlistModalSong.set(song);
     void this.playlistsService.ensurePlaylistsLoaded();
   }
@@ -578,6 +580,8 @@ export class TracklistComponent {
   closeAddToPlaylistModal(): void {
     this.playlistModalSong.set(null);
     this.playlistFilter.set('');
+    this.newPlaylistName.set('');
+    this.newPlaylistLoading.set(false);
   }
 
   openBpmModal(song: Song, event: Event): void {
@@ -706,6 +710,45 @@ export class TracklistComponent {
     }
   }
 
+  async createAndAddToPlaylist(song: Song): Promise<void> {
+    const name = this.newPlaylistName().trim();
+    if (!name) return;
+
+    this.newPlaylistLoading.set(true);
+
+    let playlist;
+    try {
+      playlist = await this.playlistsService.createPlaylist(name);
+    } catch (error) {
+      console.error('Failed to create playlist', error);
+      this.showToast('Failed to create playlist.', 'error');
+      this.newPlaylistLoading.set(false);
+      return;
+    }
+
+    try {
+      await this.playlistsService.addSongs(playlist.id, [song.id]);
+    } catch (error) {
+      console.error('Failed to add song to playlist', error);
+      this.showToast('Playlist created, but failed to add the song.', 'error');
+      this.newPlaylistLoading.set(false);
+      return;
+    }
+
+    this.newPlaylistLoading.set(false);
+    this.closeAddToPlaylistModal();
+    this.showToast(`Added to "${name}".`, 'success');
+  }
+
+  private showToast(message: string, type: 'success' | 'error' = 'error'): void {
+    if (this.toastTimeout) {
+      clearTimeout(this.toastTimeout);
+    }
+    this.toastType.set(type);
+    this.toastMessage.set(message);
+    this.toastTimeout = setTimeout(() => this.toastMessage.set(null), 4000);
+  }
+
   hasArtworkFailed(key: string): boolean {
     return this.failedPlaylistArtwork().has(key);
   }
@@ -720,7 +763,7 @@ export class TracklistComponent {
 
   getPlaylistArtworkUrl(playlist: PlaylistSummary): string {
     if (playlist.has_custom_cover) {
-      return playlistCoverUrl(playlist.id, ARTWORK_SIZE.THUMB);
+      return playlistCoverUrl(playlist.id, ARTWORK_SIZE.SMALL);
     }
 
     const albumId = playlist.cover_album_ids?.[0];

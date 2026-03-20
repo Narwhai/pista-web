@@ -8,6 +8,7 @@ import { Song } from '../../_shared/models/song';
 import { formatArtistNames, getArtistSortKey } from '../../services/artist-utils';
 import { AlbumCardComponent } from '../shared/album-card/album-card';
 import { AlbumTracklistComponent } from '../shared/album-tracklist/album-tracklist';
+import { LibrarySearchComponent } from '../shared/library-search/library-search';
 import { ViewControlsComponent } from '../view-controls/view-controls';
 
 interface AlbumGroup {
@@ -19,7 +20,7 @@ interface AlbumGroup {
 @Component({
   selector: 'app-library-albums',
   standalone: true,
-  imports: [AlbumCardComponent, AlbumTracklistComponent, ViewControlsComponent],
+  imports: [AlbumCardComponent, AlbumTracklistComponent, LibrarySearchComponent, ViewControlsComponent],
   templateUrl: './library-albums.html',
   styleUrl: './library-albums.css',
 })

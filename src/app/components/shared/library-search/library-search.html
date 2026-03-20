@@ -1,0 +1,21 @@
+<label
+  class="input input-sm input-bordered w-64 bg-base-200 focus-within:border-primary flex items-center gap-2"
+>
+  <lucide-icon name="search" class="w-4 h-4 text-base-content/60" [strokeWidth]="1"></lucide-icon>
+  <input
+    #searchInput
+    type="text"
+    placeholder="Search library..."
+    (input)="onSearch($event)"
+    class="grow bg-transparent focus:outline-none"
+  />
+  @if (query()) {
+    <button
+      type="button"
+      class="btn btn-ghost btn-xs btn-circle"
+      (click)="clear()"
+    >
+      <lucide-icon name="x" class="w-3.5 h-3.5" [strokeWidth]="1.5"></lucide-icon>
+    </button>
+  }
+</label>

@@ -38,6 +38,8 @@ import {
   Folder,
   FolderOpen,
   ChartNoAxesColumn,
+  CircleAlert,
+  CircleCheck,
 } from 'lucide-angular';
 
 import { routes } from './app.routes';
@@ -84,6 +86,8 @@ export const appConfig: ApplicationConfig = {
         Folder,
         FolderOpen,
         ChartNoAxesColumn,
+        CircleAlert,
+        CircleCheck,
       }),
     ),
   ],

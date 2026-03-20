@@ -7,6 +7,7 @@ import { BpmService } from '../../services/bpm';
 import { PlaylistsService } from '../../services/playlists';
 import { Song } from '../../_shared/models/song';
 import { TracklistComponent, TracklistColumn } from '../shared/tracklist/tracklist';
+import { LibrarySearchComponent } from '../shared/library-search/library-search';
 import { ViewControlsComponent, BpmFilterRange } from '../view-controls/view-controls';
 import { formatArtistNames } from '../../services/artist-utils';
 
@@ -19,7 +20,7 @@ interface SongGroup {
 @Component({
   selector: 'app-library-songs',
   standalone: true,
-  imports: [TracklistComponent, ViewControlsComponent],
+  imports: [TracklistComponent, LibrarySearchComponent, ViewControlsComponent],
   templateUrl: './library-songs.html',
   styleUrl: './library-songs.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

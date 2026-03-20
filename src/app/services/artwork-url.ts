@@ -16,7 +16,7 @@ export const ARTWORK_SIZE = {
   /** 48 px – player bar, compact album cards, tracklist cover column */
   THUMB: 50,
   /** 64–100 px – playlist list thumbnails, small grid cells */
-  SMALL: 150,
+  SMALL: 100,
   /** ~144 px – medium album-tracklist headers, playlist grid cells */
   MEDIUM: 200,
   /** ~192 px – large album-tracklist headers */
