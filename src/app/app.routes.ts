@@ -37,6 +37,13 @@ export const routes: Routes = [
       import('./components/settings/settings').then((m) => m.SettingsComponent),
   },
   {
+    path: 'lastfm/callback',
+    loadComponent: () =>
+      import('./components/lastfm-callback/lastfm-callback').then(
+        (m) => m.LastfmCallbackComponent,
+      ),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',

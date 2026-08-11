@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 
+import { LastfmService } from '../../services/lastfm';
 import { SettingsService } from '../../services/settings';
 import { ThemeService, Theme } from '../../services/theme';
 import { LibraryService } from '../../services/library';
@@ -20,6 +21,7 @@ export class SettingsComponent implements OnInit {
   private readonly themeService = inject(ThemeService);
   private readonly libraryService = inject(LibraryService);
   private readonly bpmService = inject(BpmService);
+  private readonly lastfmService = inject(LastfmService);
   private readonly router = inject(Router);
 
   readonly loading = signal(true);
@@ -40,6 +42,14 @@ export class SettingsComponent implements OnInit {
   });
 
   readonly theme = computed(() => this.themeService.theme());
+
+  // Last.fm scrobbling state
+  readonly lastfmStatus = this.lastfmService.status;
+  readonly lastfmApiKey = signal('');
+  readonly lastfmApiSecret = signal('');
+  readonly lastfmSaving = signal(false);
+  readonly lastfmConnecting = signal(false);
+  readonly lastfmError = signal<string | null>(null);
 
   readonly defaultVolume = signal('80');
   readonly musicPaths = signal<string[]>([]);
@@ -68,6 +78,12 @@ export class SettingsComponent implements OnInit {
       } catch {
         // ignore parse errors
       }
+    }
+
+    // The API key is not sensitive and prefills the form; the secret comes
+    // back masked and is write-only, so the secret field stays empty.
+    if (s['lastfm_api_key']) {
+      this.lastfmApiKey.set(s['lastfm_api_key']);
     }
   }
 
@@ -160,6 +176,75 @@ export class SettingsComponent implements OnInit {
 
   getVolumePercent(): string {
     return `${this.defaultVolume()}%`;
+  }
+
+  // ── Last.fm ─────────────────────────────────────────────
+
+  onLastfmApiKeyInput(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.lastfmApiKey.set(event.target.value);
+    }
+  }
+
+  onLastfmApiSecretInput(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.lastfmApiSecret.set(event.target.value);
+    }
+  }
+
+  async saveLastfmCredentials(): Promise<void> {
+    const apiKey = this.lastfmApiKey().trim();
+    const apiSecret = this.lastfmApiSecret().trim();
+    if (!apiKey || !apiSecret) return;
+    this.lastfmSaving.set(true);
+    this.lastfmError.set(null);
+    try {
+      await this.settingsService.setMany({
+        lastfm_api_key: apiKey,
+        lastfm_api_secret: apiSecret,
+      });
+      // Session keys belong to the previous API credentials — drop the
+      // connection so the user re-authorizes against the new ones.
+      if (this.lastfmStatus()?.connected) {
+        await this.lastfmService.disconnect();
+      }
+      await this.lastfmService.loadStatus();
+      this.lastfmApiSecret.set('');
+    } catch {
+      this.lastfmError.set('Failed to save Last.fm credentials.');
+    } finally {
+      this.lastfmSaving.set(false);
+    }
+  }
+
+  async connectLastfm(): Promise<void> {
+    this.lastfmConnecting.set(true);
+    this.lastfmError.set(null);
+    try {
+      // Redirects to last.fm; returns via the /lastfm/callback route.
+      window.location.href = await this.lastfmService.getAuthUrl();
+    } catch {
+      this.lastfmError.set('Could not start Last.fm authorization. Check your API credentials.');
+      this.lastfmConnecting.set(false);
+    }
+  }
+
+  async disconnectLastfm(): Promise<void> {
+    this.lastfmError.set(null);
+    try {
+      await this.lastfmService.disconnect();
+    } catch {
+      this.lastfmError.set('Failed to disconnect Last.fm.');
+    }
+  }
+
+  async setLastfmEnabled(enabled: boolean): Promise<void> {
+    this.lastfmError.set(null);
+    try {
+      await this.lastfmService.setEnabled(enabled);
+    } catch {
+      this.lastfmError.set('Failed to update scrobbling setting.');
+    }
   }
 
   // ── BPM Analysis ────────────────────────────────────────

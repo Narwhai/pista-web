@@ -40,6 +40,9 @@ import {
   ChartNoAxesColumn,
   CircleAlert,
   CircleCheck,
+  Radio,
+  ExternalLink,
+  Unlink,
 } from 'lucide-angular';
 
 import { routes } from './app.routes';
@@ -88,6 +91,9 @@ export const appConfig: ApplicationConfig = {
         ChartNoAxesColumn,
         CircleAlert,
         CircleCheck,
+        Radio,
+        ExternalLink,
+        Unlink,
       }),
     ),
   ],

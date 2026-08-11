@@ -27,6 +27,7 @@
             <th>Title</th>
             <th class="hidden md:table-cell">Album</th>
             <th class="hidden sm:table-cell w-20 text-right">Length</th>
+            <th class="w-10" title="Last.fm scrobble status"></th>
           </tr>
         </thead>
         <tbody>
@@ -54,6 +55,30 @@
               </td>
               <td class="hidden sm:table-cell text-sm text-base-content/60 text-right tabular-nums">
                 {{ formatDuration(entry.song.duration) }}
+              </td>
+              <td class="text-center">
+                @if (entry.scrobble_status === 'scrobbled') {
+                  <span class="inline-flex text-success" title="Scrobbled to Last.fm">
+                    <lucide-icon
+                      name="circle-check"
+                      class="w-4 h-4"
+                      [strokeWidth]="1.5"
+                    ></lucide-icon>
+                  </span>
+                } @else if (entry.scrobble_status === 'pending') {
+                  <span
+                    class="loading loading-spinner loading-xs text-base-content/50"
+                    title="Scrobble pending"
+                  ></span>
+                } @else if (entry.scrobble_status === 'failed') {
+                  <span class="inline-flex text-error" title="Scrobble failed">
+                    <lucide-icon
+                      name="circle-alert"
+                      class="w-4 h-4"
+                      [strokeWidth]="1.5"
+                    ></lucide-icon>
+                  </span>
+                }
               </td>
             </tr>
           }

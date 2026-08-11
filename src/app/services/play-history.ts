@@ -14,11 +14,14 @@ export class PlayHistoryService {
   readonly recentAlbums = signal<RecentAlbum[]>([]);
   readonly history = signal<PlayHistoryEntry[]>([]);
 
-  /** Records a listen event for the given song on the backend. */
-  async recordPlay(songId: number): Promise<void> {
+  /**
+   * Records a listen event for the given song on the backend.
+   * playedAt is the playback start time (unix seconds).
+   */
+  async recordPlay(songId: number, playedAt: number): Promise<void> {
     try {
       await firstValueFrom(
-        this.http.post(`${this.apiUrl}/play-history`, { song_id: songId }),
+        this.http.post(`${this.apiUrl}/play-history`, { song_id: songId, played_at: playedAt }),
       );
     } catch (error) {
       console.error('Failed to record play', error);

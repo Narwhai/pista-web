@@ -206,6 +206,99 @@
         </div>
       </section>
 
+      <!-- Last.fm -->
+      <section class="settings-section">
+        <h2 class="settings-section__title">
+          <lucide-icon name="radio" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+          Last.fm Scrobbling
+        </h2>
+        <div class="settings-section__body">
+          @if (lastfmStatus(); as status) {
+            @if (status.connected) {
+              <div class="settings-field">
+                <label class="settings-field__label">Status</label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm opacity-70">Connected as <strong>{{ status.username }}</strong></span>
+                  <label class="flex items-center gap-2 text-sm cursor-pointer">
+                    <input
+                      type="checkbox"
+                      class="toggle toggle-sm toggle-primary"
+                      [checked]="status.enabled"
+                      (change)="setLastfmEnabled(!status.enabled)"
+                    />
+                    Scrobbling {{ status.enabled ? 'on' : 'off' }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="settings-field">
+                <button class="btn btn-sm btn-outline" (click)="disconnectLastfm()">
+                  <lucide-icon name="unlink" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                  Disconnect
+                </button>
+              </div>
+            } @else {
+              <div class="settings-field">
+                <label class="settings-field__label">API Credentials</label>
+                <p class="text-xs opacity-60">
+                  Create a Last.fm API account at last.fm/api/account/create, then enter the
+                  credentials here.
+                </p>
+                <div class="flex flex-col gap-2 mt-1 max-w-sm">
+                  <input
+                    type="text"
+                    class="input input-sm"
+                    placeholder="API key"
+                    [value]="lastfmApiKey()"
+                    (input)="onLastfmApiKeyInput($event)"
+                  />
+                  <input
+                    type="password"
+                    class="input input-sm"
+                    placeholder="API secret"
+                    autocomplete="off"
+                    [value]="lastfmApiSecret()"
+                    (input)="onLastfmApiSecretInput($event)"
+                  />
+                </div>
+                <div class="flex gap-2 mt-2">
+                  <button
+                    class="btn btn-sm"
+                    [disabled]="lastfmSaving() || !lastfmApiKey().trim() || !lastfmApiSecret().trim()"
+                    (click)="saveLastfmCredentials()"
+                  >
+                    @if (lastfmSaving()) {
+                      <span class="loading loading-spinner loading-xs"></span>
+                    }
+                    Save Credentials
+                  </button>
+                  @if (status.configured) {
+                    <button
+                      class="btn btn-sm btn-primary"
+                      [disabled]="lastfmConnecting()"
+                      (click)="connectLastfm()"
+                    >
+                      @if (lastfmConnecting()) {
+                        <span class="loading loading-spinner loading-xs"></span>
+                      } @else {
+                        <lucide-icon name="external-link" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                      }
+                      Connect to Last.fm
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (lastfmError()) {
+              <div class="alert alert-warning alert-sm">
+                <span>{{ lastfmError() }}</span>
+              </div>
+            }
+          }
+        </div>
+      </section>
+
       <!-- About -->
       <section class="settings-section">
         <h2 class="settings-section__title">

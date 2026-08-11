@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { PlayerBarComponent } from './components/player-bar/player-bar';
 import { SidebarComponent } from './components/sidebar/sidebar';
+import { LastfmService } from './services/lastfm';
 import { ThemeService } from './services/theme';
 
 @Component({
@@ -15,4 +16,9 @@ export class AppComponent {
   title = 'web-music-player';
 
   private readonly themeService = inject(ThemeService);
+  private readonly lastfmService = inject(LastfmService);
+
+  constructor() {
+    void this.lastfmService.loadStatus();
+  }
 }

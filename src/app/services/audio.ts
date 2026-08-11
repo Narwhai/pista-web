@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 
 import { Song } from '../_shared/models/song';
+import { LastfmService, scrobbleThresholdSeconds } from './lastfm';
 import { PlayHistoryService } from './play-history';
 
 @Injectable({
@@ -12,11 +13,18 @@ export class AudioService {
   private readonly destroyRef = inject(DestroyRef);
   private readonly audio = new Audio();
   private readonly playHistoryService = inject(PlayHistoryService);
+  private readonly lastfmService = inject(LastfmService);
 
   private progressAnimationFrameId: number | null = null;
 
   /** Whether a listen has already been recorded for the currently playing song. */
   private listenRecordedForCurrentSong = false;
+
+  /** Whether a scrobble has already been queued for the currently playing song. */
+  private scrobbleRecordedForCurrentSong = false;
+
+  /** Playback start of the current song (unix seconds); sent with listen/scrobble events. */
+  private currentPlayedAt = 0;
 
   readonly currentSong = signal<Song | null>(null);
   readonly playlist = signal<Song[]>([]);
@@ -28,6 +36,7 @@ export class AudioService {
   private readonly syncCurrentTime = () => {
     this.currentTime.set(this.normalizeTime(this.audio.currentTime));
     this.checkListenThreshold();
+    this.checkScrobbleThreshold();
   };
 
   private readonly syncDuration = () => {
@@ -102,6 +111,9 @@ export class AudioService {
     this.stopProgressUpdates();
     this.currentSong.set(song);
     this.listenRecordedForCurrentSong = false;
+    this.scrobbleRecordedForCurrentSong = false;
+    this.currentPlayedAt = Math.floor(Date.now() / 1000);
+    this.lastfmService.nowPlaying(song.id);
 
     if (playlist.length > 0) {
       this.playlist.set(playlist);
@@ -204,7 +216,26 @@ export class AudioService {
 
     if (song.duration < 30) {
       this.listenRecordedForCurrentSong = true;
-      void this.playHistoryService.recordPlay(song.id);
+      void this.playHistoryService.recordPlay(song.id, this.currentPlayedAt);
+    }
+  }
+
+  /**
+   * Queues a Last.fm scrobble when playback reaches the Last.fm threshold:
+   * tracks longer than 30 s, played for half their duration or 4 minutes,
+   * whichever comes first. Independent of the 30 s play-history threshold.
+   */
+  private checkScrobbleThreshold(): void {
+    if (this.scrobbleRecordedForCurrentSong) return;
+    const song = this.currentSong();
+    if (!song) return;
+
+    const threshold = scrobbleThresholdSeconds(song.duration);
+    if (threshold === null) return;
+
+    if (this.audio.currentTime >= threshold) {
+      this.scrobbleRecordedForCurrentSong = true;
+      this.lastfmService.scrobble(song.id, this.currentPlayedAt);
     }
   }
 
@@ -221,7 +252,7 @@ export class AudioService {
 
     if (song.duration >= 30 && this.audio.currentTime >= 30) {
       this.listenRecordedForCurrentSong = true;
-      void this.playHistoryService.recordPlay(song.id);
+      void this.playHistoryService.recordPlay(song.id, this.currentPlayedAt);
     }
   }
 
