@@ -22,22 +22,134 @@
         <div class="settings-section__body">
           <div class="settings-field">
             <label class="settings-field__label">Theme</label>
-            <div class="join">
-              <button
-                class="btn btn-sm join-item"
-                [class.btn-active]="theme() === 'light'"
-                (click)="setTheme('light')"
-              >
-                <lucide-icon name="sun" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
-                Light
-              </button>
-              <button
-                class="btn btn-sm join-item"
-                [class.btn-active]="theme() === 'dark'"
-                (click)="setTheme('dark')"
-              >
-                <lucide-icon name="moon" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
-                Dark
+            <div class="settings-themes">
+              @for (fam of themeFamilies; track fam.id) {
+                <div
+                  class="settings-theme"
+                  [class.settings-theme--active]="themeFamily() === fam.id"
+                >
+                  <div class="settings-theme__info">
+                    <span class="settings-theme__swatches">
+                      <span
+                        class="settings-theme__swatch"
+                        [style.background]="fam.light.preview.base"
+                        [title]="fam.light.label"
+                      >
+                        <span [style.background]="fam.light.preview.primary"></span>
+                        <span [style.background]="fam.light.preview.accent"></span>
+                      </span>
+                      <span
+                        class="settings-theme__swatch"
+                        [style.background]="fam.dark.preview.base"
+                        [title]="fam.dark.label"
+                      >
+                        <span [style.background]="fam.dark.preview.primary"></span>
+                        <span [style.background]="fam.dark.preview.accent"></span>
+                      </span>
+                    </span>
+                    <span class="settings-theme__name">{{ fam.label }}</span>
+                  </div>
+                  <div class="join">
+                    <button
+                      class="btn btn-sm join-item"
+                      [class.btn-active]="themeFamily() === fam.id && themeMode() === 'light'"
+                      (click)="selectTheme(fam.id, 'light')"
+                    >
+                      <lucide-icon name="sun" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                      Light
+                    </button>
+                    <button
+                      class="btn btn-sm join-item"
+                      [class.btn-active]="themeFamily() === fam.id && themeMode() === 'dark'"
+                      (click)="selectTheme(fam.id, 'dark')"
+                    >
+                      <lucide-icon name="moon" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                      Dark
+                    </button>
+                    <button
+                      class="btn btn-sm join-item"
+                      [class.btn-active]="themeFamily() === fam.id && themeMode() === 'auto'"
+                      (click)="selectTheme(fam.id, 'auto')"
+                      title="Follows your system color scheme"
+                    >
+                      <lucide-icon
+                        name="sun-moon"
+                        class="w-4 h-4"
+                        [strokeWidth]="1.5"
+                      ></lucide-icon>
+                      Auto
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="settings-field">
+            <label class="settings-field__label">Corner Radius</label>
+            <div class="flex items-center gap-3">
+              <input
+                type="range"
+                class="range range-sm range-primary flex-1"
+                min="0"
+                max="0.75"
+                step="0.125"
+                [value]="appearance().radius"
+                (input)="onRadiusChange($event)"
+              />
+              <span class="text-sm tabular-nums w-16 text-right opacity-70">
+                {{ formatRem(appearance().radius) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="settings-field">
+            <label class="settings-field__label">Border Width</label>
+            <div class="flex items-center gap-3">
+              <input
+                type="range"
+                class="range range-sm range-primary flex-1"
+                min="0.5"
+                max="3"
+                step="0.5"
+                [value]="appearance().border"
+                (input)="onBorderChange($event)"
+              />
+              <span class="text-sm tabular-nums w-16 text-right opacity-70">
+                {{ formatPx(appearance().border) }}
+              </span>
+            </div>
+          </div>
+
+          <div class="settings-field">
+            <label class="settings-field__label">Texture</label>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <label class="flex items-center gap-2 cursor-pointer text-sm">
+                <input
+                  type="checkbox"
+                  class="toggle toggle-sm toggle-primary"
+                  [checked]="appearance().depth"
+                  (change)="onDepthChange($event)"
+                />
+                Depth shadows
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer text-sm">
+                <input
+                  type="checkbox"
+                  class="toggle toggle-sm toggle-primary"
+                  [checked]="appearance().noise"
+                  (change)="onNoiseChange($event)"
+                />
+                Noise texture
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-field">
+            <div>
+              <button class="btn btn-sm" (click)="resetAppearance()">
+                <lucide-icon name="rotate-ccw" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                Reset Appearance
               </button>
             </div>
           </div>
@@ -101,16 +213,8 @@
                           [strokeWidth]="1.5"
                         ></lucide-icon>
                       </button>
-                      <button
-                        class="btn btn-xs btn-square"
-                        title="Remove"
-                        (click)="removePath(i)"
-                      >
-                        <lucide-icon
-                          name="x"
-                          class="w-3.5 h-3.5"
-                          [strokeWidth]="1.5"
-                        ></lucide-icon>
+                      <button class="btn btn-xs btn-square" title="Remove" (click)="removePath(i)">
+                        <lucide-icon name="x" class="w-3.5 h-3.5" [strokeWidth]="1.5"></lucide-icon>
                       </button>
                     </div>
                   </div>
@@ -190,7 +294,11 @@
               <button
                 class="btn btn-sm btn-primary"
                 [class.loading]="bpmAnalysisStarting()"
-                [disabled]="bpmAnalysisStarting() || bpmStatus()?.analyzing || bpmStatus()?.aubio_available === false"
+                [disabled]="
+                  bpmAnalysisStarting() ||
+                  bpmStatus()?.analyzing ||
+                  bpmStatus()?.aubio_available === false
+                "
                 (click)="startBpmAnalysis()"
               >
                 @if (bpmStatus()?.analyzing) {
@@ -218,7 +326,9 @@
               <div class="settings-field">
                 <label class="settings-field__label">Status</label>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="text-sm opacity-70">Connected as <strong>{{ status.username }}</strong></span>
+                  <span class="text-sm opacity-70"
+                    >Connected as <strong>{{ status.username }}</strong></span
+                  >
                   <label class="flex items-center gap-2 text-sm cursor-pointer">
                     <input
                       type="checkbox"
@@ -264,7 +374,9 @@
                 <div class="flex gap-2 mt-2">
                   <button
                     class="btn btn-sm"
-                    [disabled]="lastfmSaving() || !lastfmApiKey().trim() || !lastfmApiSecret().trim()"
+                    [disabled]="
+                      lastfmSaving() || !lastfmApiKey().trim() || !lastfmApiSecret().trim()
+                    "
                     (click)="saveLastfmCredentials()"
                   >
                     @if (lastfmSaving()) {
@@ -281,7 +393,11 @@
                       @if (lastfmConnecting()) {
                         <span class="loading loading-spinner loading-xs"></span>
                       } @else {
-                        <lucide-icon name="external-link" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                        <lucide-icon
+                          name="external-link"
+                          class="w-4 h-4"
+                          [strokeWidth]="1.5"
+                        ></lucide-icon>
                       }
                       Connect to Last.fm
                     </button>

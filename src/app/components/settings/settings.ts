@@ -4,7 +4,8 @@ import { LucideAngularModule } from 'lucide-angular';
 
 import { LastfmService } from '../../services/lastfm';
 import { SettingsService } from '../../services/settings';
-import { ThemeService, Theme } from '../../services/theme';
+import { ThemeService, THEME_FAMILIES, ThemeFamilyId, ThemeMode } from '../../services/theme';
+import { AppearanceService } from '../../services/appearance';
 import { LibraryService } from '../../services/library';
 import { BpmService } from '../../services/bpm';
 import { DirectoryPickerComponent } from './directory-picker/directory-picker';
@@ -19,6 +20,7 @@ import { DirectoryPickerComponent } from './directory-picker/directory-picker';
 export class SettingsComponent implements OnInit {
   private readonly settingsService = inject(SettingsService);
   private readonly themeService = inject(ThemeService);
+  private readonly appearanceService = inject(AppearanceService);
   private readonly libraryService = inject(LibraryService);
   private readonly bpmService = inject(BpmService);
   private readonly lastfmService = inject(LastfmService);
@@ -41,7 +43,10 @@ export class SettingsComponent implements OnInit {
     return `${status.analyzed}/${status.total} songs with BPM`;
   });
 
-  readonly theme = computed(() => this.themeService.theme());
+  readonly themeFamilies = THEME_FAMILIES;
+  readonly themeFamily = computed(() => this.themeService.family());
+  readonly themeMode = computed(() => this.themeService.mode());
+  readonly appearance = computed(() => this.appearanceService.prefs());
 
   // Last.fm scrobbling state
   readonly lastfmStatus = this.lastfmService.status;
@@ -87,11 +92,47 @@ export class SettingsComponent implements OnInit {
     }
   }
 
-  // ── Theme ───────────────────────────────────────────────
+  // ── Theme & Appearance ──────────────────────────────────
 
-  setTheme(theme: Theme): void {
-    this.themeService.setTheme(theme);
-    void this.settingsService.set('theme', theme);
+  selectTheme(family: ThemeFamilyId, mode: ThemeMode): void {
+    this.themeService.select(family, mode);
+    void this.settingsService.set('theme', JSON.stringify({ family, mode }));
+  }
+
+  onRadiusChange(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.appearanceService.setRadius(parseFloat(event.target.value));
+    }
+  }
+
+  onBorderChange(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.appearanceService.setBorder(parseFloat(event.target.value));
+    }
+  }
+
+  onDepthChange(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.appearanceService.setDepth(event.target.checked);
+    }
+  }
+
+  onNoiseChange(event: Event): void {
+    if (event.target instanceof HTMLInputElement) {
+      this.appearanceService.setNoise(event.target.checked);
+    }
+  }
+
+  resetAppearance(): void {
+    this.appearanceService.reset();
+  }
+
+  formatRem(value: number): string {
+    return `${parseFloat(value.toFixed(3))}rem`;
+  }
+
+  formatPx(value: number): string {
+    return `${parseFloat(value.toFixed(2))}px`;
   }
 
   // ── Playback ────────────────────────────────────────────

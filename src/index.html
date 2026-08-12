@@ -2,6 +2,55 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      // Applies the stored theme + appearance prefs before first paint to
+      // avoid a flash of the default theme. Keep in sync with
+      // src/app/services/theme.ts and src/app/services/appearance.ts.
+      (function () {
+        var FAMILY_VARIANTS = {
+          flexoki: ['flexoki-light', 'flexoki-dark'],
+          catppuccin: ['catppuccin-latte', 'catppuccin-mocha'],
+          solarized: ['solarized-light', 'solarized-dark'],
+        };
+        var root = document.documentElement;
+        try {
+          var theme = JSON.parse(localStorage.getItem('app-theme'));
+          var variants = theme && FAMILY_VARIANTS[theme.family];
+          if (variants) {
+            var dark =
+              theme.mode === 'dark' ||
+              (theme.mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            root.setAttribute('data-theme', dark ? variants[1] : variants[0]);
+          } else {
+            root.setAttribute('data-theme', 'flexoki-light');
+          }
+        } catch (e) {
+          root.setAttribute('data-theme', 'flexoki-light');
+        }
+        try {
+          var prefs = JSON.parse(localStorage.getItem('app-appearance'));
+          if (prefs) {
+            if (typeof prefs.radius === 'number') {
+              root.style.setProperty('--radius-selector', prefs.radius + 'rem');
+              root.style.setProperty('--radius-field', prefs.radius + 'rem');
+              root.style.setProperty('--radius-box', prefs.radius + 'rem');
+            }
+            if (typeof prefs.border === 'number') {
+              root.style.setProperty('--border', prefs.border + 'px');
+            }
+            if (prefs.depth === false) {
+              root.style.setProperty('--depth', '0');
+              root.setAttribute('data-depth', 'off');
+            }
+            if (prefs.noise === false) {
+              root.style.setProperty('--noise', '0');
+            }
+          }
+        } catch (e) {
+          // Corrupted prefs — theme defaults apply.
+        }
+      })();
+    </script>
     <title>Frontend</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />

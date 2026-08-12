@@ -26,8 +26,48 @@
   --color-error-content: var(--color-error-content);
 }
 
+/*
+ * Shared shadow elevations. Each theme only sets --shadow-color; the
+ * elevation stacks resolve it lazily at the element where they are used.
+ */
+:root {
+  --shadow-elevation-low:
+    0.7px 0.7px 0.8px hsl(var(--shadow-color) / 1),
+    1px 1px 1.1px -2.4px hsl(var(--shadow-color) / 0.69),
+    3.3px 3.5px 3.7px -4.9px hsl(var(--shadow-color) / 0.35);
+  --shadow-elevation-medium:
+    0.7px 0.7px 0.8px hsl(var(--shadow-color) / 0.86),
+    1px 1px 1.1px -1.2px hsl(var(--shadow-color) / 0.69),
+    2.7px 2.8px 3px -2.4px hsl(var(--shadow-color) / 0.52),
+    7.4px 7.8px 8.2px -3.7px hsl(var(--shadow-color) / 0.35),
+    16.6px 17.3px 18.3px -4.9px hsl(var(--shadow-color) / 0.19);
+  --shadow-elevation-high:
+    0.7px 0.7px 0.8px hsl(var(--shadow-color) / 0.8),
+    0.9px 1px 1px -0.5px hsl(var(--shadow-color) / 0.72),
+    2px 2.1px 2.2px -1.1px hsl(var(--shadow-color) / 0.64),
+    4.7px 4.9px 5.2px -1.6px hsl(var(--shadow-color) / 0.56),
+    9.7px 10.1px 10.7px -2.2px hsl(var(--shadow-color) / 0.48),
+    18px 18.8px 19.9px -2.7px hsl(var(--shadow-color) / 0.41),
+    30.3px 31.6px 33.5px -3.3px hsl(var(--shadow-color) / 0.33),
+    47.5px 49.5px 52.5px -3.8px hsl(var(--shadow-color) / 0.25),
+    70.3px 73.3px 77.7px -4.4px hsl(var(--shadow-color) / 0.17),
+    99.6px 103.9px 110.1px -4.9px hsl(var(--shadow-color) / 0.09);
+
+  /*
+   * Sunken (skeuomorphic) surface tokens, derived from the active theme's
+   * base colors so every theme gets a coherent tactile treatment. Themes may
+   * override any of these inside their own theme block.
+   */
+  --sunken-bg: oklch(from var(--color-base-200) calc(l - 0.03) c h);
+  --sunken-shadow-dark: oklch(from var(--color-base-200) calc(l - 0.14) c h);
+  --sunken-shadow-light: oklch(from var(--color-base-200) calc(l + 0.08) c h);
+  --sunken-border: color-mix(in oklab, var(--color-base-200), var(--color-base-content) 14%);
+}
+
+/* ─── Flexoki ──────────────────────────────────────────────────────── */
+
 @plugin "daisyui/theme" {
-  name: 'light';
+  name: 'flexoki-light';
   default: true;
   prefersdark: false;
   color-scheme: 'light';
@@ -61,31 +101,10 @@
   --depth: 1;
   --noise: 1;
   --shadow-color: 50deg 6% 30%;
-  --shadow-elevation-low:
-    0.7px 0.7px 0.8px hsl(var(--shadow-color) / 1),
-    1px 1px 1.1px -2.4px hsl(var(--shadow-color) / 0.69),
-    3.3px 3.5px 3.7px -4.9px hsl(var(--shadow-color) / 0.35);
-  --shadow-elevation-medium:
-    0.7px 0.7px 0.8px hsl(var(--shadow-color) / 0.86),
-    1px 1px 1.1px -1.2px hsl(var(--shadow-color) / 0.69),
-    2.7px 2.8px 3px -2.4px hsl(var(--shadow-color) / 0.52),
-    7.4px 7.8px 8.2px -3.7px hsl(var(--shadow-color) / 0.35),
-    16.6px 17.3px 18.3px -4.9px hsl(var(--shadow-color) / 0.19);
-  --shadow-elevation-high:
-    0.7px 0.7px 0.8px hsl(var(--shadow-color) / 0.8),
-    0.9px 1px 1px -0.5px hsl(var(--shadow-color) / 0.72),
-    2px 2.1px 2.2px -1.1px hsl(var(--shadow-color) / 0.64),
-    4.7px 4.9px 5.2px -1.6px hsl(var(--shadow-color) / 0.56),
-    9.7px 10.1px 10.7px -2.2px hsl(var(--shadow-color) / 0.48),
-    18px 18.8px 19.9px -2.7px hsl(var(--shadow-color) / 0.41),
-    30.3px 31.6px 33.5px -3.3px hsl(var(--shadow-color) / 0.33),
-    47.5px 49.5px 52.5px -3.8px hsl(var(--shadow-color) / 0.25),
-    70.3px 73.3px 77.7px -4.4px hsl(var(--shadow-color) / 0.17),
-    99.6px 103.9px 110.1px -4.9px hsl(var(--shadow-color) / 0.09);
 }
 
 @plugin "daisyui/theme" {
-  name: 'dark';
+  name: 'flexoki-dark';
   default: false;
   prefersdark: false;
   color-scheme: 'dark';
@@ -119,43 +138,173 @@
   --depth: 1;
   --noise: 1;
   --shadow-color: 0deg 7% 0%;
-  --shadow-elevation-low:
-    0.7px 0.7px 0.8px hsl(var(--shadow-color) / 0.98),
-    1.1px 1.1px 1.2px -2.3px hsl(var(--shadow-color) / 0.67),
-    3.6px 3.5px 4px -4.7px hsl(var(--shadow-color) / 0.37);
-  --shadow-elevation-medium:
-    0.7px 0.7px 0.8px hsl(var(--shadow-color) / 0.82),
-    1.1px 1.1px 1.2px -1.2px hsl(var(--shadow-color) / 0.67),
-    3.1px 3px 3.4px -2.3px hsl(var(--shadow-color) / 0.51),
-    8.1px 8px 9.1px -3.5px hsl(var(--shadow-color) / 0.36),
-    17.9px 17.7px 20px -4.7px hsl(var(--shadow-color) / 0.21);
-  --shadow-elevation-high:
-    0.7px 0.7px 0.8px hsl(var(--shadow-color) / 0.76),
-    1.3px 1.3px 1.5px -0.5px hsl(var(--shadow-color) / 0.69),
-    2.7px 2.7px 3px -1px hsl(var(--shadow-color) / 0.62),
-    5.7px 5.7px 6.4px -1.6px hsl(var(--shadow-color) / 0.55),
-    11.3px 11.2px 12.6px -2.1px hsl(var(--shadow-color) / 0.48),
-    20.2px 20px 22.6px -2.6px hsl(var(--shadow-color) / 0.41),
-    33.5px 33.1px 37.4px -3.1px hsl(var(--shadow-color) / 0.33),
-    51.9px 51.2px 58px -3.7px hsl(var(--shadow-color) / 0.26),
-    76.3px 75.4px 85.3px -4.2px hsl(var(--shadow-color) / 0.19),
-    107.7px 106.3px 120.3px -4.7px hsl(var(--shadow-color) / 0.12);
 }
 
-/* Skeuomorphic styling enhancements */
+/* ─── Catppuccin ───────────────────────────────────────────────────── */
+
+@plugin "daisyui/theme" {
+  name: 'catppuccin-latte';
+  default: false;
+  prefersdark: false;
+  color-scheme: 'light';
+  --color-base-50: #eff1f5;
+  --color-base-100: #e6e9ef;
+  --color-base-200: #dce0e8;
+  --color-base-300: #ccd0da;
+  --color-base-content: #4c4f69;
+  --color-primary: #179299;
+  --color-primary-content: #eff1f5;
+  --color-secondary: #1e66f5;
+  --color-secondary-content: #eff1f5;
+  --color-accent: #ea76cb;
+  --color-accent-content: #4c4f69;
+  --color-neutral: #8839ef;
+  --color-neutral-content: #eff1f5;
+  --color-info: #df8e1d;
+  --color-info-content: #4c4f69;
+  --color-success: #40a02b;
+  --color-success-content: #eff1f5;
+  --color-warning: #fe640b;
+  --color-warning-content: #4c4f69;
+  --color-error: #d20f39;
+  --color-error-content: #eff1f5;
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1.5px;
+  --depth: 1;
+  --noise: 1;
+  --shadow-color: 228deg 20% 35%;
+}
+
+@plugin "daisyui/theme" {
+  name: 'catppuccin-mocha';
+  default: false;
+  prefersdark: false;
+  color-scheme: 'dark';
+  --color-base-50: #313244;
+  --color-base-100: #1e1e2e;
+  --color-base-200: #181825;
+  --color-base-300: #11111b;
+  --color-base-content: #cdd6f4;
+  --color-primary: #94e2d5;
+  --color-primary-content: #11111b;
+  --color-secondary: #89b4fa;
+  --color-secondary-content: #11111b;
+  --color-accent: #f5c2e7;
+  --color-accent-content: #11111b;
+  --color-neutral: #cba6f7;
+  --color-neutral-content: #11111b;
+  --color-info: #f9e2af;
+  --color-info-content: #11111b;
+  --color-success: #a6e3a1;
+  --color-success-content: #11111b;
+  --color-warning: #fab387;
+  --color-warning-content: #11111b;
+  --color-error: #f38ba8;
+  --color-error-content: #11111b;
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1.5px;
+  --depth: 1;
+  --noise: 1;
+  --shadow-color: 240deg 21% 5%;
+}
+
+/* ─── Solarized ────────────────────────────────────────────────────── */
+
+@plugin "daisyui/theme" {
+  name: 'solarized-light';
+  default: false;
+  prefersdark: false;
+  color-scheme: 'light';
+  --color-base-50: #fdf6e3;
+  --color-base-100: #eee8d5;
+  --color-base-200: #e5ddc5;
+  --color-base-300: #d9d0b2;
+  --color-base-content: #657b83;
+  --color-primary: #2aa198;
+  --color-primary-content: #fdf6e3;
+  --color-secondary: #268bd2;
+  --color-secondary-content: #fdf6e3;
+  --color-accent: #d33682;
+  --color-accent-content: #fdf6e3;
+  --color-neutral: #6c71c4;
+  --color-neutral-content: #fdf6e3;
+  --color-info: #b58900;
+  --color-info-content: #fdf6e3;
+  --color-success: #859900;
+  --color-success-content: #fdf6e3;
+  --color-warning: #cb4b16;
+  --color-warning-content: #fdf6e3;
+  --color-error: #dc322f;
+  --color-error-content: #fdf6e3;
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1.5px;
+  --depth: 1;
+  --noise: 1;
+  --shadow-color: 45deg 15% 35%;
+}
+
+@plugin "daisyui/theme" {
+  name: 'solarized-dark';
+  default: false;
+  prefersdark: false;
+  color-scheme: 'dark';
+  --color-base-50: #14434f;
+  --color-base-100: #0c3c46;
+  --color-base-200: #073642;
+  --color-base-300: #002b36;
+  --color-base-content: #839496;
+  --color-primary: #2aa198;
+  --color-primary-content: #002b36;
+  --color-secondary: #268bd2;
+  --color-secondary-content: #002b36;
+  --color-accent: #d33682;
+  --color-accent-content: #002b36;
+  --color-neutral: #6c71c4;
+  --color-neutral-content: #002b36;
+  --color-info: #b58900;
+  --color-info-content: #002b36;
+  --color-success: #859900;
+  --color-success-content: #002b36;
+  --color-warning: #cb4b16;
+  --color-warning-content: #002b36;
+  --color-error: #dc322f;
+  --color-error-content: #002b36;
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1.5px;
+  --depth: 1;
+  --noise: 1;
+  --shadow-color: 192deg 40% 6%;
+}
+
+/* ─── Skeuomorphic styling enhancements ────────────────────────────── */
 
 /* Sunken input fields - more prominent sunken effect */
 .input,
 .select,
 textarea {
-  border-radius: 0px;
-  background: #e0e0e0;
+  background: var(--sunken-bg);
   /* More aggressive sunken shadow for stronger depth */
   box-shadow:
-    inset 6px 6px 12px #bebebe,
-    inset -6px -6px 12px #ffffff;
+    inset 6px 6px 12px var(--sunken-shadow-dark),
+    inset -6px -6px 12px var(--sunken-shadow-light);
   /* Ensure border is visible and consistent */
-  border: 2px solid #bebebe;
+  border: var(--border) solid var(--sunken-border);
 }
 
 /* Focus state keeps the same inner shadow, only changes border color */
@@ -167,8 +316,8 @@ textarea:focus,
 textarea:focus-visible {
   /* Same sunken shadow as default state */
   box-shadow:
-    inset 6px 6px 12px #bebebe,
-    inset -6px -6px 12px #ffffff;
+    inset 6px 6px 12px var(--sunken-shadow-dark),
+    inset -6px -6px 12px var(--sunken-shadow-light);
   /* Remove any ring/outline, only use border */
   outline: none !important;
   outline-width: 0 !important;
@@ -186,44 +335,11 @@ textarea:focus-visible {
 .select:active,
 .select[aria-expanded='true'] {
   box-shadow:
-    inset 6px 6px 12px #bebebe,
-    inset -6px -6px 12px #ffffff;
+    inset 6px 6px 12px var(--sunken-shadow-dark),
+    inset -6px -6px 12px var(--sunken-shadow-light);
   outline: none !important;
   ring: none !important;
   --tw-ring-shadow: none !important;
-  border-color: var(--color-primary);
-}
-
-/* Dark mode overrides for input fields */
-/* The light theme uses hardcoded greys above; dark theme needs dark backgrounds
-   so that base-content (near-white) placeholder/text remains readable. */
-[data-theme='dark'] .input,
-[data-theme='dark'] .select,
-[data-theme='dark'] textarea {
-  background: #1c1b1a; /* base-200 */
-  box-shadow:
-    inset 6px 6px 12px #0a0908,
-    inset -6px -6px 12px #2a2927;
-  border-color: #2a2927;
-}
-
-[data-theme='dark'] .input:focus,
-[data-theme='dark'] .select:focus,
-[data-theme='dark'] textarea:focus,
-[data-theme='dark'] .input:focus-visible,
-[data-theme='dark'] .select:focus-visible,
-[data-theme='dark'] textarea:focus-visible {
-  box-shadow:
-    inset 6px 6px 12px #0a0908,
-    inset -6px -6px 12px #2a2927;
-  border-color: var(--color-primary);
-}
-
-[data-theme='dark'] .select:active,
-[data-theme='dark'] .select[aria-expanded='true'] {
-  box-shadow:
-    inset 6px 6px 12px #0a0908,
-    inset -6px -6px 12px #2a2927;
   border-color: var(--color-primary);
 }
 
@@ -234,7 +350,7 @@ textarea:focus-visible {
     0 1px 2px rgba(0, 0, 0, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: all 0.15s ease;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  border: var(--border) solid rgba(0, 0, 0, 0.15);
 }
 
 .btn:hover {
@@ -329,4 +445,41 @@ textarea:focus-visible {
   box-shadow:
     inset 1px 1px 4px rgba(0, 0, 0, 0.08),
     inset -1px -1px 2px rgba(255, 255, 255, 0.05);
+}
+
+/*
+ * Depth preference off: strip all custom tactile shadows and transforms.
+ * DaisyUI's own component shadows follow the --depth variable directly.
+ */
+[data-depth='off'] .input,
+[data-depth='off'] .select,
+[data-depth='off'] textarea,
+[data-depth='off'] .input:focus,
+[data-depth='off'] .select:focus,
+[data-depth='off'] textarea:focus,
+[data-depth='off'] .input:focus-visible,
+[data-depth='off'] .select:focus-visible,
+[data-depth='off'] textarea:focus-visible,
+[data-depth='off'] .select:active,
+[data-depth='off'] .select[aria-expanded='true'],
+[data-depth='off'] .btn,
+[data-depth='off'] .btn:hover,
+[data-depth='off'] .btn:active,
+[data-depth='off'] .btn-ghost,
+[data-depth='off'] .btn-ghost:hover,
+[data-depth='off'] .table,
+[data-depth='off'] .table thead tr,
+[data-depth='off'] .table tbody tr,
+[data-depth='off'] .table tbody tr:hover,
+[data-depth='off'] .card,
+[data-depth='off'] .range,
+[data-depth='off'] .join .btn,
+[data-depth='off'] .join .btn:hover,
+[data-depth='off'] .bg-base-200 {
+  box-shadow: none;
+}
+
+[data-depth='off'] .btn:hover,
+[data-depth='off'] .btn:active {
+  transform: none;
 }

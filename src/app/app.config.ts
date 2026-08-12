@@ -1,4 +1,8 @@
-import { ApplicationConfig, provideZonelessChangeDetection, importProvidersFrom } from '@angular/core';
+import {
+  ApplicationConfig,
+  provideZonelessChangeDetection,
+  importProvidersFrom,
+} from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import {
@@ -10,6 +14,8 @@ import {
   Music,
   Sun,
   Moon,
+  SunMoon,
+  RotateCcw,
   ChevronsLeft,
   ChevronsRight,
   SkipBack,
@@ -66,6 +72,8 @@ export const appConfig: ApplicationConfig = {
         Music,
         Sun,
         Moon,
+        SunMoon,
+        RotateCcw,
         ChevronsLeft,
         ChevronsRight,
         SkipBack,

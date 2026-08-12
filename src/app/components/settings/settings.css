@@ -88,3 +88,61 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.75rem;
 }
+
+/* ─── Theme picker ─────────────────────────────────────────────────── */
+
+.settings-themes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.settings-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-200);
+}
+
+.settings-theme--active {
+  border-color: var(--color-primary);
+}
+
+.settings-theme__info {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.settings-theme__name {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.settings-theme__swatches {
+  display: inline-flex;
+}
+
+.settings-theme__swatch {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 1.75rem;
+  height: 1.25rem;
+  padding: 2px;
+  border: 1px solid var(--color-base-300);
+}
+
+.settings-theme__swatch + .settings-theme__swatch {
+  border-left: none;
+}
+
+.settings-theme__swatch span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+}
