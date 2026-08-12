@@ -84,6 +84,7 @@ export class LibrarySongsComponent {
 
   defaultColumns: TracklistColumn[] = [
     'cover',
+    'artist',
     'album',
     'duration',
     'format',
@@ -97,6 +98,7 @@ export class LibrarySongsComponent {
   availableColumns: TracklistColumn[] = [
     'cover',
     'album',
+    'artist',
     'duration',
     'format',
     'bpm',
