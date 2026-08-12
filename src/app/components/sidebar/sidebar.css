@@ -126,3 +126,25 @@
   align-items: flex-start;
   gap: 0.5rem;
 }
+
+/* ─── Touch (coarse pointer) affordances ─────────────────────────────── */
+/*
+ * 44px touch targets on touchscreen laptops/tablets (desktop shell).
+ * Buttons scale from 2rem to 2.75rem and the fixed geometry follows:
+ * --icon-pad re-centres the larger button in the 5rem collapsed rail,
+ * and the search area grows to 2.75rem + 2×0.5rem padding.
+ */
+@media (pointer: coarse) {
+  .sidebar {
+    /* (5rem collapsed width - 2.75rem button size) / 2 */
+    --icon-pad: 1.125rem;
+  }
+
+  .sidebar .btn-sm {
+    --size: 2.75rem;
+  }
+
+  .sidebar__search {
+    height: 3.75rem;
+  }
+}

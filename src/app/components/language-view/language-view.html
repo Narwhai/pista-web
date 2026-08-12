@@ -18,13 +18,13 @@
 }
 
 @if (!loading()) {
-  <div class="p-8 max-w-6xl mx-auto">
+  <div class="p-4 md:p-8 max-w-6xl mx-auto">
     <div class="mb-8">
       <button class="btn btn-ghost btn-sm mb-4 gap-2" (click)="goBack()">
         <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
         Back
       </button>
-      <h1 class="text-5xl font-bold mb-2">{{ language() }}</h1>
+      <h1 class="text-3xl md:text-5xl font-bold mb-2">{{ language() }}</h1>
       <div class="text-base-content/70 text-sm">
         @if (songs().length > 0) {
           <span>{{ songs().length }} {{ songs().length === 1 ? 'song' : 'songs' }}</span>

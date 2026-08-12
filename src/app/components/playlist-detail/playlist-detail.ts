@@ -7,6 +7,7 @@ import { PlaylistsService } from '../../services/playlists';
 import { Playlist } from '../../_shared/models/playlist';
 import { Song } from '../../_shared/models/song';
 import { AudioService } from '../../services/audio';
+import { BreakpointService } from '../../services/breakpoint';
 import { LibraryService } from '../../services/library';
 import { AlbumTracklistComponent } from '../shared/album-tracklist/album-tracklist';
 import { albumArtworkUrl, playlistCoverUrl, ARTWORK_SIZE } from '../../services/artwork-url';
@@ -23,6 +24,14 @@ export class PlaylistDetailComponent {
   private router = inject(Router);
   private audio = inject(AudioService);
   private library = inject(LibraryService);
+  private breakpoint = inject(BreakpointService);
+
+  /** Mobile rows reorder via press-and-hold instead of immediate drag. */
+  protected readonly reorderHint = computed(() =>
+    this.breakpoint.isCoarsePointer()
+      ? 'Press and hold a track, then drag to reorder'
+      : 'Drag to reorder tracks',
+  );
 
   id = input.required<string>();
 
@@ -127,7 +136,7 @@ export class PlaylistDetailComponent {
   }
 
   onArtworkError(albumId: number): void {
-    this.failedArtwork.update(set => {
+    this.failedArtwork.update((set) => {
       const next = new Set(set);
       next.add(albumId);
       return next;
@@ -245,13 +254,17 @@ export class PlaylistDetailComponent {
     ctx.drawImage(imageBitmap, offsetX, offsetY, size, size, 0, 0, size, size);
 
     return new Promise((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          reject(new Error('Failed to generate cover blob'));
-          return;
-        }
-        resolve(blob);
-      }, 'image/jpeg', 0.9);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error('Failed to generate cover blob'));
+            return;
+          }
+          resolve(blob);
+        },
+        'image/jpeg',
+        0.9,
+      );
     });
   }
 

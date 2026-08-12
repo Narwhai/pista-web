@@ -52,9 +52,18 @@ export class LibraryService {
     if (!query) {
       return this.refreshLibrary();
     }
+    const songs = await this.searchSongs(query);
+    this.songs.set(songs);
+  }
+
+  /**
+   * Searches songs without mutating the library `songs` signal.
+   * Used by the mobile search overlay, which keeps its results local.
+   */
+  async searchSongs(query: string): Promise<Song[]> {
     const songs = await firstValueFrom(
       this.http.get<Song[]>(`${this.apiUrl}/search?q=${encodeURIComponent(query)}`),
     );
-    this.songs.set(songs || []);
+    return songs || [];
   }
 }

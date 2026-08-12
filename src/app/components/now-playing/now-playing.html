@@ -1,0 +1,106 @@
+@if (audio.currentSong(); as song) {
+  <div class="fixed inset-0 z-[70] flex flex-col bg-base-100 text-base-content">
+    <header
+      class="shrink-0 flex items-center justify-end px-2 pb-2"
+      style="padding-top: calc(0.5rem + env(safe-area-inset-top))"
+    >
+      <button
+        type="button"
+        class="btn btn-ghost btn-square min-h-11 min-w-11"
+        (click)="closed.emit()"
+        aria-label="Close now playing"
+      >
+        <lucide-icon name="x" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
+      </button>
+    </header>
+
+    <div
+      class="flex-1 min-h-0 overflow-y-auto flex flex-col items-center px-8"
+      style="padding-bottom: calc(2rem + env(safe-area-inset-bottom))"
+    >
+      <div
+        class="w-full max-w-xs aspect-square bg-base-300 rounded-lg overflow-hidden relative shadow-2xl shrink-0"
+      >
+        <img
+          [src]="artworkUrl()"
+          (load)="onArtworkLoad()"
+          (error)="onArtworkError()"
+          alt="Album art"
+          class="w-full h-full object-cover"
+          [class.hidden]="showFallbackIcon()"
+        />
+        @if (showFallbackIcon()) {
+          <lucide-icon
+            name="music"
+            class="w-16 h-16 text-base-content/40 absolute inset-0 m-auto"
+            [strokeWidth]="1"
+          ></lucide-icon>
+        }
+      </div>
+
+      <div class="w-full max-w-sm mt-6 text-center">
+        <div class="text-xl font-bold truncate" [title]="song.title">{{ song.title }}</div>
+        <div class="text-sm text-base-content/70 mt-1 truncate">
+          @for (artist of song.primary_artists; track artist.id; let isLast = $last) {
+            <a
+              class="hover:text-primary hover:underline cursor-pointer transition-colors duration-200"
+              (click)="navigateToArtist(artist.name)"
+              >{{ artist.name }}</a
+            >
+            @if (!isLast) {
+              <span> & </span>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="w-full max-w-sm mt-8 flex items-center gap-2.5 text-xs text-base-content/70">
+        <span class="player-bar-time player-bar-time-start">{{ formattedCurrentTime() }}</span>
+        <input
+          #seekRange
+          type="range"
+          class="range range-sm range-primary player-progress-range flex-1"
+          [min]="0"
+          [max]="audio.duration()"
+          step="any"
+          [value]="audio.currentTime()"
+          [style.--player-range-progress]="progressPercent()"
+          aria-label="Seek within track"
+          (input)="onSeek(seekRange.value)"
+        />
+        <span class="player-bar-time player-bar-time-end">{{ formattedDuration() }}</span>
+      </div>
+
+      <div class="flex items-center justify-center gap-8 mt-6">
+        <button
+          type="button"
+          class="btn btn-ghost btn-square min-h-11 min-w-11"
+          (click)="audio.previous()"
+          aria-label="Previous track"
+        >
+          <lucide-icon name="skip-back" class="w-8 h-8" [strokeWidth]="1"></lucide-icon>
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary btn-circle w-16 h-16"
+          (click)="audio.togglePlay()"
+          [attr.aria-label]="audio.isPlaying() ? 'Pause' : 'Play'"
+        >
+          @if (audio.isPlaying()) {
+            <lucide-icon name="pause" class="w-9 h-9" [strokeWidth]="1"></lucide-icon>
+          } @else {
+            <lucide-icon name="play" class="w-9 h-9" [strokeWidth]="1"></lucide-icon>
+          }
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-square min-h-11 min-w-11"
+          (click)="audio.next()"
+          aria-label="Next track"
+        >
+          <lucide-icon name="skip-forward" class="w-8 h-8" [strokeWidth]="1"></lucide-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+}

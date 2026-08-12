@@ -18,17 +18,23 @@
 }
 
 @if (album(); as album) {
-  <div class="p-8 max-w-full mx-8 mt-4 album-card bg-base-200">
+  <div class="p-4 md:p-8 max-w-full md:mx-8 mt-4 album-card bg-base-200">
     <div class="mb-1">
       <button class="btn btn-ghost btn-sm mb-6 gap-2" (click)="goBack()">
         <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
         Back
       </button>
 
-      <div class="flex gap-8 items-end">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:gap-8">
         @if (headerImageError()) {
-          <div class="w-56 h-56 bg-base-300 flex items-center justify-center shadow-2xl shrink-0">
-            <lucide-icon name="disc-album" class="w-20 h-20 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+          <div
+            class="w-40 h-40 md:w-56 md:h-56 bg-base-300 flex items-center justify-center shadow-2xl shrink-0"
+          >
+            <lucide-icon
+              name="disc-album"
+              class="w-20 h-20 text-base-content/30"
+              [strokeWidth]="1"
+            ></lucide-icon>
           </div>
         } @else {
           <img
@@ -36,13 +42,13 @@
             (error)="headerImageError.set(true)"
             width="224"
             height="224"
-            class="w-56 h-56 object-cover shadow-2xl shrink-0"
+            class="w-40 h-40 md:w-56 md:h-56 object-cover shadow-2xl shrink-0"
             alt=""
           />
         }
 
         <div class="flex-1 min-w-0">
-          <h1 class="text-5xl font-bold mb-4 leading-tight">{{ album.name }}</h1>
+          <h1 class="text-3xl md:text-5xl font-bold mb-4 leading-tight">{{ album.name }}</h1>
 
           <div class="text-base-content/70 text-sm mb-6">
             <div class="text-base mb-2">
@@ -93,7 +99,17 @@
       <section class="mt-1">
         <app-tracklist
           [songs]="album.songs"
-          [columns]="['languages', 'release_country', 'producers', 'engineers', 'composers', 'lyricists', 'format', 'play_count', 'duration']"
+          [columns]="[
+            'languages',
+            'release_country',
+            'producers',
+            'engineers',
+            'composers',
+            'lyricists',
+            'format',
+            'play_count',
+            'duration',
+          ]"
           (songDoubleClick)="playSong($event)"
         />
       </section>
@@ -130,7 +146,8 @@
               <a
                 class="link link-hover cursor-pointer ml-1"
                 (click)="navigateToLanguage(lang, $event)"
-              >{{ lang }}</a>
+                >{{ lang }}</a
+              >
               @if (!isLast) {
                 <span class="text-base-content/50">,</span>
               }

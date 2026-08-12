@@ -66,9 +66,7 @@ export class SettingsService {
   /** Delete a setting by key. */
   async delete(key: string): Promise<void> {
     try {
-      await firstValueFrom(
-        this.http.delete(`${this.apiUrl}/settings/${encodeURIComponent(key)}`),
-      );
+      await firstValueFrom(this.http.delete(`${this.apiUrl}/settings/${encodeURIComponent(key)}`));
       this.settings.update((prev) => {
         const next = { ...prev };
         delete next[key];

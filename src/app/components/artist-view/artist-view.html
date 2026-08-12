@@ -18,13 +18,13 @@
 }
 
 @if (artist(); as artist) {
-  <div class="p-8 max-w-6xl mx-auto min-h-full bg-base-300">
+  <div class="p-4 md:p-8 max-w-6xl mx-auto min-h-full bg-base-300">
     <div class="mb-8">
       <button class="btn btn-ghost btn-sm mb-4 gap-2" (click)="goBack()">
         <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
         Back
       </button>
-      <h1 class="text-5xl font-bold mb-2">{{ artist.name }}</h1>
+      <h1 class="text-3xl md:text-5xl font-bold mb-2">{{ artist.name }}</h1>
       <div class="text-base-content/70 text-sm">
         @if ((artist.primary_song_count || 0) > 0) {
           <span
@@ -59,8 +59,8 @@
     </div>
 
     @if (artist.albums && artist.albums.length > 0) {
-      <section class="mb-12 bg-base-200 p-6">
-        <div class="flex items-center justify-between mb-6">
+      <section class="mb-12 bg-base-200 p-4 md:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
           <h2 class="text-2xl font-bold">Albums</h2>
           <app-view-controls
             viewId="artist-albums"
@@ -80,8 +80,8 @@
 
     <!-- Unified Credits Section -->
     @if (credits() && credits().length > 0) {
-      <section class="mb-12 bg-base-200 p-6">
-        <div class="flex items-center justify-between mb-6">
+      <section class="mb-12 bg-base-200 p-4 md:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
           <h2 class="text-2xl font-bold">Credits</h2>
           <app-view-controls
             viewId="artist-credits"

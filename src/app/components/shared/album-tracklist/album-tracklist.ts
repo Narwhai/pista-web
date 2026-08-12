@@ -130,15 +130,15 @@ export class AlbumTracklistComponent {
     });
   });
 
-  // Artwork size classes
+  // Artwork size classes (smaller on phones, full size from md up)
   readonly artworkSizeClass = computed(() => {
     switch (this.artworkSize()) {
       case 'small':
         return 'w-16 h-16';
       case 'large':
-        return 'w-48 h-48';
+        return 'w-28 h-28 md:w-48 md:h-48';
       default:
-        return 'w-36 h-36';
+        return 'w-24 h-24 md:w-36 md:h-36';
     }
   });
 

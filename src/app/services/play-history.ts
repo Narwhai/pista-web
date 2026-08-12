@@ -46,9 +46,7 @@ export class PlayHistoryService {
   async loadRecentAlbums(limit = 5): Promise<void> {
     try {
       const albums = await firstValueFrom(
-        this.http.get<RecentAlbum[]>(
-          `${this.apiUrl}/play-history/recent-albums?limit=${limit}`,
-        ),
+        this.http.get<RecentAlbum[]>(`${this.apiUrl}/play-history/recent-albums?limit=${limit}`),
       );
       this.recentAlbums.set(albums ?? []);
     } catch (error) {

@@ -1,4 +1,4 @@
-<div class="card bg-base-200 p-6">
+<div class="card bg-base-200 p-4 md:p-6">
   <!-- Album Header -->
   <div class="flex items-start gap-4 mb-4 pb-4 border-b border-base-300">
     <!-- Album Cover -->
@@ -9,7 +9,11 @@
           class="bg-base-300 flex items-center justify-center rounded flex-shrink-0 cursor-pointer"
           (click)="onAlbumClick()"
         >
-          <lucide-icon name="disc-album" class="w-12 h-12 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+          <lucide-icon
+            name="disc-album"
+            class="w-12 h-12 text-base-content/30"
+            [strokeWidth]="1"
+          ></lucide-icon>
         </div>
       } @else {
         <img
@@ -53,7 +57,11 @@
           class="bg-base-300 flex items-center justify-center rounded flex-shrink-0 cursor-pointer"
           (click)="onAlbumClick()"
         >
-          <lucide-icon name="disc-album" class="w-12 h-12 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+          <lucide-icon
+            name="disc-album"
+            class="w-12 h-12 text-base-content/30"
+            [strokeWidth]="1"
+          ></lucide-icon>
         </div>
       } @else {
         <img

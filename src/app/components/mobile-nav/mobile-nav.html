@@ -1,0 +1,21 @@
+<nav
+  class="shrink-0 bg-base-100 border-t border-base-300"
+  style="padding-bottom: env(safe-area-inset-bottom)"
+  aria-label="Primary"
+>
+  <div class="flex items-stretch">
+    @for (tab of tabs; track tab.id) {
+      <button
+        type="button"
+        class="flex-1 flex flex-col items-center justify-center gap-0.5 min-h-14 px-1 py-1.5"
+        [class.text-primary]="isTabActive(tab)"
+        [class.text-base-content/70]="!isTabActive(tab)"
+        [attr.aria-current]="isTabActive(tab) && tab.path ? 'page' : null"
+        (click)="onTabClick(tab)"
+      >
+        <lucide-icon [name]="tab.icon" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
+        <span class="text-[10px] leading-tight">{{ tab.label }}</span>
+      </button>
+    }
+  </div>
+</nav>

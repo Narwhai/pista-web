@@ -23,11 +23,13 @@ import {
   type VisibilityState,
   type ColumnOrderState,
 } from '@tanstack/angular-table';
-import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
+import { CdkDragDrop, DragDropModule, type DragStartDelay } from '@angular/cdk/drag-drop';
 import { Song } from '../../../_shared/models/song';
 import { Artist } from '../../../_shared/models/artist';
 import { AudioService } from '../../../services/audio';
+import { formatArtistNames } from '../../../services/artist-utils';
 import { BpmService } from '../../../services/bpm';
+import { BreakpointService } from '../../../services/breakpoint';
 import { PlaylistsService } from '../../../services/playlists';
 import { SongTitleComponent } from '../song-title/song-title';
 import { FormsModule } from '@angular/forms';
@@ -159,6 +161,7 @@ export class TracklistComponent {
   readonly dragDrop = output<CdkDragDrop<Song[]>>();
 
   audio = inject(AudioService);
+  protected readonly breakpoint = inject(BreakpointService);
   private router = inject(Router);
   private bpmService = inject(BpmService);
   private playlistsService = inject(PlaylistsService);
@@ -198,6 +201,16 @@ export class TracklistComponent {
   failedArtwork = signal<Set<number>>(new Set());
   failedPlaylistArtwork = signal<Set<string>>(new Set());
   private internalVisibleColumns = signal<TracklistColumn[] | null>(null);
+
+  /** Exposed for the mobile row template. */
+  protected readonly formatArtistNames = formatArtistNames;
+
+  /**
+   * Press-and-hold delay before a drag starts on touch devices, so vertical
+   * scrolling and single taps on mobile rows keep working. Mouse drags
+   * (desktop) stay immediate.
+   */
+  protected readonly touchDragStartDelay: DragStartDelay = { touch: 250, mouse: 0 };
 
   // Track Info modal state
   trackInfoModalSong = signal<Song | null>(null);
@@ -294,7 +307,9 @@ export class TracklistComponent {
           return s.title + featSuffix;
         }),
       ),
-      artist: maxTextWidth(songs.map((s) => s.primary_artists?.map((a) => a.name).join(', ') ?? '')),
+      artist: maxTextWidth(
+        songs.map((s) => s.primary_artists?.map((a) => a.name).join(', ') ?? ''),
+      ),
       album: maxTextWidth(songs.map((s) => s.album || '')),
       producers: artistListWidth((s) => s.producers),
       engineers: artistListWidth((s) => s.engineers),
@@ -366,8 +381,7 @@ export class TracklistComponent {
     const autoHidden = this.autoHiddenColumns();
 
     const isUserSelected = (col: string): boolean =>
-      columns.includes(col as TracklistColumn) &&
-      selectedColumns.includes(col as TracklistColumn);
+      columns.includes(col as TracklistColumn) && selectedColumns.includes(col as TracklistColumn);
 
     const isVisible = (col: string, extraCheck: boolean = true): boolean => {
       if (autoHidden.has(col)) return false;
@@ -418,14 +432,20 @@ export class TracklistComponent {
 
     // Collect visible flexible columns with their ideal widths
     const flexCols: [string, number][] = [];
-    const flexIds = ['title', 'artist', 'album', 'producers', 'engineers', 'composers', 'lyricists', 'roles'];
+    const flexIds = [
+      'title',
+      'artist',
+      'album',
+      'producers',
+      'engineers',
+      'composers',
+      'lyricists',
+      'roles',
+    ];
 
     for (const id of flexIds) {
       if (!visibility[id as keyof VisibilityState]) continue;
-      const idealWidth =
-        id === 'roles'
-          ? 100
-          : (content[id as keyof typeof content] ?? 120);
+      const idealWidth = id === 'roles' ? 100 : (content[id as keyof typeof content] ?? 120);
       flexCols.push([id, Math.max(idealWidth, FLEX_MIN_SIZES[id] ?? 80)]);
     }
 
@@ -901,6 +921,14 @@ export class TracklistComponent {
   }
 
   onRowDoubleClick(song: Song): void {
+    this.songDoubleClick.emit(song);
+  }
+
+  /**
+   * Single tap on a mobile list row plays the song (the desktop table
+   * plays on double-click instead).
+   */
+  onMobileRowTap(song: Song): void {
     this.songDoubleClick.emit(song);
   }
 

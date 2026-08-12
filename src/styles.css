@@ -483,3 +483,166 @@ textarea:focus-visible {
 [data-depth='off'] .btn:active {
   transform: none;
 }
+
+/* ─── Shared player chrome (desktop player bar + mobile now-playing) ────── */
+
+:root {
+  --player-bar-time-width: 7ch;
+  --player-range-track-height: 0.45rem;
+  --player-range-thumb-size: 1rem;
+  --player-range-thumb-border-width: 2px;
+  --player-range-track-shadow:
+    inset 1px 1px 2px rgba(0, 0, 0, 0.18), inset -1px -1px 1px rgba(255, 255, 255, 0.08);
+  --player-range-thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.player-bar-time {
+  width: var(--player-bar-time-width);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.player-bar-time-start {
+  text-align: right;
+}
+
+.player-bar-time-end {
+  text-align: left;
+}
+
+.player-progress-range,
+.player-volume-range {
+  --player-range-track-color: var(--color-base-300);
+  --player-range-thumb-fill: var(--color-base-100);
+  appearance: none;
+  -webkit-appearance: none;
+  height: var(--player-range-thumb-size);
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 999px;
+  cursor: pointer;
+  overflow: visible;
+  vertical-align: middle;
+}
+
+.player-progress-range {
+  min-width: 0;
+  --player-range-color: var(--color-primary);
+}
+
+.player-volume-range {
+  --player-range-color: var(--color-secondary);
+}
+
+.player-progress-range:focus-visible,
+.player-volume-range:focus-visible {
+  outline: 2px solid var(--player-range-color);
+  outline-offset: 4px;
+}
+
+.player-progress-range::-webkit-slider-runnable-track,
+.player-volume-range::-webkit-slider-runnable-track {
+  height: var(--player-range-track-height);
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--player-range-color) 0 var(--player-range-progress, 0%),
+    var(--player-range-track-color) var(--player-range-progress, 0%) 100%
+  );
+  box-shadow: var(--player-range-track-shadow);
+}
+
+.player-progress-range::-moz-range-track,
+.player-volume-range::-moz-range-track {
+  height: var(--player-range-track-height);
+  border: none;
+  border-radius: 999px;
+  background: var(--player-range-track-color);
+  box-shadow: var(--player-range-track-shadow);
+}
+
+.player-progress-range::-moz-range-progress,
+.player-volume-range::-moz-range-progress {
+  height: var(--player-range-track-height);
+  border: none;
+  border-radius: 999px;
+  background: var(--player-range-color);
+  box-shadow: var(--player-range-track-shadow);
+}
+
+.player-progress-range::-webkit-slider-thumb,
+.player-volume-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  position: static;
+  top: auto;
+  width: var(--player-range-thumb-size);
+  height: var(--player-range-thumb-size);
+  margin-top: calc((var(--player-range-track-height) - var(--player-range-thumb-size)) / 2);
+  border: var(--player-range-thumb-border-width) solid var(--player-range-color);
+  border-radius: 999px;
+  background: var(--player-range-thumb-fill);
+  box-shadow: var(--player-range-thumb-shadow);
+  transform: none;
+}
+
+.player-progress-range::-moz-range-thumb,
+.player-volume-range::-moz-range-thumb {
+  width: var(--player-range-thumb-size);
+  height: var(--player-range-thumb-size);
+  border: var(--player-range-thumb-border-width) solid var(--player-range-color);
+  border-radius: 999px;
+  background: var(--player-range-thumb-fill);
+  box-shadow: var(--player-range-thumb-shadow);
+  transform: none;
+}
+
+.player-volume-range::-webkit-slider-thumb {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.player-volume-range::-moz-range-thumb {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.player-volume-range:hover::-webkit-slider-thumb {
+  transform: scale(1.08);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.player-volume-range:hover::-moz-range-thumb {
+  transform: scale(1.08);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* ─── Touch (coarse pointer) affordances ─────────────────────────────── */
+@media (pointer: coarse) {
+  /* Larger thumbs on plain DaisyUI range inputs (e.g. settings sliders) */
+  .range {
+    --range-thumb-size: 1.5rem;
+  }
+
+  /* Larger seek/volume thumbs on the shared player chrome */
+  :root {
+    --player-range-thumb-size: 1.35rem;
+    --player-range-track-height: 0.55rem;
+  }
+
+  /* Hover-only desktop table row actions (⋯ menu, track-number play button)
+     stay visible on touch devices. Album-card play overlays are excluded:
+     they duplicate the card's own tap action and aren't wanted on mobile. */
+  .tracklist-table .group-hover\:opacity-100,
+  .tracklist-table .group-hover\/cell\:opacity-100 {
+    opacity: 1;
+  }
+}

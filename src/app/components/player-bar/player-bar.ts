@@ -4,6 +4,7 @@ import { LucideAngularModule } from 'lucide-angular';
 
 import { AudioService } from '../../services/audio';
 import { songArtworkUrl, ARTWORK_SIZE } from '../../services/artwork-url';
+import { formatPlaybackTime, formatProgressPercent } from '../../services/time-utils';
 
 @Component({
   selector: 'app-player-bar',
@@ -17,13 +18,17 @@ export class PlayerBarComponent {
   private readonly router = inject(Router);
   protected readonly showFallbackIcon = signal(true);
   protected readonly formattedCurrentTime = computed(() =>
-    this.formatTime(this.audio.currentTime()),
+    formatPlaybackTime(this.audio.currentTime()),
   );
-  protected readonly formattedDuration = computed(() => this.formatTime(this.audio.duration()));
+  protected readonly formattedDuration = computed(() =>
+    formatPlaybackTime(this.audio.duration()),
+  );
   protected readonly progressPercent = computed(() =>
-    this.formatPercentage(this.audio.currentTime(), this.audio.duration()),
+    formatProgressPercent(this.audio.currentTime(), this.audio.duration()),
   );
-  protected readonly volumePercent = computed(() => this.formatPercentage(this.audio.volume(), 1));
+  protected readonly volumePercent = computed(() =>
+    formatProgressPercent(this.audio.volume(), 1),
+  );
 
   protected readonly artworkUrl = computed(() => {
     const song = this.audio.currentSong();
@@ -55,31 +60,5 @@ export class PlayerBarComponent {
   protected onVolumeChange(event: Event) {
     const input = event.target as HTMLInputElement;
     this.audio.setVolume(Number(input.value));
-  }
-
-  private formatTime(seconds: number): string {
-    if (!Number.isFinite(seconds) || seconds < 0) {
-      return '0:00';
-    }
-
-    const totalSeconds = Math.floor(seconds);
-    const hours = Math.floor(totalSeconds / 3600);
-    const mins = Math.floor((totalSeconds % 3600) / 60);
-    const secs = totalSeconds % 60;
-
-    if (hours > 0) {
-      return `${hours}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    }
-
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  }
-
-  private formatPercentage(value: number, max: number): string {
-    if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0) {
-      return '0%';
-    }
-
-    const clampedValue = Math.min(Math.max(value, 0), max);
-    return `${(clampedValue / max) * 100}%`;
   }
 }

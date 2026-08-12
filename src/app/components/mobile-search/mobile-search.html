@@ -1,0 +1,63 @@
+<div class="fixed inset-0 z-[60] flex flex-col bg-base-100 text-base-content">
+  <div
+    class="shrink-0 flex items-center gap-2 p-3 border-b border-base-300"
+    style="padding-top: calc(0.75rem + env(safe-area-inset-top))"
+  >
+    <label class="input input-bordered flex items-center gap-2 flex-1 min-w-0">
+      <lucide-icon
+        name="search"
+        class="w-4 h-4 text-base-content/60"
+        [strokeWidth]="1"
+      ></lucide-icon>
+      <input
+        #searchInput
+        type="search"
+        class="grow"
+        placeholder="Search songs..."
+        [value]="query()"
+        (input)="onQueryInput(searchInput.value)"
+        aria-label="Search songs"
+      />
+      @if (query()) {
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs btn-square"
+          (click)="clearQuery()"
+          aria-label="Clear search"
+        >
+          <lucide-icon name="x" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+        </button>
+      }
+    </label>
+    <button type="button" class="btn btn-ghost" (click)="closed.emit()">Cancel</button>
+  </div>
+
+  <div
+    class="flex-1 min-h-0 overflow-y-auto p-2"
+    style="padding-bottom: calc(0.5rem + env(safe-area-inset-bottom))"
+  >
+    @if (searching() && results().length === 0) {
+      <div class="flex items-center justify-center gap-3 py-12 text-base-content/60">
+        <span class="loading loading-spinner loading-md"></span>
+        <span>Searching...</span>
+      </div>
+    } @else if (hasSearched() && results().length === 0) {
+      <div class="text-center text-base-content/50 py-12 text-sm">
+        No songs match &ldquo;{{ query() }}&rdquo;.
+      </div>
+    } @else if (!hasSearched()) {
+      <div class="text-center text-base-content/50 py-12 text-sm">Type to search your library.</div>
+    }
+
+    @if (results().length > 0) {
+      <app-tracklist
+        [songs]="results()"
+        [columns]="['duration']"
+        [showTrackNumber]="false"
+        [showHeader]="false"
+        [showColumnMenu]="false"
+        (songDoubleClick)="onSongPlay($event)"
+      ></app-tracklist>
+    }
+  </div>
+</div>

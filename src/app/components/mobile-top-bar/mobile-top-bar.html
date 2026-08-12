@@ -1,0 +1,27 @@
+<header
+  class="h-14 shrink-0 bg-base-100 border-b border-base-300 flex items-center justify-between pl-4 pr-2"
+>
+  <span class="font-semibold text-base tracking-tight">Music</span>
+  <div class="flex items-center gap-1">
+    <button
+      class="btn btn-ghost btn-square min-h-11 min-w-11"
+      (click)="toggleTheme()"
+      title="Toggle theme"
+      aria-label="Toggle theme"
+    >
+      @if (isDarkMode()) {
+        <lucide-icon name="sun" class="w-5 h-5" [strokeWidth]="1"></lucide-icon>
+      } @else {
+        <lucide-icon name="moon" class="w-5 h-5" [strokeWidth]="1"></lucide-icon>
+      }
+    </button>
+    <button
+      class="btn btn-ghost btn-square min-h-11 min-w-11"
+      (click)="navigateToSettings()"
+      title="Settings"
+      aria-label="Settings"
+    >
+      <lucide-icon name="settings" class="w-5 h-5" [strokeWidth]="1"></lucide-icon>
+    </button>
+  </div>
+</header>

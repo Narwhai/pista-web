@@ -1,16 +1,16 @@
-<div class="flex flex-col gap-4 p-6 min-h-full">
-  <div class="flex items-center justify-between">
+<div class="flex flex-col gap-4 p-4 md:p-6 min-h-full">
+  <div class="flex flex-wrap items-center justify-between gap-3">
     <h1 class="text-3xl font-bold">Albums</h1>
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <app-library-search />
       <app-view-controls
-      viewId="library-albums"
-      [level]="albumConfig().level"
-      [showLevelToggle]="false"
-      [showGroupBy]="true"
-      [showSortBy]="true"
-      [showLayoutToggle]="true"
-    ></app-view-controls>
+        viewId="library-albums"
+        [level]="albumConfig().level"
+        [showLevelToggle]="false"
+        [showGroupBy]="true"
+        [showSortBy]="true"
+        [showLayoutToggle]="true"
+      ></app-view-controls>
     </div>
   </div>
 
@@ -25,8 +25,24 @@
             <app-album-tracklist
               [album]="album"
               [songs]="album.songs"
-              [columns]="['producers', 'engineers', 'composers', 'lyricists', 'format', 'languages', 'release_country', 'duration']"
-              [visibleColumns]="['producers', 'engineers', 'composers', 'lyricists', 'format', 'duration']"
+              [columns]="[
+                'producers',
+                'engineers',
+                'composers',
+                'lyricists',
+                'format',
+                'languages',
+                'release_country',
+                'duration',
+              ]"
+              [visibleColumns]="[
+                'producers',
+                'engineers',
+                'composers',
+                'lyricists',
+                'format',
+                'duration',
+              ]"
               [showHeader]="true"
               [showTrackCount]="true"
               [showDuration]="true"

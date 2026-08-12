@@ -1,9 +1,28 @@
-<div class="flex h-screen bg-base-100 text-base-content">
-  <app-sidebar></app-sidebar>
+<div class="flex h-dvh bg-base-100 text-base-content">
+  @if (!breakpoint.isMobile()) {
+    <app-sidebar></app-sidebar>
+  }
   <div class="flex flex-col flex-1 min-w-0">
+    @if (breakpoint.isMobile()) {
+      <app-mobile-top-bar></app-mobile-top-bar>
+    }
     <section class="flex-1 min-h-0 overflow-y-auto bg-base-300 text-base-content">
       <router-outlet></router-outlet>
     </section>
-    <app-player-bar></app-player-bar>
+    @if (breakpoint.isMobile()) {
+      <app-mini-player (expand)="nowPlayingOpen.set(true)"></app-mini-player>
+      <app-mobile-nav
+        [searchActive]="mobileSearchOpen()"
+        (searchClick)="mobileSearchOpen.set(true)"
+      ></app-mobile-nav>
+    } @else {
+      <app-player-bar></app-player-bar>
+    }
   </div>
 </div>
+@if (breakpoint.isMobile() && mobileSearchOpen()) {
+  <app-mobile-search (closed)="mobileSearchOpen.set(false)"></app-mobile-search>
+}
+@if (breakpoint.isMobile() && nowPlayingOpen()) {
+  <app-now-playing (closed)="nowPlayingOpen.set(false)"></app-now-playing>
+}

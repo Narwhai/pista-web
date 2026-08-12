@@ -2,6 +2,8 @@ import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 
 import { Song } from '../_shared/models/song';
+import { formatArtistNames } from './artist-utils';
+import { ARTWORK_SIZE, songArtworkUrl } from './artwork-url';
 import { LastfmService, scrobbleThresholdSeconds } from './lastfm';
 import { PlayHistoryService } from './play-history';
 
@@ -51,12 +53,14 @@ export class AudioService {
   private readonly handlePlay = () => {
     this.isPlaying.set(true);
     this.startProgressUpdates();
+    this.setMediaSessionPlaybackState('playing');
   };
 
   private readonly handlePause = () => {
     this.syncCurrentTime();
     this.isPlaying.set(false);
     this.stopProgressUpdates();
+    this.setMediaSessionPlaybackState('paused');
   };
 
   private readonly handleEnded = () => {
@@ -91,6 +95,7 @@ export class AudioService {
     this.audio.addEventListener('seeked', this.syncCurrentTime);
     this.audio.addEventListener('ended', this.handleEnded);
     this.document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    this.setupMediaSession();
 
     this.destroyRef.onDestroy(() => {
       this.stopProgressUpdates();
@@ -123,6 +128,7 @@ export class AudioService {
     this.duration.set(this.normalizeTime(song.duration));
     this.audio.src = `http://localhost:8080/api/stream/${song.id}`;
     this.audio.load();
+    this.updateMediaSessionMetadata(song);
     void this.play();
   }
 
@@ -202,6 +208,70 @@ export class AudioService {
     const nextVolume = this.clampVolume(vol);
     this.audio.volume = nextVolume;
     this.volume.set(nextVolume);
+  }
+
+  // ─── Media Session ─────────────────────────────────────────────
+
+  /**
+   * Wires OS-level media controls (lock screen, notification shade, media
+   * keys) to playback. No-op in browsers without the Media Session API.
+   */
+  private setupMediaSession(): void {
+    if (!('mediaSession' in navigator)) {
+      return;
+    }
+    this.setMediaSessionHandler('play', () => {
+      void this.play();
+    });
+    this.setMediaSessionHandler('pause', () => this.pause());
+    this.setMediaSessionHandler('previoustrack', () => this.previous());
+    this.setMediaSessionHandler('nexttrack', () => this.next());
+    this.setMediaSessionHandler('seekto', (details) => {
+      if (details.seekTime !== undefined) {
+        this.seek(details.seekTime);
+      }
+    });
+  }
+
+  private setMediaSessionHandler(
+    action: MediaSessionAction,
+    handler: MediaSessionActionHandler,
+  ): void {
+    try {
+      navigator.mediaSession.setActionHandler(action, handler);
+    } catch {
+      // Some browsers don't support every action — skip unsupported ones.
+    }
+  }
+
+  private updateMediaSessionMetadata(song: Song): void {
+    if (!('mediaSession' in navigator)) {
+      return;
+    }
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: song.title,
+      artist: formatArtistNames(song.primary_artists),
+      album: song.album,
+      artwork: [
+        {
+          src: songArtworkUrl(song.id, ARTWORK_SIZE.MEDIUM),
+          sizes: `${ARTWORK_SIZE.MEDIUM}x${ARTWORK_SIZE.MEDIUM}`,
+          type: 'image/jpeg',
+        },
+        {
+          src: songArtworkUrl(song.id, ARTWORK_SIZE.CARD),
+          sizes: `${ARTWORK_SIZE.CARD}x${ARTWORK_SIZE.CARD}`,
+          type: 'image/jpeg',
+        },
+      ],
+    });
+  }
+
+  private setMediaSessionPlaybackState(state: MediaSessionPlaybackState): void {
+    if (!('mediaSession' in navigator)) {
+      return;
+    }
+    navigator.mediaSession.playbackState = state;
   }
 
   /**

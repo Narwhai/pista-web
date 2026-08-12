@@ -42,7 +42,9 @@ export class PlaylistsService {
   }
 
   async getPlaylist(id: number): Promise<Playlist> {
-    const playlist = await firstValueFrom(this.http.get<Playlist>(`${this.apiUrl}/playlists/${id}`));
+    const playlist = await firstValueFrom(
+      this.http.get<Playlist>(`${this.apiUrl}/playlists/${id}`),
+    );
     this.upsertPlaylistSummary(playlist);
     return playlist;
   }

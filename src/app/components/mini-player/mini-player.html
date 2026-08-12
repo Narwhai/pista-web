@@ -1,0 +1,60 @@
+@if (audio.currentSong(); as song) {
+  <div
+    class="h-16 shrink-0 bg-base-100 border-t border-base-300 flex items-center gap-3 pl-3 pr-1 cursor-pointer select-none shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]"
+    role="button"
+    tabindex="0"
+    aria-label="Open now playing"
+    (click)="onExpand()"
+    (keydown.enter)="onExpand()"
+  >
+    <div
+      class="w-10 h-10 bg-base-300 flex items-center justify-center rounded overflow-hidden relative shrink-0"
+    >
+      <img
+        [src]="artworkUrl()"
+        (load)="onArtworkLoad()"
+        (error)="onArtworkError()"
+        alt=""
+        width="40"
+        height="40"
+        class="w-full h-full object-cover"
+        [class.hidden]="showFallbackIcon()"
+      />
+      @if (showFallbackIcon()) {
+        <lucide-icon
+          name="music"
+          class="w-5 h-5 text-base-content/60 absolute"
+          [strokeWidth]="1"
+        ></lucide-icon>
+      }
+    </div>
+
+    <div class="flex-1 min-w-0">
+      <div class="text-sm font-semibold truncate">{{ song.title }}</div>
+      <div class="text-xs text-base-content/70 truncate">
+        {{ formatArtistNames(song.primary_artists) }}
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-ghost btn-square min-h-11 min-w-11"
+      (click)="onTogglePlay($event)"
+      [attr.aria-label]="audio.isPlaying() ? 'Pause' : 'Play'"
+    >
+      @if (audio.isPlaying()) {
+        <lucide-icon name="pause" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
+      } @else {
+        <lucide-icon name="play" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
+      }
+    </button>
+    <button
+      type="button"
+      class="btn btn-ghost btn-square min-h-11 min-w-11"
+      (click)="onNext($event)"
+      aria-label="Next track"
+    >
+      <lucide-icon name="skip-forward" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
+    </button>
+  </div>
+}

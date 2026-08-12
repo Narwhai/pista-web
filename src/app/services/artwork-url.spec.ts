@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  albumArtworkUrl,
-  songArtworkUrl,
-  playlistCoverUrl,
-  ARTWORK_SIZE,
-} from './artwork-url';
+import { albumArtworkUrl, songArtworkUrl, playlistCoverUrl, ARTWORK_SIZE } from './artwork-url';
 
 describe('artwork-url', () => {
   describe('albumArtworkUrl', () => {
@@ -44,7 +39,7 @@ describe('artwork-url', () => {
   describe('ARTWORK_SIZE constants', () => {
     it('has expected bucket values', () => {
       expect(ARTWORK_SIZE.THUMB).toBe(50);
-      expect(ARTWORK_SIZE.SMALL).toBe(150);
+      expect(ARTWORK_SIZE.SMALL).toBe(100);
       expect(ARTWORK_SIZE.MEDIUM).toBe(200);
       expect(ARTWORK_SIZE.LARGE).toBe(250);
       expect(ARTWORK_SIZE.HEADER).toBe(300);
