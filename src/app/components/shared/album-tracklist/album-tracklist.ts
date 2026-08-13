@@ -89,6 +89,9 @@ export class AlbumTracklistComponent {
     return this.album() || this.albumId() ? 'album' : 'playlist';
   });
 
+  /** A single-album tracklist does not need a link back to that same album. */
+  readonly showMobileAlbumAction = computed(() => this.resolvedEditContext() === 'playlist');
+
   readonly editTitle = computed(() => {
     const label = this.editLabel().trim();
     if (label) return label;

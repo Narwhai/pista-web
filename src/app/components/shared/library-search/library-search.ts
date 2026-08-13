@@ -8,6 +8,9 @@ import { LibraryService } from '../../../services/library';
   imports: [LucideAngularModule],
   templateUrl: './library-search.html',
   styleUrl: './library-search.css',
+  host: {
+    class: 'block w-full md:w-auto',
+  },
 })
 export class LibrarySearchComponent {
   private library = inject(LibraryService);

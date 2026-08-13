@@ -1,15 +1,15 @@
-<div class="flex gap-2 items-center px-2">
+<div class="flex max-w-full min-w-0 flex-wrap items-center gap-2 px-0 md:px-2">
   @if (showLevelToggle()) {
     <div class="join">
       <button
-        class="join-item btn btn-sm"
+        class="join-item btn btn-sm min-h-11 md:min-h-0"
         [class.btn-primary]="config().level === 'album'"
         (click)="onLevelChange('album')"
       >
         Albums
       </button>
       <button
-        class="join-item btn btn-sm"
+        class="join-item btn btn-sm min-h-11 md:min-h-0"
         [class.btn-primary]="config().level === 'song'"
         (click)="onLevelChange('song')"
       >
@@ -19,16 +19,16 @@
   }
 
   @if (showLayoutToggle()) {
-    <div class="join">
+    <div class="join shrink-0">
       <button
-        class="join-item btn btn-sm"
+        class="join-item btn btn-sm min-h-11 md:min-h-0"
         [class.btn-primary]="config().layout === 'grid'"
         (click)="onLayoutChange('grid')"
       >
         Grid
       </button>
       <button
-        class="join-item btn btn-sm"
+        class="join-item btn btn-sm min-h-11 md:min-h-0"
         [class.btn-primary]="config().layout === 'list'"
         (click)="onLayoutChange('list')"
       >
@@ -38,10 +38,10 @@
   }
 
   @if (showGroupBy() || showSortBy()) {
-    <div class="flex items-center gap-1">
+    <div class="flex flex-wrap items-center gap-1">
       @if (showGroupBy()) {
         <div class="dropdown dropdown-end">
-          <label tabindex="0" class="btn btn-sm btn-ghost">
+          <label tabindex="0" class="btn btn-sm btn-ghost min-h-11 md:min-h-0">
             <div class="flex flex-col items-start gap-0.5 leading-none">
               <div class="flex items-center gap-1">
                 <lucide-icon name="group" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
@@ -85,7 +85,7 @@
 
       @if (showSortBy()) {
         <div class="dropdown dropdown-end">
-          <label tabindex="0" class="btn btn-sm btn-ghost">
+          <label tabindex="0" class="btn btn-sm btn-ghost min-h-11 md:min-h-0">
             <div class="flex flex-col items-start gap-0.5 leading-none">
               <div class="flex items-center gap-1">
                 <lucide-icon name="arrow-up-down" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
@@ -128,10 +128,12 @@
   }
 
   @if (showBpmFilter()) {
-    <div class="divider divider-horizontal mx-0"></div>
-    <div class="flex items-center gap-2">
-      <span class="text-xs font-medium text-base-content/70">BPM</span>
-      <label class="input input-sm input-bordered flex items-center gap-1.5 w-24">
+    <div class="divider divider-horizontal hidden mx-0 md:flex"></div>
+    <div class="flex w-full min-w-0 flex-wrap items-center gap-2 md:w-auto md:flex-nowrap">
+      <span class="shrink-0 text-xs font-medium text-base-content/70">BPM</span>
+      <label
+        class="input input-sm input-bordered flex min-w-0 flex-1 basis-16 items-center gap-1.5 md:w-24 md:flex-none"
+      >
         <span class="text-[10px] text-base-content/50">Min</span>
         <input
           type="number"
@@ -144,7 +146,9 @@
           (keydown)="onBpmKeydown($event)"
         />
       </label>
-      <label class="input input-sm input-bordered flex items-center gap-1.5 w-24">
+      <label
+        class="input input-sm input-bordered flex min-w-0 flex-1 basis-16 items-center gap-1.5 md:w-24 md:flex-none"
+      >
         <span class="text-[10px] text-base-content/50">Max</span>
         <input
           type="number"
@@ -158,17 +162,22 @@
         />
       </label>
       <button
-        class="btn btn-sm btn-primary"
+        class="btn btn-sm btn-primary min-h-11 min-w-11 md:min-h-0 md:min-w-0"
         [disabled]="!hasAnyBpmInput()"
         (click)="onBpmSearch()"
+        aria-label="Apply BPM filter"
       >
         <lucide-icon name="search" class="w-3.5 h-3.5" [strokeWidth]="1.5"></lucide-icon>
-        Search
+        <span class="hidden md:inline">Search</span>
       </button>
       @if (hasBpmFilter()) {
-        <button class="btn btn-sm btn-ghost" (click)="onBpmClear()">
+        <button
+          class="btn btn-sm btn-ghost min-h-11 min-w-11 md:min-h-0 md:min-w-0"
+          (click)="onBpmClear()"
+          aria-label="Clear BPM filter"
+        >
           <lucide-icon name="x" class="w-3.5 h-3.5" [strokeWidth]="1.5"></lucide-icon>
-          Clear
+          <span class="hidden md:inline">Clear</span>
         </button>
       }
     </div>

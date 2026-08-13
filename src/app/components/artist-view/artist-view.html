@@ -104,6 +104,7 @@
                   [visibleColumns]="['cover', 'album', 'roles']"
                   [showHeader]="true"
                   [showTrackNumber]="false"
+                  [showMobileAlbumAction]="true"
                   (songDoubleClick)="playSong($event, songs)"
                 />
               }
@@ -121,6 +122,7 @@
                     [visibleColumns]="['cover', 'album', 'roles']"
                     [showHeader]="false"
                     [showTrackNumber]="false"
+                    [showMobileAlbumAction]="true"
                     (songDoubleClick)="playSong($event, group.songs)"
                   />
                 </div>

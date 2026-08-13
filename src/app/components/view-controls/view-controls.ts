@@ -23,6 +23,9 @@ export interface BpmFilterRange {
   imports: [FormsModule, LucideAngularModule],
   templateUrl: './view-controls.html',
   styleUrl: './view-controls.css',
+  host: {
+    class: 'block max-w-full min-w-0',
+  },
 })
 export class ViewControlsComponent {
   private configService = inject(ViewConfigService);
@@ -55,7 +58,9 @@ export class ViewControlsComponent {
   protected readonly bpmMaxInput = signal<number | null>(null);
   protected readonly activeBpmFilter = signal<BpmFilterRange | null>(null);
   protected readonly hasBpmFilter = computed(() => this.activeBpmFilter() !== null);
-  protected readonly hasAnyBpmInput = computed(() => this.bpmMinInput() != null || this.bpmMaxInput() != null);
+  protected readonly hasAnyBpmInput = computed(
+    () => this.bpmMinInput() != null || this.bpmMaxInput() != null,
+  );
 
   // Internal state signal for this view instance
   protected config: Signal<ViewConfig>;

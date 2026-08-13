@@ -155,6 +155,9 @@ export class TracklistComponent {
   disableSorting = input(false);
   useRowIndexForTrackNumber = input(false);
 
+  /** Whether mobile row menus offer navigation back to each row's album. */
+  readonly showMobileAlbumAction = input.required<boolean>();
+
   readonly songClick = output<Song>();
   readonly songDoubleClick = output<Song>();
   readonly columnsChange = output<TracklistColumn[]>();
@@ -897,6 +900,18 @@ export class TracklistComponent {
     this.router.navigate(['/album', encodeURIComponent(albumID)]);
   }
 
+  /** Navigates from a mobile row menu without also triggering row playback. */
+  navigateToAlbumFromRowMenu(song: Song, event: Event): void {
+    this.closeRowMenu();
+    this.navigateToAlbum(song.album_id, event);
+  }
+
+  /** Navigates from a mobile row menu without also triggering row playback. */
+  navigateToArtistFromRowMenu(artist: Artist, event: Event): void {
+    this.closeRowMenu();
+    this.navigateToArtist(artist.name, event);
+  }
+
   navigateToLanguage(language: string, event: Event): void {
     event.stopPropagation();
     this.router.navigate(['/language', language]);
@@ -943,10 +958,13 @@ export class TracklistComponent {
     this.rowMenuSongId.set(nextSongId);
 
     if (nextSongId !== null) {
-      const button = event.currentTarget as HTMLElement;
+      const button = event.currentTarget;
+      if (!(button instanceof HTMLElement)) {
+        throw new Error('Song actions must be triggered by an HTML element.');
+      }
       const rect = button.getBoundingClientRect();
       const menuWidth = 192; // w-48
-      const menuHeight = 180; // approximate, for space check only
+      const menuHeight = this.getRowMenuHeight(song);
       const playerBarHeight = 100; // h-25 in player-bar
       const safeBottom = window.innerHeight - playerBarHeight;
       const spaceBelow = safeBottom - rect.bottom;
@@ -966,6 +984,16 @@ export class TracklistComponent {
 
   isRowMenuOpen(song: Song): boolean {
     return this.rowMenuSongId() === song.id;
+  }
+
+  private getRowMenuHeight(song: Song): number {
+    const navigationActionCount = this.breakpoint.isMobile()
+      ? (this.showMobileAlbumAction() ? 1 : 0) + song.primary_artists.length
+      : 0;
+    const actionCount = 4 + navigationActionCount;
+    const actionHeight = this.breakpoint.isMobile() ? 44 : 36;
+
+    return actionCount * actionHeight + 16;
   }
 
   // ─── Track Info modal ──────────────────────────────────────────────

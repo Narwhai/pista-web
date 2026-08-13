@@ -1014,6 +1014,32 @@
           Add to Playlist
         </button>
       </li>
+      @if (breakpoint.isMobile()) {
+        @if (showMobileAlbumAction()) {
+          <li>
+            <button
+              type="button"
+              data-mobile-row-action="go-to-album"
+              (click)="navigateToAlbumFromRowMenu(menuSong, $event)"
+            >
+              Go to Album
+            </button>
+          </li>
+        }
+        @for (artist of menuSong.primary_artists; track artist.id) {
+          <li>
+            <button
+              type="button"
+              class="truncate"
+              [title]="'Go to artist: ' + artist.name"
+              data-mobile-row-action="go-to-artist"
+              (click)="navigateToArtistFromRowMenu(artist, $event)"
+            >
+              Go to Artist: {{ artist.name }}
+            </button>
+          </li>
+        }
+      }
       <li>
         <button
           type="button"

@@ -73,6 +73,7 @@ describe('TracklistComponent', () => {
 
     const fixture = TestBed.createComponent(TracklistComponent);
     fixture.componentRef.setInput('songs', songs);
+    fixture.componentRef.setInput('showMobileAlbumAction', true);
     fixture.detectChanges();
     await fixture.whenStable();
     return { fixture, component: fixture.componentInstance };
@@ -111,6 +112,44 @@ describe('TracklistComponent', () => {
     row.click();
 
     expect(played).toEqual([songs[0]]);
+  });
+
+  it('offers album and artist navigation actions in mobile row menus', async () => {
+    const { fixture } = await createFixture(true);
+    const actionsButton = fixture.nativeElement.querySelector('button[aria-label="Song actions"]');
+
+    if (!(actionsButton instanceof HTMLButtonElement)) {
+      throw new Error('Expected a mobile song actions button.');
+    }
+
+    actionsButton.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('[data-mobile-row-action="go-to-album"]')).not.toBeNull();
+    expect(element.querySelector('[data-mobile-row-action="go-to-artist"]')?.textContent).toContain(
+      'Primary Artist',
+    );
+  });
+
+  it('hides album navigation for a mobile tracklist already in an album context', async () => {
+    const { fixture } = await createFixture(true);
+    fixture.componentRef.setInput('showMobileAlbumAction', false);
+    fixture.detectChanges();
+
+    const actionsButton = fixture.nativeElement.querySelector('button[aria-label="Song actions"]');
+    if (!(actionsButton instanceof HTMLButtonElement)) {
+      throw new Error('Expected a mobile song actions button.');
+    }
+
+    actionsButton.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('[data-mobile-row-action="go-to-album"]')).toBeNull();
+    expect(element.querySelector('[data-mobile-row-action="go-to-artist"]')).not.toBeNull();
   });
 
   it('opens the row menu from the mobile actions button without playing', async () => {

@@ -71,6 +71,7 @@
             [showHeader]="songsConfig().groupBy === 'none'"
             [showColumnMenu]="songsConfig().groupBy === 'none'"
             [useRowIndexForTrackNumber]="true"
+            [showMobileAlbumAction]="true"
             (songDoubleClick)="playSong($event, group.songs)"
             (columnsChange)="onColumnsChange($event)"
           />

@@ -8,6 +8,9 @@ import { PlaylistsService } from '../../../services/playlists';
   imports: [LucideAngularModule],
   templateUrl: './playlist-search.html',
   styleUrl: './playlist-search.css',
+  host: {
+    class: 'block w-full md:w-auto',
+  },
 })
 export class PlaylistSearchComponent {
   private playlists = inject(PlaylistsService);
