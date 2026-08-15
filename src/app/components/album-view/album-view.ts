@@ -73,18 +73,29 @@ export class AlbumViewComponent {
     return albumArtworkUrl(albumId, ARTWORK_SIZE.HEADER);
   }
 
-  playSong(song: Song) {
+  playSong(song: Song): void {
     const album = this.album();
-    if (album && album.songs) {
-      this.audio.playSong(song, album.songs);
+    if (album === null || album.songs.length === 0) {
+      return;
     }
+    void this.audio.startSource(album.songs, song, {
+      sourceKind: 'album',
+      sourceId: album.id,
+      sourceDisplay: album.name,
+    });
   }
 
-  playAlbum() {
+  playAlbum(): void {
     const album = this.album();
-    if (album && album.songs && album.songs.length > 0) {
-      this.audio.playSong(album.songs[0], album.songs);
+    const firstSong = album?.songs[0];
+    if (album === null || firstSong === undefined) {
+      return;
     }
+    void this.audio.startSource(album.songs, firstSong, {
+      sourceKind: 'album',
+      sourceId: album.id,
+      sourceDisplay: album.name,
+    });
   }
 
   formatDuration(seconds: number): string {

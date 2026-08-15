@@ -444,29 +444,36 @@ export class DataTableComponent {
     });
   }
 
-  playSong(song: Song) {
-    let playlist: Song[] = [];
+  playSong(song: Song): void {
+    let songs: Song[];
 
     if (this.config.viewMode() === 'table') {
-      if (this.config.groupBy() === 'none') {
-        playlist = this.sortedSongs();
-      } else {
-        playlist = this.tableGroups().flatMap((group) => group.songs);
-      }
+      songs = this.config.groupBy() === 'none'
+        ? this.sortedSongs()
+        : this.tableGroups().flatMap((group) => group.songs);
     } else {
-      playlist = this.artistGroups().flatMap((group) =>
+      songs = this.artistGroups().flatMap((group) =>
         group.albums.flatMap((album) => album.songs),
       );
     }
 
-    this.audio.playSong(song, playlist);
+    void this.audio.startSource(songs, song, {
+      sourceKind: 'library',
+      sourceDisplay: 'Library',
+    });
   }
 
-  playAlbum(songs: Song[]) {
-    if (songs.length === 0) return;
-    // Sort songs by track number to ensure correct order
-    const sortedSongs = [...songs].sort((a, b) => a.track_number - b.track_number);
-    this.audio.playSong(sortedSongs[0], sortedSongs);
+  playAlbum(songs: Song[]): void {
+    const sortedSongs = [...songs].sort((left, right) => left.track_number - right.track_number);
+    const firstSong = sortedSongs[0];
+    if (firstSong === undefined) {
+      return;
+    }
+    void this.audio.startSource(sortedSongs, firstSong, {
+      sourceKind: 'album',
+      sourceId: firstSong.album_id,
+      sourceDisplay: firstSong.album,
+    });
   }
 
   getAlbumArtworkUrl(albumId: number): string {

@@ -52,7 +52,10 @@ export class GroupViewComponent {
     return result.sort((a, b) => a.name.localeCompare(b.name));
   });
 
-  playSong(song: Song) {
-    this.audio.playSong(song);
+  playSong(song: Song): void {
+    void this.audio.startSource([song], song, {
+      sourceKind: 'library',
+      sourceDisplay: 'Library',
+    });
   }
 }

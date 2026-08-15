@@ -62,8 +62,11 @@ export class LanguageViewComponent {
 
   totalDuration = computed(() => this.songs().reduce((sum, s) => sum + s.duration, 0));
 
-  playSong(song: Song) {
-    this.audio.playSong(song, this.songs());
+  playSong(song: Song): void {
+    void this.audio.startSource(this.songs(), song, {
+      sourceKind: 'library',
+      sourceDisplay: this.language(),
+    });
   }
 
   formatTotalDuration(seconds: number): string {

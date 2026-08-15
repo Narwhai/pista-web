@@ -57,3 +57,11 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Listening queues
+
+Queues are listening sessions, not playlists. Playing an album, playlist, library result, or search result starts a temporary session stored on the server; it starts at the selected track and keeps the remaining source order. Save a temporary session with an explicit name to keep it permanently.
+
+- Completed and skipped tracks leave the remaining queue. Previous uses a separate history: drafts retain the full session history, while saved queues retain the last three tracks.
+- Temporary listening sessions are kept for 14 days after your last playback or queue change. Viewing one does not renew retention; saving it prevents expiry.
+- **Main** is the optional quick destination for adding tracks. **Active** is the queue currently driving Play Next and player navigation.

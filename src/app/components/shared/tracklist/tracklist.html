@@ -1014,6 +1014,7 @@
           Add to Playlist
         </button>
       </li>
+      <app-song-queue-actions [song]="menuSong" />
       @if (breakpoint.isMobile()) {
         @if (showMobileAlbumAction()) {
           <li>

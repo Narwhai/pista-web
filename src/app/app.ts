@@ -8,6 +8,7 @@ import { MobileSearchComponent } from './components/mobile-search/mobile-search'
 import { MiniPlayerComponent } from './components/mini-player/mini-player';
 import { NowPlayingComponent } from './components/now-playing/now-playing';
 import { AppearanceService } from './services/appearance';
+import { AudioService } from './services/audio';
 import { BreakpointService } from './services/breakpoint';
 import { LastfmService } from './services/lastfm';
 import { ThemeService } from './services/theme';
@@ -42,8 +43,12 @@ export class AppComponent {
   private readonly themeService = inject(ThemeService);
   private readonly appearanceService = inject(AppearanceService);
   private readonly lastfmService = inject(LastfmService);
+  private readonly audioService = inject(AudioService);
 
   constructor() {
     void this.lastfmService.loadStatus();
+    void this.audioService.restoreActiveQueue().catch((error: unknown) => {
+      console.error('Failed to restore active queue', error);
+    });
   }
 }

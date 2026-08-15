@@ -61,4 +61,8 @@ export class PlayerBarComponent {
     const input = event.target as HTMLInputElement;
     this.audio.setVolume(Number(input.value));
   }
+
+  protected openQueue(): void {
+    void this.router.navigate(['/home']);
+  }
 }

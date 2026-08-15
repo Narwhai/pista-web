@@ -5,7 +5,6 @@ import { LucideAngularModule } from 'lucide-angular';
 import { PlayHistoryService } from '../../services/play-history';
 import { AudioService } from '../../services/audio';
 import { PlayHistoryEntry } from '../../_shared/models/play-history';
-import { Song } from '../../_shared/models/song';
 import { formatArtistNames } from '../../services/artist-utils';
 
 @Component({
@@ -47,8 +46,10 @@ export class HistoryComponent implements OnInit {
   }
 
   playSong(entry: PlayHistoryEntry): void {
-    const song: Song = entry.song;
-    this.audio.playSong(song, [song]);
+    void this.audio.startSource([entry.song], entry.song, {
+      sourceKind: 'history',
+      sourceDisplay: 'Play history',
+    });
   }
 
   formatDate(dateStr: string): string {

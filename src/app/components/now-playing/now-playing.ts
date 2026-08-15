@@ -4,6 +4,7 @@ import { LucideAngularModule } from 'lucide-angular';
 
 import { AudioService } from '../../services/audio';
 import { ARTWORK_SIZE, songArtworkUrl } from '../../services/artwork-url';
+import { formatArtistNames } from '../../services/artist-utils';
 import { formatPlaybackTime, formatProgressPercent } from '../../services/time-utils';
 
 /**
@@ -25,6 +26,9 @@ export class NowPlayingComponent {
 
   /** Emitted when the sheet should close. */
   readonly closed = output();
+  protected readonly showUpcoming = signal(false);
+  protected readonly upcomingEntries = computed(() => this.audio.remainingEntries().slice(1, 6));
+  protected readonly formatArtistNames = formatArtistNames;
 
   protected readonly showFallbackIcon = signal(true);
   protected readonly artworkUrl = computed(() => {

@@ -13,6 +13,7 @@ class AudioServiceStub {
   readonly currentTime = signal(67);
   readonly duration = signal(3661);
   readonly volume = signal(0.5);
+  readonly activeQueueName = signal<string | null>(null);
 
   readonly previous = vi.fn();
   readonly togglePlay = vi.fn();

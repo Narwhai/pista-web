@@ -106,15 +106,30 @@ export class PlaylistDetailComponent {
   coverImageOffsetY = computed(() => (this.previewBoxSize - this.coverDisplayHeight()) / 2);
 
   async playPlaylist(): Promise<void> {
+    const playlist = this.playlist();
     const songs = this.songs();
-    if (songs.length === 0) return;
-    this.audio.playSong(songs[0], songs);
+    const firstSong = songs[0];
+    if (playlist === null || firstSong === undefined) {
+      return;
+    }
+    await this.audio.startSource(songs, firstSong, {
+      sourceKind: 'playlist',
+      sourceId: playlist.id,
+      sourceDisplay: playlist.name,
+    });
   }
 
-  playSong(song: Song): void {
+  async playSong(song: Song): Promise<void> {
+    const playlist = this.playlist();
     const songs = this.songs();
-    if (!song || songs.length === 0) return;
-    this.audio.playSong(song, songs);
+    if (playlist === null || songs.length === 0) {
+      return;
+    }
+    await this.audio.startSource(songs, song, {
+      sourceKind: 'playlist',
+      sourceId: playlist.id,
+      sourceDisplay: playlist.name,
+    });
   }
 
   formatDuration(seconds: number): string {

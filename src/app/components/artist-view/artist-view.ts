@@ -579,15 +579,24 @@ export class ArtistViewComponent {
     }
   }
 
-  playSong(song: Song, playlist: Song[]) {
-    this.audio.playSong(song, playlist);
+  playSong(song: Song, songs: Song[]): void {
+    void this.audio.startSource(songs, song, {
+      sourceKind: 'artist',
+      sourceDisplay: this.artist()?.name,
+    });
   }
 
-  playAlbum(songs: Song[]) {
-    if (songs.length === 0) return;
-    // Sort songs by track number to ensure correct order
-    const sortedSongs = [...songs].sort((a, b) => a.track_number - b.track_number);
-    this.audio.playSong(sortedSongs[0], sortedSongs);
+  playAlbum(songs: Song[]): void {
+    const sortedSongs = [...songs].sort((left, right) => left.track_number - right.track_number);
+    const firstSong = sortedSongs[0];
+    if (firstSong === undefined) {
+      return;
+    }
+    void this.audio.startSource(sortedSongs, firstSong, {
+      sourceKind: 'album',
+      sourceId: firstSong.album_id,
+      sourceDisplay: firstSong.album,
+    });
   }
 
   formatDuration(seconds: number): string {

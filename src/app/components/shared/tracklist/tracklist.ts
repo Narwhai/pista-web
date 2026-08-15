@@ -32,6 +32,7 @@ import { BpmService } from '../../../services/bpm';
 import { BreakpointService } from '../../../services/breakpoint';
 import { PlaylistsService } from '../../../services/playlists';
 import { SongTitleComponent } from '../song-title/song-title';
+import { SongQueueActionsComponent } from '../song-queue-actions/song-queue-actions';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -129,7 +130,7 @@ const MAX_IDEAL_WIDTH = 500;
 @Component({
   selector: 'app-tracklist',
   standalone: true,
-  imports: [SongTitleComponent, FormsModule, LucideAngularModule, DragDropModule],
+  imports: [SongTitleComponent, SongQueueActionsComponent, FormsModule, LucideAngularModule, DragDropModule],
   templateUrl: './tracklist.html',
   styleUrl: './tracklist.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

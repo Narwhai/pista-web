@@ -1,11 +1,27 @@
 import { DOCUMENT } from '@angular/common';
-import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 
+import { Queue, QueueEntry } from '../_shared/models/queue';
 import { Song } from '../_shared/models/song';
 import { formatArtistNames } from './artist-utils';
 import { ARTWORK_SIZE, songArtworkUrl } from './artwork-url';
 import { LastfmService, scrobbleThresholdSeconds } from './lastfm';
 import { PlayHistoryService } from './play-history';
+import { QueuesService } from './queues';
+
+const PREVIOUS_RESTART_THRESHOLD_SECONDS = 3;
+const RESUME_PERSIST_INTERVAL_MS = 10_000;
+
+export interface PlaybackSource {
+  sourceKind: string;
+  sourceId?: number;
+  sourceDisplay?: string;
+}
+
+interface LocalPlaybackEntry {
+  id: number;
+  song: Song;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -16,29 +32,57 @@ export class AudioService {
   private readonly audio = new Audio();
   private readonly playHistoryService = inject(PlayHistoryService);
   private readonly lastfmService = inject(LastfmService);
+  private readonly queues = inject(QueuesService);
 
   private progressAnimationFrameId: number | null = null;
+  private resumePersistTimer: ReturnType<typeof setTimeout> | null = null;
+  private pendingResumeSeconds = 0;
+  private navigationInFlight = false;
+  private localEntries: LocalPlaybackEntry[] = [];
+  private localCurrentIndex = -1;
+  private loadedQueueId: number | null = null;
 
-  /** Whether a listen has already been recorded for the currently playing song. */
+  /** Whether a listen has already been recorded for the current occurrence. */
   private listenRecordedForCurrentSong = false;
-
-  /** Whether a scrobble has already been queued for the currently playing song. */
+  /** Whether a scrobble has already been queued for the current occurrence. */
   private scrobbleRecordedForCurrentSong = false;
-
-  /** Playback start of the current song (unix seconds); sent with listen/scrobble events. */
+  /** Whether Last.fm received now-playing for this occurrence. */
+  private nowPlayingAnnouncedForCurrentSong = false;
+  /** Playback start of the current occurrence (unix seconds). */
   private currentPlayedAt = 0;
 
   readonly currentSong = signal<Song | null>(null);
-  readonly playlist = signal<Song[]>([]);
+  readonly currentEntryId = signal<number | null>(null);
   readonly isPlaying = signal(false);
   readonly currentTime = signal(0);
   readonly duration = signal(0);
   readonly volume = signal(1);
+  readonly queueError = signal<string | null>(null);
+  readonly activeQueue = this.queues.activeQueue;
+  readonly remainingEntries = computed(() => this.queues.activeQueue()?.entries ?? []);
+  readonly historyCount = computed(() => this.queues.activeQueue()?.history_count ?? 0);
+  readonly activeQueueName = computed(() => {
+    const queue = this.queues.activeQueue();
+    if (queue === null) {
+      return null;
+    }
+    if (queue.name !== null) {
+      return queue.name;
+    }
+    if (queue.source_display !== null) {
+      return queue.source_display;
+    }
+    if (queue.source_kind !== null) {
+      return `${queue.source_kind} session`;
+    }
+    return 'Temporary session';
+  });
 
   private readonly syncCurrentTime = () => {
     this.currentTime.set(this.normalizeTime(this.audio.currentTime));
     this.checkListenThreshold();
     this.checkScrobbleThreshold();
+    this.scheduleResumePersistence();
   };
 
   private readonly syncDuration = () => {
@@ -47,6 +91,12 @@ export class AudioService {
 
   private readonly handleMetadataLoaded = () => {
     this.syncDuration();
+    if (this.pendingResumeSeconds > 0) {
+      const resumeTime = this.clampTime(this.pendingResumeSeconds, this.duration());
+      this.audio.currentTime = resumeTime;
+      this.currentTime.set(resumeTime);
+      this.pendingResumeSeconds = 0;
+    }
     this.syncCurrentTime();
   };
 
@@ -61,25 +111,28 @@ export class AudioService {
     this.isPlaying.set(false);
     this.stopProgressUpdates();
     this.setMediaSessionPlaybackState('paused');
+    void this.flushResumeState();
   };
 
   private readonly handleEnded = () => {
     this.syncCurrentTime();
     this.stopProgressUpdates();
-    // For songs shorter than 30 s, the threshold is completion — record listen here.
     this.recordListenOnSongEnd();
-    this.next();
+    void this.next();
   };
 
   private readonly handleVisibilityChange = () => {
     this.syncCurrentTime();
-
     if (this.document.hidden) {
       this.stopProgressUpdates();
+      void this.flushResumeState();
       return;
     }
-
     this.startProgressUpdates();
+  };
+
+  private readonly handlePageLifecycle = () => {
+    void this.flushResumeState();
   };
 
   constructor() {
@@ -95,10 +148,14 @@ export class AudioService {
     this.audio.addEventListener('seeked', this.syncCurrentTime);
     this.audio.addEventListener('ended', this.handleEnded);
     this.document.addEventListener('visibilitychange', this.handleVisibilityChange);
+    globalThis.addEventListener('pagehide', this.handlePageLifecycle);
+    globalThis.addEventListener('beforeunload', this.handlePageLifecycle);
     this.setupMediaSession();
 
     this.destroyRef.onDestroy(() => {
+      void this.flushResumeState();
       this.stopProgressUpdates();
+      this.clearResumePersistenceTimer();
       this.audio.removeEventListener('timeupdate', this.syncCurrentTime);
       this.audio.removeEventListener('loadedmetadata', this.handleMetadataLoaded);
       this.audio.removeEventListener('durationchange', this.syncDuration);
@@ -109,64 +166,179 @@ export class AudioService {
       this.audio.removeEventListener('seeked', this.syncCurrentTime);
       this.audio.removeEventListener('ended', this.handleEnded);
       this.document.removeEventListener('visibilitychange', this.handleVisibilityChange);
+      globalThis.removeEventListener('pagehide', this.handlePageLifecycle);
+      globalThis.removeEventListener('beforeunload', this.handlePageLifecycle);
     });
   }
 
-  playSong(song: Song, playlist: Song[] = []) {
-    this.stopProgressUpdates();
-    this.currentSong.set(song);
-    this.listenRecordedForCurrentSong = false;
-    this.scrobbleRecordedForCurrentSong = false;
-    this.currentPlayedAt = Math.floor(Date.now() / 1000);
-    this.lastfmService.nowPlaying(song.id);
-
-    if (playlist.length > 0) {
-      this.playlist.set(playlist);
+  /**
+   * Legacy standalone playback entry point. New source views should call
+   * startSource so their order becomes a persisted draft queue.
+   */
+  playSong(song: Song, songs: Song[] = []): void {
+    const sourceSongs = songs.length > 0 ? songs : [song];
+    const selectedIndex = sourceSongs.indexOf(song);
+    if (selectedIndex === -1) {
+      throw new Error('The selected song is not part of the supplied playback source.');
     }
-
-    this.currentTime.set(0);
-    this.duration.set(this.normalizeTime(song.duration));
-    this.audio.src = `http://localhost:8080/api/stream/${song.id}`;
-    this.audio.load();
-    this.updateMediaSessionMetadata(song);
-    void this.play();
+    this.localEntries = sourceSongs.map((entrySong, index) => ({
+      id: -(index + 1),
+      song: entrySong,
+    }));
+    this.localCurrentIndex = selectedIndex;
+    this.currentEntryId.set(null);
+    this.loadedQueueId = null;
+    this.loadSong(song, 0, true);
   }
 
-  next() {
-    const current = this.currentSong();
-    const list = this.playlist();
-    if (!current || list.length === 0) return;
+  /** Creates an active persisted draft from a selected ordered source occurrence. */
+  async startSource(songs: Song[], selectedSong: Song, source: PlaybackSource): Promise<void> {
+    if (songs.length === 0) {
+      throw new Error('A playback source must contain at least one song.');
+    }
+    if (!source.sourceKind.trim()) {
+      throw new Error('A playback source kind is required.');
+    }
+    const startIndex = songs.indexOf(selectedSong);
+    if (startIndex === -1) {
+      throw new Error('The selected song is not part of the supplied playback source.');
+    }
 
-    const index = list.findIndex((song) => song.id === current.id);
-    if (index !== -1 && index < list.length - 1) {
-      this.playSong(list[index + 1], list);
-    } else {
-      // End of playlist
-      this.isPlaying.set(false);
+    await this.flushResumeState();
+    const queue = await this.queues.createDraftQueue({
+      source_kind: source.sourceKind,
+      source_id: source.sourceId,
+      source_display: source.sourceDisplay,
+      song_ids: songs.map((song) => song.id),
+      start_index: startIndex,
+    });
+    this.localEntries = [];
+    this.localCurrentIndex = -1;
+    this.loadPersistedQueue(queue, true);
+  }
+
+  /** Restores the server-selected queue paused; restoring never autoplays. */
+  async restoreActiveQueue(): Promise<void> {
+    const queue = await this.queues.loadActiveQueue(true);
+    if (queue === null) {
+      return;
+    }
+    this.loadPersistedQueue(queue, false);
+  }
+
+  /** Switches queues after flushing the old queue state and leaves the new one paused. */
+  async switchQueue(queueId: number, revision: number): Promise<void> {
+    await this.flushResumeState();
+    const queue = await this.queues.activateQueue(queueId, revision);
+    this.localEntries = [];
+    this.localCurrentIndex = -1;
+    this.loadPersistedQueue(queue, false);
+  }
+
+  /** Applies a queue mutation that may have changed the current head. */
+  applyActiveQueueMutation(queue: Queue, continuePlayback: boolean): void {
+    const currentEntryId = this.currentEntryId();
+    const newHeadEntryId = queue.entries[0]?.entry_id ?? null;
+    if (queue.id !== this.queues.activeQueue()?.id) {
+      return;
+    }
+    if (newHeadEntryId !== currentEntryId) {
+      this.loadPersistedQueue(queue, continuePlayback);
     }
   }
 
-  previous() {
-    // If playing for more than 3 seconds, restart
-    if (this.currentTime() > 3) {
+  async saveActiveDraft(name: string): Promise<Queue> {
+    const queue = this.queues.activeQueue();
+    if (queue === null || queue.kind !== 'draft') {
+      throw new Error('There is no active temporary session to save.');
+    }
+    return this.queues.saveDraftQueue(queue.id, name, queue.content_revision);
+  }
+
+  clearDiscardedQueue(queueId: number): void {
+    if (this.loadedQueueId !== queueId) {
+      return;
+    }
+    this.loadedQueueId = null;
+    this.localEntries = [];
+    this.localCurrentIndex = -1;
+    this.clearCurrentPlayback();
+  }
+
+  async next(): Promise<void> {
+    if (this.navigationInFlight) {
+      return;
+    }
+    this.navigationInFlight = true;
+    try {
+      const queue = this.queues.activeQueue();
+      const currentEntryId = this.currentEntryId();
+      if (queue !== null && currentEntryId !== null) {
+        const currentHead = queue.entries[0];
+        if (currentHead === undefined || currentHead.entry_id !== currentEntryId) {
+          await this.restoreActiveQueue();
+          return;
+        }
+        await this.flushResumeState();
+        const updatedQueue = await this.queues.advanceQueue(
+          queue.id,
+          currentEntryId,
+          queue.content_revision,
+        );
+        this.loadPersistedQueue(updatedQueue, updatedQueue.entries.length > 0);
+        return;
+      }
+      this.nextLocalEntry();
+    } catch (error: unknown) {
+      this.queueError.set(this.messageForError(error));
+      await this.tryRestoreAfterQueueFailure();
+    } finally {
+      this.navigationInFlight = false;
+    }
+  }
+
+  async previous(): Promise<void> {
+    if (this.currentTime() > PREVIOUS_RESTART_THRESHOLD_SECONDS) {
       this.seek(0);
       return;
     }
-
-    const current = this.currentSong();
-    const list = this.playlist();
-    if (!current || list.length === 0) return;
-
-    const index = list.findIndex((song) => song.id === current.id);
-    if (index > 0) {
-      this.playSong(list[index - 1], list);
-    } else {
-      // Start of playlist, just restart
-      this.seek(0);
+    if (this.navigationInFlight) {
+      return;
+    }
+    this.navigationInFlight = true;
+    try {
+      const queue = this.queues.activeQueue();
+      const currentEntryId = this.currentEntryId();
+      if (queue !== null && currentEntryId !== null) {
+        const wasPlaying = this.isPlaying();
+        const result = await this.queues.previousQueue(
+          queue.id,
+          queue.content_revision,
+          currentEntryId,
+        );
+        if (result.restored) {
+          this.loadPersistedQueue(result.queue, wasPlaying);
+        } else {
+          this.seek(0);
+        }
+        return;
+      }
+      this.previousLocalEntry();
+    } catch (error: unknown) {
+      this.queueError.set(this.messageForError(error));
+      await this.tryRestoreAfterQueueFailure();
+    } finally {
+      this.navigationInFlight = false;
     }
   }
 
   async play(): Promise<void> {
+    const song = this.currentSong();
+    if (song !== null && !this.nowPlayingAnnouncedForCurrentSong) {
+      this.currentPlayedAt = Math.floor(Date.now() / 1000);
+      this.nowPlayingAnnouncedForCurrentSong = true;
+      this.lastfmService.nowPlaying(song.id);
+    }
     this.isPlaying.set(true);
 
     try {
@@ -178,44 +350,177 @@ export class AudioService {
     }
   }
 
-  pause() {
+  pause(): void {
     this.audio.pause();
     this.isPlaying.set(false);
     this.stopProgressUpdates();
     this.syncCurrentTime();
+    void this.flushResumeState();
   }
 
-  togglePlay() {
+  togglePlay(): void {
     if (this.isPlaying()) {
       this.pause();
       return;
     }
-
     void this.play();
   }
 
-  seek(time: number) {
+  seek(time: number): void {
     const nextTime = this.clampTime(time, this.duration());
     this.audio.currentTime = nextTime;
     this.currentTime.set(nextTime);
+    void this.flushResumeState();
 
     if (this.isPlaying()) {
       this.startProgressUpdates();
     }
   }
 
-  setVolume(vol: number) {
-    const nextVolume = this.clampVolume(vol);
+  setVolume(volume: number): void {
+    const nextVolume = this.clampVolume(volume);
     this.audio.volume = nextVolume;
     this.volume.set(nextVolume);
   }
 
+  private loadPersistedQueue(queue: Queue, autoplay: boolean): void {
+    this.loadedQueueId = queue.id;
+    const head = queue.entries[0];
+    if (head === undefined) {
+      this.clearCurrentPlayback();
+      return;
+    }
+    this.currentEntryId.set(head.entry_id);
+    this.loadQueueEntry(head, queue.resume_position_ms, autoplay);
+  }
+
+  private loadQueueEntry(entry: QueueEntry, resumePositionMS: number, autoplay: boolean): void {
+    this.loadSong(entry.song, resumePositionMS / 1000, autoplay);
+  }
+
+  private loadSong(song: Song, resumeSeconds: number, autoplay: boolean): void {
+    this.stopProgressUpdates();
+    this.clearResumePersistenceTimer();
+    this.currentSong.set(song);
+    this.listenRecordedForCurrentSong = false;
+    this.scrobbleRecordedForCurrentSong = false;
+    this.nowPlayingAnnouncedForCurrentSong = false;
+    this.currentPlayedAt = 0;
+    this.pendingResumeSeconds = this.normalizeTime(resumeSeconds);
+    this.currentTime.set(this.pendingResumeSeconds);
+    this.duration.set(this.normalizeTime(song.duration));
+    this.audio.src = `http://localhost:8080/api/stream/${song.id}`;
+    this.audio.load();
+    this.updateMediaSessionMetadata(song);
+    if (autoplay) {
+      void this.play();
+    } else {
+      this.isPlaying.set(false);
+      this.setMediaSessionPlaybackState('paused');
+    }
+  }
+
+  private clearCurrentPlayback(): void {
+    this.stopProgressUpdates();
+    this.clearResumePersistenceTimer();
+    this.currentEntryId.set(null);
+    this.currentSong.set(null);
+    this.audio.pause();
+    this.pendingResumeSeconds = 0;
+    this.currentTime.set(0);
+    this.duration.set(0);
+    this.isPlaying.set(false);
+    this.setMediaSessionPlaybackState('none');
+  }
+
+  private nextLocalEntry(): void {
+    if (this.localCurrentIndex < 0 || this.localCurrentIndex >= this.localEntries.length - 1) {
+      this.isPlaying.set(false);
+      this.stopProgressUpdates();
+      return;
+    }
+    this.localCurrentIndex += 1;
+    const entry = this.localEntries[this.localCurrentIndex];
+    if (entry === undefined) {
+      throw new Error('The local playback entry is unavailable.');
+    }
+    this.loadSong(entry.song, 0, true);
+  }
+
+  private previousLocalEntry(): void {
+    if (this.localCurrentIndex <= 0) {
+      this.seek(0);
+      return;
+    }
+    this.localCurrentIndex -= 1;
+    const entry = this.localEntries[this.localCurrentIndex];
+    if (entry === undefined) {
+      throw new Error('The local playback entry is unavailable.');
+    }
+    this.loadSong(entry.song, 0, this.isPlaying());
+  }
+
+  private scheduleResumePersistence(): void {
+    if (this.resumePersistTimer !== null) {
+      return;
+    }
+    if (!this.hasPersistedQueueHead()) {
+      return;
+    }
+    this.resumePersistTimer = setTimeout(() => {
+      this.resumePersistTimer = null;
+      void this.flushResumeState();
+    }, RESUME_PERSIST_INTERVAL_MS);
+  }
+
+  private async flushResumeState(): Promise<void> {
+    this.clearResumePersistenceTimer();
+    const queue = this.queues.activeQueue();
+    const entryId = this.currentEntryId();
+    const head = queue?.entries[0];
+    if (queue === null || entryId === null || head === undefined || head.entry_id !== entryId) {
+      return;
+    }
+    const resumePositionMS = Math.round(this.normalizeTime(this.audio.currentTime) * 1000);
+    try {
+      await this.queues.persistPlaybackState(
+        queue.id,
+        entryId,
+        queue.content_revision,
+        resumePositionMS,
+      );
+    } catch (error: unknown) {
+      this.queueError.set(this.messageForError(error));
+    }
+  }
+
+  private clearResumePersistenceTimer(): void {
+    if (this.resumePersistTimer === null) {
+      return;
+    }
+    clearTimeout(this.resumePersistTimer);
+    this.resumePersistTimer = null;
+  }
+
+  private hasPersistedQueueHead(): boolean {
+    const queue = this.queues.activeQueue();
+    const entryId = this.currentEntryId();
+    return queue !== null && entryId !== null && queue.entries[0]?.entry_id === entryId;
+  }
+
+  private async tryRestoreAfterQueueFailure(): Promise<void> {
+    try {
+      const queue = await this.queues.loadActiveQueue(true);
+      if (queue !== null) {
+        this.loadPersistedQueue(queue, false);
+      }
+    } catch {
+      // The visible queue error already describes the failed command.
+    }
+  }
+
   // ─── Media Session ─────────────────────────────────────────────
 
-  /**
-   * Wires OS-level media controls (lock screen, notification shade, media
-   * keys) to playback. No-op in browsers without the Media Session API.
-   */
   private setupMediaSession(): void {
     if (!('mediaSession' in navigator)) {
       return;
@@ -224,8 +529,12 @@ export class AudioService {
       void this.play();
     });
     this.setMediaSessionHandler('pause', () => this.pause());
-    this.setMediaSessionHandler('previoustrack', () => this.previous());
-    this.setMediaSessionHandler('nexttrack', () => this.next());
+    this.setMediaSessionHandler('previoustrack', () => {
+      void this.previous();
+    });
+    this.setMediaSessionHandler('nexttrack', () => {
+      void this.next();
+    });
     this.setMediaSessionHandler('seekto', (details) => {
       if (details.seekTime !== undefined) {
         this.seek(details.seekTime);
@@ -240,7 +549,7 @@ export class AudioService {
     try {
       navigator.mediaSession.setActionHandler(action, handler);
     } catch {
-      // Some browsers don't support every action — skip unsupported ones.
+      // Some browsers do not support every Media Session action.
     }
   }
 
@@ -274,59 +583,47 @@ export class AudioService {
     navigator.mediaSession.playbackState = state;
   }
 
-  /**
-   * Records a listen for the current song if it is shorter than 30 seconds
-   * (threshold = full completion) and has not been recorded yet.
-   * Called from handleEnded, before next() so currentSong is still the finished song.
-   */
   private recordListenOnSongEnd(): void {
-    if (this.listenRecordedForCurrentSong) return;
-    const song = this.currentSong();
-    if (!song) return;
-
-    if (song.duration < 30) {
-      this.listenRecordedForCurrentSong = true;
-      void this.playHistoryService.recordPlay(song.id, this.currentPlayedAt);
+    if (this.listenRecordedForCurrentSong) {
+      return;
     }
+    const song = this.currentSong();
+    if (song === null || song.duration >= 30) {
+      return;
+    }
+    this.listenRecordedForCurrentSong = true;
+    void this.playHistoryService.recordPlay(song.id, this.currentPlayedAt);
   }
 
-  /**
-   * Queues a Last.fm scrobble when playback reaches the Last.fm threshold:
-   * tracks longer than 30 s, played for half their duration or 4 minutes,
-   * whichever comes first. Independent of the 30 s play-history threshold.
-   */
   private checkScrobbleThreshold(): void {
-    if (this.scrobbleRecordedForCurrentSong) return;
+    if (this.scrobbleRecordedForCurrentSong) {
+      return;
+    }
     const song = this.currentSong();
-    if (!song) return;
-
+    if (song === null) {
+      return;
+    }
     const threshold = scrobbleThresholdSeconds(song.duration);
-    if (threshold === null) return;
-
-    if (this.audio.currentTime >= threshold) {
-      this.scrobbleRecordedForCurrentSong = true;
-      this.lastfmService.scrobble(song.id, this.currentPlayedAt);
+    if (threshold === null || this.audio.currentTime < threshold) {
+      return;
     }
+    this.scrobbleRecordedForCurrentSong = true;
+    this.lastfmService.scrobble(song.id, this.currentPlayedAt);
   }
 
-  /**
-   * Records a listen for the current song when playback reaches the 30-second
-   * threshold (only for songs ≥ 30 seconds long).
-   * Called on every timeupdate / animation-frame via syncCurrentTime — fast-path
-   * via the listenRecordedForCurrentSong guard.
-   */
   private checkListenThreshold(): void {
-    if (this.listenRecordedForCurrentSong) return;
-    const song = this.currentSong();
-    if (!song) return;
-
-    if (song.duration >= 30 && this.audio.currentTime >= 30) {
-      this.listenRecordedForCurrentSong = true;
-      void this.playHistoryService.recordPlay(song.id, this.currentPlayedAt);
+    if (this.listenRecordedForCurrentSong) {
+      return;
     }
+    const song = this.currentSong();
+    if (song === null || song.duration < 30 || this.audio.currentTime < 30) {
+      return;
+    }
+    this.listenRecordedForCurrentSong = true;
+    void this.playHistoryService.recordPlay(song.id, this.currentPlayedAt);
   }
 
-  private startProgressUpdates() {
+  private startProgressUpdates(): void {
     if (
       this.progressAnimationFrameId !== null ||
       this.audio.paused ||
@@ -339,20 +636,17 @@ export class AudioService {
     const updateProgress = () => {
       this.progressAnimationFrameId = null;
       this.syncCurrentTime();
-
       if (!this.audio.paused && !this.audio.ended && !this.document.hidden) {
         this.progressAnimationFrameId = this.requestAnimationFrame(updateProgress);
       }
     };
-
     this.progressAnimationFrameId = this.requestAnimationFrame(updateProgress);
   }
 
-  private stopProgressUpdates() {
+  private stopProgressUpdates(): void {
     if (this.progressAnimationFrameId === null) {
       return;
     }
-
     this.cancelAnimationFrame(this.progressAnimationFrameId);
     this.progressAnimationFrameId = null;
   }
@@ -361,16 +655,14 @@ export class AudioService {
     if (typeof globalThis.requestAnimationFrame === 'function') {
       return globalThis.requestAnimationFrame(callback);
     }
-
     return globalThis.setTimeout(() => callback(this.now()), 16);
   }
 
-  private cancelAnimationFrame(id: number) {
+  private cancelAnimationFrame(id: number): void {
     if (typeof globalThis.cancelAnimationFrame === 'function') {
       globalThis.cancelAnimationFrame(id);
       return;
     }
-
     clearTimeout(id);
   }
 
@@ -378,17 +670,14 @@ export class AudioService {
     if (typeof globalThis.performance?.now === 'function') {
       return globalThis.performance.now();
     }
-
     return Date.now();
   }
 
   private clampTime(time: number, maxDuration: number): number {
     const normalizedTime = this.normalizeTime(time);
-
     if (maxDuration <= 0) {
       return normalizedTime;
     }
-
     return Math.min(normalizedTime, maxDuration);
   }
 
@@ -400,7 +689,13 @@ export class AudioService {
     if (!Number.isFinite(value) || value < 0) {
       return 0;
     }
-
     return value;
+  }
+
+  private messageForError(error: unknown): string {
+    if (error instanceof Error) {
+      return error.message;
+    }
+    return 'Queue playback could not be updated.';
   }
 }

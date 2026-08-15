@@ -51,16 +51,26 @@ export class LibraryAlbumsComponent {
 
   formatArtistNames = formatArtistNames;
 
-  playSong(song: Song, playlist: Song[]): void {
-    this.audio.playSong(song, playlist);
+  playSong(song: Song, songs: Song[]): void {
+    void this.audio.startSource(songs, song, {
+      sourceKind: 'album',
+      sourceId: song.album_id,
+      sourceDisplay: song.album,
+    });
   }
 
   playAlbum(songs: Song[]): void {
-    if (!songs || songs.length === 0) return;
-    const sortedSongs = [...songs].sort((a, b) => a.track_number - b.track_number);
-    this.audio.playSong(sortedSongs[0], sortedSongs);
+    const sortedSongs = [...songs].sort((left, right) => left.track_number - right.track_number);
+    const firstSong = sortedSongs[0];
+    if (firstSong === undefined) {
+      return;
+    }
+    void this.audio.startSource(sortedSongs, firstSong, {
+      sourceKind: 'album',
+      sourceId: firstSong.album_id,
+      sourceDisplay: firstSong.album,
+    });
   }
-
   private buildAlbums(songs: Song[]): Album[] {
     if (!songs || songs.length === 0) return [];
 

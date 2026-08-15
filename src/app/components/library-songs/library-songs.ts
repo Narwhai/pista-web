@@ -118,8 +118,11 @@ export class LibrarySongsComponent {
 
   songGroups = computed(() => this.groupAndSortSongs(this.filteredSongs(), this.songsConfig()));
 
-  playSong(song: Song, playlist: Song[]): void {
-    this.audio.playSong(song, playlist);
+  playSong(song: Song, songs: Song[]): void {
+    void this.audio.startSource(songs, song, {
+      sourceKind: 'library',
+      sourceDisplay: 'Library',
+    });
   }
 
   onColumnsChange(columns: TracklistColumn[]): void {

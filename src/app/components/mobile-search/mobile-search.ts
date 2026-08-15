@@ -91,7 +91,10 @@ export class MobileSearchComponent {
   }
 
   protected onSongPlay(song: Song): void {
-    this.audio.playSong(song, this.results());
+    void this.audio.startSource(this.results(), song, {
+      sourceKind: 'search',
+      sourceDisplay: 'Search results',
+    });
     this.closed.emit();
   }
 }

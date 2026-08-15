@@ -7,12 +7,13 @@ import { AudioService } from '../../services/audio';
 import { TracklistComponent } from '../shared/tracklist/tracklist';
 import { AlbumCardComponent } from '../shared/album-card/album-card';
 import { Song } from '../../_shared/models/song';
+import { QueueSessionsComponent } from '../queue-sessions/queue-sessions';
 import { Album } from '../../_shared/models/album';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, LucideAngularModule, TracklistComponent, AlbumCardComponent],
+  imports: [RouterLink, LucideAngularModule, TracklistComponent, AlbumCardComponent, QueueSessionsComponent],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -39,8 +40,11 @@ export class HomeComponent implements OnInit {
   }
 
   playSong(song: Song): void {
-    // Play the selected song; set the recent songs list as the queue
-    const queue = this.recentSongs();
-    this.audio.playSong(song, queue.length > 0 ? queue : [song]);
+    const songs = this.recentSongs();
+    const sourceSongs = songs.length > 0 ? songs : [song];
+    void this.audio.startSource(sourceSongs, song, {
+      sourceKind: 'history',
+      sourceDisplay: 'Recently played',
+    });
   }
 }
