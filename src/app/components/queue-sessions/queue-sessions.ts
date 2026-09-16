@@ -6,6 +6,8 @@ import { AudioService } from '../../services/audio';
 import { QueuesService } from '../../services/queues';
 import { QueueEntryListComponent } from '../shared/queue-entry-list/queue-entry-list';
 
+const TEMPORARY_SESSION_PREVIEW_LIMIT = 3;
+
 type QueueNameDialogMode = 'create' | 'rename' | 'save' | null;
 
 @Component({
@@ -24,7 +26,18 @@ export class QueueSessionsComponent implements OnInit {
   protected readonly hasQueues = computed(
     () => this.savedQueues().length > 0 || this.draftQueues().length > 0,
   );
+  protected readonly showAllTemporarySessions = signal(false);
+  protected readonly visibleDraftQueues = computed(() => {
+    const drafts = this.draftQueues();
+    return this.showAllTemporarySessions()
+      ? drafts
+      : drafts.slice(0, TEMPORARY_SESSION_PREVIEW_LIMIT);
+  });
+  protected readonly hiddenDraftQueueCount = computed(
+    () => this.draftQueues().length - this.visibleDraftQueues().length,
+  );
   protected readonly showFullQueue = signal(false);
+  protected readonly viewedQueue = signal<Queue | null>(null);
   protected readonly dialogMode = signal<QueueNameDialogMode>(null);
   protected readonly dialogQueue = signal<Queue | QueueSummary | null>(null);
   protected readonly nameDraft = signal('');
@@ -112,6 +125,22 @@ export class QueueSessionsComponent implements OnInit {
     } catch (error: unknown) {
       this.formError.set(this.errorMessage(error));
     }
+  }
+
+  protected async viewQueue(queue: QueueSummary): Promise<void> {
+    try {
+      this.viewedQueue.set(await this.queues.getQueue(queue.id));
+    } catch (error: unknown) {
+      this.formError.set(this.errorMessage(error));
+    }
+  }
+
+  protected closeQueueView(): void {
+    this.viewedQueue.set(null);
+  }
+
+  protected showRemainingTemporarySessions(): void {
+    this.showAllTemporarySessions.set(true);
   }
 
   protected async setMain(queue: Queue | QueueSummary): Promise<void> {

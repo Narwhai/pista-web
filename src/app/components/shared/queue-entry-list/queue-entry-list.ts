@@ -1,5 +1,5 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 
 import { Queue, QueueEntry } from '../../../_shared/models/queue';
@@ -16,15 +16,19 @@ import { QueuesService } from '../../../services/queues';
 export class QueueEntryListComponent {
   readonly queue = input.required<Queue>();
   readonly showAll = input(false);
+  readonly readOnly = input(false);
 
   private readonly queues = inject(QueuesService);
   private readonly audio = inject(AudioService);
 
   protected readonly head = computed(() => this.queue().entries[0] ?? null);
   protected readonly allUpcoming = computed(() => this.queue().entries.slice(1));
+  private readonly expandedQueueId = signal<number | null>(null);
   protected readonly visibleUpcoming = computed(() => {
     const entries = this.allUpcoming();
-    return this.showAll() ? entries : entries.slice(0, 5);
+    return this.showAll() || this.expandedQueueId() === this.queue().id
+      ? entries
+      : entries.slice(0, 5);
   });
   protected readonly hiddenUpcomingCount = computed(
     () => this.allUpcoming().length - this.visibleUpcoming().length,
@@ -42,6 +46,10 @@ export class QueueEntryListComponent {
     if (wasCurrent) {
       this.audio.applyActiveQueueMutation(updated, wasPlaying);
     }
+  }
+
+  protected showRemainingTracks(): void {
+    this.expandedQueueId.set(this.queue().id);
   }
 
   protected async reorder(event: CdkDragDrop<QueueEntry[]>): Promise<void> {

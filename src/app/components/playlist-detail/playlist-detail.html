@@ -13,10 +13,6 @@
         <h1 class="text-3xl font-semibold mt-2">{{ playlist()?.name }}</h1>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button class="btn btn-primary btn-sm" (click)="playPlaylist()">
-          <lucide-icon name="play" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
-          Play
-        </button>
         <button class="btn btn-outline btn-sm" (click)="toggleQuickAdd()">
           {{ quickAddMode() ? 'Exit Quick Add' : 'Quick Add' }}
         </button>
@@ -57,6 +53,7 @@
           [disableSorting]="true"
           [useRowIndexForTrackNumber]="true"
           (dragDrop)="drop($event)"
+          (playAlbum)="playPlaylist()"
           (songDoubleClick)="playSong($event)"
         ></app-album-tracklist>
       </div>

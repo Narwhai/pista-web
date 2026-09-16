@@ -103,18 +103,25 @@
             @for (queue of savedQueues(); track queue.id) {
               <article class="rounded-box border border-base-300 p-3">
                 <div class="flex items-center justify-between gap-3">
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                      <p class="truncate font-medium">{{ queueLabel(queue) }}</p>
-                      @if (queue.is_main) {
-                        <span class="badge badge-outline badge-xs">Main</span>
-                      }
-                    </div>
-                    <p class="text-xs text-base-content/60">
-                      {{ queue.item_count }} remaining · {{ formatDuration(queue.duration) }} ·
-                      {{ queue.history_count }} previous
-                    </p>
-                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-ghost h-auto min-h-0 min-w-0 flex-1 justify-start whitespace-normal p-0 text-left hover:bg-transparent"
+                    [attr.aria-label]="'View ' + queueLabel(queue)"
+                    (click)="viewQueue(queue)"
+                  >
+                    <span class="min-w-0">
+                      <span class="flex items-center gap-2">
+                        <span class="truncate font-medium">{{ queueLabel(queue) }}</span>
+                        @if (queue.is_main) {
+                          <span class="badge badge-outline badge-xs">Main</span>
+                        }
+                      </span>
+                      <span class="mt-1 block text-xs text-base-content/60">
+                        {{ queue.item_count }} remaining · {{ formatDuration(queue.duration) }} ·
+                        {{ queue.history_count }} previous
+                      </span>
+                    </span>
+                  </button>
                   <div class="flex shrink-0 gap-1">
                     @if (!queue.is_active) {
                       <button
@@ -162,16 +169,23 @@
             Temporary sessions
           </h3>
           <div class="space-y-2">
-            @for (queue of draftQueues(); track queue.id) {
+            @for (queue of visibleDraftQueues(); track queue.id) {
               <article class="rounded-box border border-base-300 p-3">
                 <div class="flex items-center justify-between gap-3">
-                  <div class="min-w-0">
-                    <p class="truncate font-medium">{{ queueLabel(queue) }}</p>
-                    <p class="text-xs text-base-content/60">
-                      {{ sourceLabel(queue) }} · {{ queue.item_count }} remaining ·
-                      {{ formatDuration(queue.duration) }}
-                    </p>
-                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-ghost h-auto min-h-0 min-w-0 flex-1 justify-start whitespace-normal p-0 text-left hover:bg-transparent"
+                    [attr.aria-label]="'View ' + queueLabel(queue)"
+                    (click)="viewQueue(queue)"
+                  >
+                    <span class="min-w-0">
+                      <span class="block truncate font-medium">{{ queueLabel(queue) }}</span>
+                      <span class="mt-1 block text-xs text-base-content/60">
+                        {{ sourceLabel(queue) }} · {{ queue.item_count }} remaining ·
+                        {{ formatDuration(queue.duration) }}
+                      </span>
+                    </span>
+                  </button>
                   <div class="flex shrink-0 gap-1">
                     @if (!queue.is_active) {
                       <button
@@ -198,6 +212,15 @@
               >
                 Album, playlist, library, and search starts create temporary sessions here.
               </p>
+            }
+            @if (hiddenDraftQueueCount() > 0) {
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs mt-1 self-start"
+                (click)="showRemainingTemporarySessions()"
+              >
+                Show more ({{ hiddenDraftQueueCount() }})
+              </button>
             }
           </div>
         </div>
@@ -291,6 +314,48 @@
       class="modal-backdrop"
       aria-label="Close queue manager"
       (click)="showFullQueue.set(false)"
+    ></button>
+  </div>
+}
+
+@if (viewedQueue(); as queue) {
+  <div
+    class="modal modal-open modal-bottom sm:modal-middle"
+    role="dialog"
+    aria-modal="true"
+    aria-label="View queue"
+  >
+    <div class="modal-box max-w-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <h3 class="truncate text-lg font-bold">{{ queueLabel(queue) }}</h3>
+          <p class="mt-1 text-sm text-base-content/65">
+            {{ sourceLabel(queue) }} · {{ queue.item_count }} remaining ·
+            {{ formatDuration(queue.duration) }}
+          </p>
+        </div>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm btn-square"
+          aria-label="Close queue preview"
+          (click)="closeQueueView()"
+        >
+          <lucide-icon name="x" class="h-5 w-5" [strokeWidth]="2"></lucide-icon>
+        </button>
+      </div>
+      <div class="mt-4 max-h-[65vh] overflow-y-auto pr-1">
+        <app-queue-entry-list
+          [queue]="queue"
+          [showAll]="true"
+          [readOnly]="true"
+        ></app-queue-entry-list>
+      </div>
+    </div>
+    <button
+      type="button"
+      class="modal-backdrop"
+      aria-label="Close queue preview"
+      (click)="closeQueueView()"
     ></button>
   </div>
 }
