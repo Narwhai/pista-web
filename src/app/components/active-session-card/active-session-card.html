@@ -1,0 +1,86 @@
+<section class="card border border-base-300 bg-base-100 shadow-sm">
+  <div class="card-body gap-5 p-4 md:p-5">
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <lucide-icon
+          name="list-music"
+          class="h-5 w-5 text-primary"
+          [strokeWidth]="1.8"
+        ></lucide-icon>
+        <h2 class="card-title text-xl">{{ headerLabel() }}</h2>
+      </div>
+      @if (activeQueue(); as queue) {
+        <span class="text-sm text-base-content/65">
+          {{ queue.item_count }} remaining · {{ formatDuration(queue.duration) }}
+        </span>
+      }
+    </div>
+
+    @if (queues.error(); as loadError) {
+      <div class="alert alert-warning text-sm">
+        <span>{{ loadError }}</span>
+      </div>
+    }
+    @if (audio.queueError(); as playbackError) {
+      <div class="alert alert-error text-sm">
+        <span>{{ playbackError }}</span>
+      </div>
+    }
+
+    @if (activeQueue(); as queue) {
+      @if (head(); as current) {
+        <div class="grid gap-5 lg:grid-cols-3">
+          <div class="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left">
+            <div
+              class="relative w-full max-w-64 overflow-hidden rounded-box border border-base-300 bg-base-300 shadow-sm"
+            >
+              <img
+                [src]="artworkUrl()"
+                (load)="onArtworkLoad()"
+                (error)="onArtworkError()"
+                alt="Album art"
+                class="aspect-square w-full object-cover"
+                [class.hidden]="showArtworkFallback()"
+              />
+              @if (showArtworkFallback()) {
+                <div class="flex aspect-square w-full items-center justify-center">
+                  <lucide-icon
+                    name="music"
+                    class="h-12 w-12 text-base-content/50"
+                    [strokeWidth]="1.2"
+                  ></lucide-icon>
+                </div>
+              }
+            </div>
+            <h3 class="mt-3 w-full truncate text-lg font-semibold" [title]="current.song.title">
+              {{ current.song.title }}
+            </h3>
+            <p class="mt-0.5 w-full truncate text-sm text-base-content/70">
+              {{ formatArtistNames(current.song.primary_artists) }}
+            </p>
+            <p class="mt-0.5 w-full truncate text-sm text-base-content/55">
+              {{ current.song.album }} · {{ formatDuration(current.song.duration) }}
+            </p>
+          </div>
+          <div class="min-w-0 lg:col-span-2">
+            <app-queue-entry-list [queue]="queue" [showAll]="true" [showHead]="false" />
+          </div>
+        </div>
+      } @else {
+        <div
+          class="rounded-box border border-dashed border-base-300 p-4 text-sm text-base-content/65"
+        >
+          This listening session is finished. Play an album, playlist, or ordered result to start a
+          new one.
+        </div>
+      }
+    } @else {
+      <div
+        class="rounded-box border border-dashed border-base-300 p-4 text-sm text-base-content/65"
+      >
+        No listening session yet. Play an album, playlist, or ordered result to start one — your
+        place is remembered while you listen.
+      </div>
+    }
+  </div>
+</section>

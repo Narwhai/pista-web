@@ -8,6 +8,7 @@ import { ARTWORK_SIZE, songArtworkUrl } from './artwork-url';
 import { LastfmService, scrobbleThresholdSeconds } from './lastfm';
 import { PlayHistoryService } from './play-history';
 import { QueuesService } from './queues';
+import { FeatureFlagsService } from './feature-flags';
 
 const PREVIOUS_RESTART_THRESHOLD_SECONDS = 3;
 const RESUME_PERSIST_INTERVAL_MS = 10_000;
@@ -33,6 +34,7 @@ export class AudioService {
   private readonly playHistoryService = inject(PlayHistoryService);
   private readonly lastfmService = inject(LastfmService);
   private readonly queues = inject(QueuesService);
+  private readonly flags = inject(FeatureFlagsService);
 
   private progressAnimationFrameId: number | null = null;
   private resumePersistTimer: ReturnType<typeof setTimeout> | null = null;
@@ -204,7 +206,7 @@ export class AudioService {
       throw new Error('The selected song is not part of the supplied playback source.');
     }
 
-    await this.flushResumeState();
+    await this.prepareSourceQueue();
     const queue = await this.queues.createDraftQueue({
       source_kind: source.sourceKind,
       source_id: source.sourceId,
@@ -215,6 +217,34 @@ export class AudioService {
     this.localEntries = [];
     this.localCurrentIndex = -1;
     this.loadPersistedQueue(queue, true);
+  }
+
+  /**
+   * Prepares the active queue for a new source session. In single-session
+   * mode the previous active draft is replaced; in multi-queue mode it stays
+   * resumable, so only its resume position is persisted.
+   */
+  private async prepareSourceQueue(): Promise<void> {
+    if (this.flags.multiQueues()) {
+      await this.flushResumeState();
+      return;
+    }
+    const previous = this.queues.activeQueue();
+    if (previous !== null && previous.kind === 'draft') {
+      // The replaced draft is discarded, so persisting its resume position
+      // first would be a wasted request.
+      try {
+        await this.queues.discardQueue(previous.id, previous.content_revision);
+      } catch (error: unknown) {
+        // Replacement is best-effort: a stale or expired draft must not block
+        // the new session. The replaced draft is invisible in single-session
+        // mode and the backend expires it on its own, so the failure is only
+        // logged rather than surfaced in the UI.
+        console.warn('Failed to discard the replaced listening session', error);
+      }
+      return;
+    }
+    await this.flushResumeState();
   }
 
   /** Restores the server-selected queue paused; restoring never autoplays. */
@@ -384,6 +414,9 @@ export class AudioService {
   }
 
   private loadPersistedQueue(queue: Queue, autoplay: boolean): void {
+    // A successfully loaded queue supersedes stale playback errors, which
+    // must not outlive the navigation attempt that caused them.
+    this.queueError.set(null);
     this.loadedQueueId = queue.id;
     const head = queue.entries[0];
     if (head === undefined) {

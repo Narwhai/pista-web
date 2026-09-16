@@ -1,5 +1,9 @@
 <div class="flex flex-col gap-6 p-4 md:p-6 min-h-full">
-  <app-queue-sessions />
+  @if (flags.multiQueues()) {
+    <app-queue-sessions />
+  } @else {
+    <app-active-session-card />
+  }
   <!-- Header -->
   <div class="flex items-center justify-between">
     <h2 class="text-xl font-semibold">Recently Played</h2>

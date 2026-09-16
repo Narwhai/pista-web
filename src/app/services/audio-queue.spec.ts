@@ -6,6 +6,7 @@ import { Song } from '../_shared/models/song';
 import { LastfmService } from './lastfm';
 import { PlayHistoryService } from './play-history';
 import { QueuesService } from './queues';
+import { FeatureFlagsService } from './feature-flags';
 import { AudioService } from './audio';
 
 class QueueAudioElement extends EventTarget {
@@ -92,6 +93,7 @@ describe('AudioService persisted queues', () => {
     }),
     activateQueue: vi.fn(async () => advancedQueue),
     saveDraftQueue: vi.fn(async () => advancedQueue),
+    discardQueue: vi.fn(async () => undefined),
   };
   const lastfmService = {
     nowPlaying: vi.fn(),
@@ -113,6 +115,7 @@ describe('AudioService persisted queues', () => {
     queueService.createDraftQueue.mockClear();
     queueService.activateQueue.mockClear();
     queueService.saveDraftQueue.mockClear();
+    queueService.discardQueue.mockClear();
     queueService.advanceQueue.mockImplementation(async () => {
       activeQueue.set(advancedQueue);
       return advancedQueue;
@@ -136,6 +139,7 @@ describe('AudioService persisted queues', () => {
         { provide: PlayHistoryService, useValue: playHistoryService },
       ],
     });
+    TestBed.inject(FeatureFlagsService).multiQueues.set(true);
     service = TestBed.inject(AudioService);
   });
 
@@ -191,5 +195,85 @@ describe('AudioService persisted queues', () => {
 
     expect(service.currentEntryId()).toBe(201);
     expect(audio.play).toHaveBeenCalled();
+    expect(queueService.discardQueue).not.toHaveBeenCalled();
+  });
+
+  describe('single-session mode (multi-queue flag disabled)', () => {
+    beforeEach(() => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: QueuesService, useValue: queueService },
+          { provide: LastfmService, useValue: lastfmService },
+          { provide: PlayHistoryService, useValue: playHistoryService },
+        ],
+      });
+      // The fresh FeatureFlagsService keeps multiQueues disabled by default.
+      queueService.discardQueue.mockClear();
+      queueService.createDraftQueue.mockClear();
+      queueService.persistPlaybackState.mockClear();
+      activeQueue.set(initialQueue);
+      service = TestBed.inject(AudioService);
+    });
+
+    it('replaces the previous active draft when a new source starts', async () => {
+      queueService.createDraftQueue.mockImplementation(async () => {
+        activeQueue.set(advancedQueue);
+        return advancedQueue;
+      });
+
+      await service.startSource([duplicateSong], duplicateSong, {
+        sourceKind: 'album',
+        sourceId: 4,
+        sourceDisplay: 'Session album',
+      });
+
+      expect(queueService.discardQueue).toHaveBeenCalledWith(10, 1);
+      expect(queueService.persistPlaybackState).not.toHaveBeenCalled();
+      expect(queueService.createDraftQueue).toHaveBeenCalledTimes(1);
+      expect(service.currentEntryId()).toBe(102);
+      expect(audio.play).toHaveBeenCalled();
+    });
+
+    it('still starts the new source when discarding the previous draft fails', async () => {
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      queueService.discardQueue.mockRejectedValueOnce(new Error('stale revision'));
+      queueService.createDraftQueue.mockImplementation(async () => {
+        activeQueue.set(advancedQueue);
+        return advancedQueue;
+      });
+
+      await service.startSource([duplicateSong], duplicateSong, {
+        sourceKind: 'album',
+        sourceId: 4,
+        sourceDisplay: 'Session album',
+      });
+
+      expect(queueService.createDraftQueue).toHaveBeenCalledTimes(1);
+      expect(service.currentEntryId()).toBe(102);
+      expect(service.queueError()).toBeNull();
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      warnSpy.mockRestore();
+    });
+
+    it('never discards an active saved queue, only persists its resume position', async () => {
+      const savedQueue: Queue = { ...initialQueue, kind: 'saved', name: 'Gym', is_main: true };
+      activeQueue.set(savedQueue);
+      await service.restoreActiveQueue();
+      queueService.createDraftQueue.mockImplementation(async () => {
+        activeQueue.set(advancedQueue);
+        return advancedQueue;
+      });
+
+      await service.startSource([duplicateSong], duplicateSong, {
+        sourceKind: 'album',
+        sourceId: 4,
+        sourceDisplay: 'Session album',
+      });
+
+      expect(queueService.discardQueue).not.toHaveBeenCalled();
+      expect(queueService.persistPlaybackState).toHaveBeenCalledWith(10, 101, 1, 0);
+      expect(service.currentEntryId()).toBe(102);
+    });
   });
 });

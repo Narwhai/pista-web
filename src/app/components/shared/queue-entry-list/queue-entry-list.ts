@@ -3,6 +3,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 
 import { Queue, QueueEntry } from '../../../_shared/models/queue';
+import { ARTWORK_SIZE, songArtworkUrl } from '../../../services/artwork-url';
 import { formatArtistNames } from '../../../services/artist-utils';
 import { AudioService } from '../../../services/audio';
 import { QueuesService } from '../../../services/queues';
@@ -17,6 +18,8 @@ export class QueueEntryListComponent {
   readonly queue = input.required<Queue>();
   readonly showAll = input(false);
   readonly readOnly = input(false);
+  /** Whether to render the current-track section; the host may show it separately. */
+  readonly showHead = input(true);
 
   private readonly queues = inject(QueuesService);
   private readonly audio = inject(AudioService);
@@ -33,7 +36,17 @@ export class QueueEntryListComponent {
   protected readonly hiddenUpcomingCount = computed(
     () => this.allUpcoming().length - this.visibleUpcoming().length,
   );
+  /** Entry IDs whose artwork failed to load and fall back to an icon. */
+  protected readonly artworkFailed = signal<ReadonlySet<number>>(new Set());
   protected readonly formatArtistNames = formatArtistNames;
+
+  protected entryArtworkUrl(entry: QueueEntry): string {
+    return songArtworkUrl(entry.song.id, ARTWORK_SIZE.THUMB);
+  }
+
+  protected onArtworkError(entryId: number): void {
+    this.artworkFailed.update((failed) => new Set(failed).add(entryId));
+  }
 
   protected async removeEntry(entry: QueueEntry): Promise<void> {
     const wasCurrent = entry.entry_id === this.audio.currentEntryId();

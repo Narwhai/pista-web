@@ -9,6 +9,7 @@ import {
   QueuePreviousResult,
   QueueSummary,
 } from '../_shared/models/queue';
+import { FeatureFlagsService } from './feature-flags';
 
 interface QueueUpdateRequest {
   revision: number;
@@ -41,6 +42,7 @@ function isQueueErrorPayload(value: unknown): value is QueueErrorPayload {
 })
 export class QueuesService {
   private readonly http = inject(HttpClient);
+  private readonly flags = inject(FeatureFlagsService);
   private readonly apiUrl = 'http://localhost:8080/api';
   private queuesRequest: Promise<QueueSummary[]> | null = null;
   private activeQueueRequest: Promise<Queue | null> | null = null;
@@ -63,6 +65,7 @@ export class QueuesService {
   }
 
   async loadQueues(force = false): Promise<QueueSummary[]> {
+    this.assertMultiQueuesEnabled();
     if (!force && this.loaded()) {
       return this.allQueues();
     }
@@ -125,7 +128,9 @@ export class QueuesService {
         if (error instanceof HttpErrorResponse && error.status === 410) {
           this.activeQueue.set(null);
           this.error.set(
-            'Your temporary listening session expired. Choose a queue or start a new session.',
+            this.flags.multiQueues()
+              ? 'Your temporary listening session expired. Choose a queue or start a new session.'
+              : 'Your temporary listening session expired. Play an album, playlist, or ordered result to start a new one.',
           );
           return null;
         }
@@ -141,12 +146,14 @@ export class QueuesService {
   }
 
   async getQueue(queueId: number): Promise<Queue> {
+    this.assertMultiQueuesEnabled();
     const queue = await firstValueFrom(this.http.get<Queue>(`${this.apiUrl}/queues/${queueId}`));
     this.applyQueue(queue);
     return queue;
   }
 
   async createSavedQueue(name: string): Promise<Queue> {
+    this.assertMultiQueuesEnabled();
     return this.mutate(async () => {
       const queue = await firstValueFrom(this.http.post<Queue>(`${this.apiUrl}/queues`, { name }));
       this.applyQueue(queue);
@@ -165,6 +172,7 @@ export class QueuesService {
   }
 
   async activateQueue(queueId: number, revision: number): Promise<Queue> {
+    this.assertMultiQueuesEnabled();
     return this.mutate(async () => {
       const queue = await firstValueFrom(
         this.http.post<Queue>(`${this.apiUrl}/queues/${queueId}/activate`, { revision }),
@@ -180,6 +188,7 @@ export class QueuesService {
     name?: string,
     isMain?: boolean,
   ): Promise<Queue> {
+    this.assertMultiQueuesEnabled();
     if (name === undefined && isMain === undefined) {
       throw new Error('A queue update requires a name or Main designation.');
     }
@@ -200,6 +209,7 @@ export class QueuesService {
   }
 
   async saveDraftQueue(queueId: number, name: string, revision: number): Promise<Queue> {
+    this.assertMultiQueuesEnabled();
     return this.mutate(async () => {
       const queue = await firstValueFrom(
         this.http.post<Queue>(`${this.apiUrl}/queues/${queueId}/save`, { name, revision }),
@@ -330,9 +340,21 @@ export class QueuesService {
     }
   }
 
+  private assertMultiQueuesEnabled(): void {
+    if (!this.flags.multiQueues()) {
+      throw new Error(
+        'Multi-queue support is disabled; saved queues and queue switching are unavailable.',
+      );
+    }
+  }
+
   private applyQueue(queue: Queue): void {
     this.upsertSummary(this.toSummary(queue));
     if (queue.is_active) {
+      // A successfully applied active queue supersedes stale load errors such
+      // as the expired-session notice, which must not outlive the session it
+      // describes.
+      this.error.set(null);
       this.activeQueue.set(queue);
       return;
     }

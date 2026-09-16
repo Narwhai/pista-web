@@ -1,19 +1,33 @@
 <li>
-  <button type="button" (click)="playNext()">Play Next in Active Queue</button>
+  <button type="button" (click)="playNext()">
+    {{ multiQueues() ? 'Play Next in Active Queue' : 'Play Next' }}
+  </button>
 </li>
 <li>
-  <button type="button" (click)="addToActive()">Add to Active Queue</button>
+  <button type="button" (click)="addToActive()">
+    {{ multiQueues() ? 'Add to Active Queue' : 'Add to Queue' }}
+  </button>
 </li>
-<li>
-  <button type="button" (click)="addToMain()">Add to Main Queue</button>
-</li>
-<li>
-  <button type="button" (click)="openDestination()">Add to Another Queue</button>
-</li>
-@if (activeQueue()?.kind === 'draft') {
+@if (multiQueues()) {
+  <li>
+    <button type="button" (click)="addToMain()">Add to Main Queue</button>
+  </li>
+  <li>
+    <button type="button" (click)="openDestination()">Add to Another Queue</button>
+  </li>
+}
+@if (multiQueues() && activeQueue()?.kind === 'draft') {
   <li>
     <button type="button" (click)="openSaveDraft()">Save Active Draft</button>
   </li>
+}
+
+@if (actionMessage(); as message) {
+  @if (!destinationOpen() && !saveDraftOpen()) {
+    <li class="px-2 py-1.5">
+      <span class="block text-xs leading-snug text-base-content/60">{{ message }}</span>
+    </li>
+  }
 }
 
 @if (destinationOpen()) {

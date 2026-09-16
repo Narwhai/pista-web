@@ -4,6 +4,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { Queue, QueueSummary } from '../../../_shared/models/queue';
 import { Song } from '../../../_shared/models/song';
 import { AudioService } from '../../../services/audio';
+import { FeatureFlagsService } from '../../../services/feature-flags';
 import { QueuesService } from '../../../services/queues';
 
 @Component({
@@ -17,6 +18,7 @@ export class SongQueueActionsComponent {
 
   private readonly queues = inject(QueuesService);
   private readonly audio = inject(AudioService);
+  private readonly flags = inject(FeatureFlagsService);
 
   protected readonly destinationOpen = signal(false);
   protected readonly saveDraftOpen = signal(false);
@@ -26,14 +28,27 @@ export class SongQueueActionsComponent {
   protected readonly savedQueues = this.queues.savedQueues;
   protected readonly draftQueues = this.queues.draftQueues;
   protected readonly activeQueue = this.queues.activeQueue;
+  protected readonly multiQueues = this.flags.multiQueues;
 
   protected async playNext(): Promise<void> {
     const queue = this.activeQueue();
     if (queue === null) {
+      if (!this.multiQueues()) {
+        this.actionMessage.set(
+          'Play an album or playlist first; Play Next needs an active listening session.',
+        );
+        return;
+      }
       this.openDestination('Choose or create a queue before using Play Next.');
       return;
     }
     if (queue.entries.length === 0) {
+      if (!this.multiQueues()) {
+        this.actionMessage.set(
+          'The active listening session is empty. Use Add to Queue instead of Play Next.',
+        );
+        return;
+      }
       this.openDestination(
         'This active queue is empty. Use an explicit Add to Queue destination instead of Play Next.',
       );
@@ -50,6 +65,10 @@ export class SongQueueActionsComponent {
   protected async addToActive(): Promise<void> {
     const queue = this.activeQueue();
     if (queue === null) {
+      if (!this.multiQueues()) {
+        this.actionMessage.set('Play an album or playlist first to start a listening session.');
+        return;
+      }
       this.openDestination('Choose or create a destination queue.');
       return;
     }
