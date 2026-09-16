@@ -9,6 +9,7 @@ import { LastfmService, scrobbleThresholdSeconds } from './lastfm';
 import { PlayHistoryService } from './play-history';
 import { QueuesService } from './queues';
 import { FeatureFlagsService } from './feature-flags';
+import { knownDuration } from './time-utils';
 
 const PREVIOUS_RESTART_THRESHOLD_SECONDS = 3;
 const RESUME_PERSIST_INTERVAL_MS = 10_000;
@@ -38,7 +39,8 @@ export class AudioService {
 
   private progressAnimationFrameId: number | null = null;
   private resumePersistTimer: ReturnType<typeof setTimeout> | null = null;
-  private pendingResumeSeconds = 0;
+  private pendingResumeSeconds: number | null = null;
+  private metadataLoaded = false;
   private navigationInFlight = false;
   private localEntries: LocalPlaybackEntry[] = [];
   private localCurrentIndex = -1;
@@ -57,7 +59,7 @@ export class AudioService {
   readonly currentEntryId = signal<number | null>(null);
   readonly isPlaying = signal(false);
   readonly currentTime = signal(0);
-  readonly duration = signal(0);
+  readonly duration = signal<number | null>(null);
   readonly volume = signal(1);
   readonly queueError = signal<string | null>(null);
   readonly activeQueue = this.queues.activeQueue;
@@ -81,6 +83,11 @@ export class AudioService {
   });
 
   private readonly syncCurrentTime = () => {
+    // Loading/seeking must not replace a saved resume position with the element's
+    // initial zero, or record listens before that position has been applied.
+    if (this.pendingResumeSeconds !== null) {
+      return;
+    }
     this.currentTime.set(this.normalizeTime(this.audio.currentTime));
     this.checkListenThreshold();
     this.checkScrobbleThreshold();
@@ -88,19 +95,33 @@ export class AudioService {
   };
 
   private readonly syncDuration = () => {
-    this.duration.set(this.normalizeTime(this.audio.duration));
+    this.duration.set(
+      knownDuration(this.audio.duration) ?? knownDuration(this.currentSong()?.duration),
+    );
+    this.applyPendingResume();
   };
 
   private readonly handleMetadataLoaded = () => {
+    this.metadataLoaded = true;
     this.syncDuration();
-    if (this.pendingResumeSeconds > 0) {
-      const resumeTime = this.clampTime(this.pendingResumeSeconds, this.duration());
-      this.audio.currentTime = resumeTime;
-      this.currentTime.set(resumeTime);
-      this.pendingResumeSeconds = 0;
-    }
     this.syncCurrentTime();
   };
+
+  private applyPendingResume(): void {
+    if (!this.metadataLoaded || this.pendingResumeSeconds === null) {
+      return;
+    }
+    const resumeTime = this.clampTime(this.pendingResumeSeconds, this.duration());
+    try {
+      this.audio.currentTime = resumeTime;
+    } catch {
+      // Some media cannot seek yet. Retain the saved position and retry when
+      // duration metadata changes rather than persisting a destructive zero.
+      return;
+    }
+    this.currentTime.set(resumeTime);
+    this.pendingResumeSeconds = null;
+  }
 
   private readonly handlePlay = () => {
     this.isPlaying.set(true);
@@ -364,8 +385,14 @@ export class AudioService {
 
   async play(): Promise<void> {
     const song = this.currentSong();
-    if (song !== null && !this.nowPlayingAnnouncedForCurrentSong) {
+    if (song !== null && this.currentPlayedAt === 0) {
       this.currentPlayedAt = Math.floor(Date.now() / 1000);
+    }
+    if (
+      song !== null &&
+      knownDuration(song.duration) !== null &&
+      !this.nowPlayingAnnouncedForCurrentSong
+    ) {
       this.nowPlayingAnnouncedForCurrentSong = true;
       this.lastfmService.nowPlaying(song.id);
     }
@@ -397,8 +424,21 @@ export class AudioService {
   }
 
   seek(time: number): void {
+    if (!Number.isFinite(time)) {
+      return;
+    }
     const nextTime = this.clampTime(time, this.duration());
-    this.audio.currentTime = nextTime;
+    if (this.currentSong() !== null && !this.metadataLoaded) {
+      this.pendingResumeSeconds = nextTime;
+    } else {
+      try {
+        this.audio.currentTime = nextTime;
+      } catch {
+        // A rejected seek must leave the current playback/resume position intact.
+        return;
+      }
+      this.pendingResumeSeconds = null;
+    }
     this.currentTime.set(nextTime);
     void this.flushResumeState();
 
@@ -439,9 +479,11 @@ export class AudioService {
     this.scrobbleRecordedForCurrentSong = false;
     this.nowPlayingAnnouncedForCurrentSong = false;
     this.currentPlayedAt = 0;
-    this.pendingResumeSeconds = this.normalizeTime(resumeSeconds);
-    this.currentTime.set(this.pendingResumeSeconds);
-    this.duration.set(this.normalizeTime(song.duration));
+    this.metadataLoaded = false;
+    const resumeTime = this.normalizeTime(resumeSeconds);
+    this.pendingResumeSeconds = resumeTime > 0 ? resumeTime : null;
+    this.currentTime.set(resumeTime);
+    this.duration.set(knownDuration(song.duration));
     this.audio.src = `http://localhost:8080/api/stream/${song.id}`;
     this.audio.load();
     this.updateMediaSessionMetadata(song);
@@ -459,9 +501,10 @@ export class AudioService {
     this.currentEntryId.set(null);
     this.currentSong.set(null);
     this.audio.pause();
-    this.pendingResumeSeconds = 0;
+    this.pendingResumeSeconds = null;
+    this.metadataLoaded = false;
     this.currentTime.set(0);
-    this.duration.set(0);
+    this.duration.set(null);
     this.isPlaying.set(false);
     this.setMediaSessionPlaybackState('none');
   }
@@ -514,7 +557,9 @@ export class AudioService {
     if (queue === null || entryId === null || head === undefined || head.entry_id !== entryId) {
       return;
     }
-    const resumePositionMS = Math.round(this.normalizeTime(this.audio.currentTime) * 1000);
+    const resumePositionMS = Math.round(
+      (this.pendingResumeSeconds ?? this.normalizeTime(this.audio.currentTime)) * 1000,
+    );
     try {
       await this.queues.persistPlaybackState(
         queue.id,
@@ -621,7 +666,11 @@ export class AudioService {
       return;
     }
     const song = this.currentSong();
-    if (song === null || song.duration >= 30) {
+    if (song === null || this.currentTime() <= 0) {
+      return;
+    }
+    const duration = knownDuration(song.duration);
+    if (duration !== null && duration >= 30) {
       return;
     }
     this.listenRecordedForCurrentSong = true;
@@ -649,7 +698,11 @@ export class AudioService {
       return;
     }
     const song = this.currentSong();
-    if (song === null || song.duration < 30 || this.audio.currentTime < 30) {
+    if (song === null || this.audio.currentTime < 30) {
+      return;
+    }
+    const duration = knownDuration(song.duration);
+    if (duration !== null && duration < 30) {
       return;
     }
     this.listenRecordedForCurrentSong = true;
@@ -706,9 +759,9 @@ export class AudioService {
     return Date.now();
   }
 
-  private clampTime(time: number, maxDuration: number): number {
+  private clampTime(time: number, maxDuration: number | null): number {
     const normalizedTime = this.normalizeTime(time);
-    if (maxDuration <= 0) {
+    if (maxDuration === null) {
       return normalizedTime;
     }
     return Math.min(normalizedTime, maxDuration);

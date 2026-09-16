@@ -45,7 +45,11 @@
             [title]="'Open ' + queueName"
             (click)="openQueue()"
           >
-            <lucide-icon name="list-music" class="h-3.5 w-3.5 shrink-0" [strokeWidth]="1.8"></lucide-icon>
+            <lucide-icon
+              name="list-music"
+              class="h-3.5 w-3.5 shrink-0"
+              [strokeWidth]="1.8"
+            ></lucide-icon>
             <span class="truncate">{{ queueName }} · Up Next</span>
           </button>
         }
@@ -73,7 +77,8 @@
           type="range"
           class="range range-sm range-primary player-progress-range flex-1 mb-1"
           [min]="0"
-          [max]="audio.duration()"
+          [attr.max]="audio.duration()"
+          [disabled]="audio.duration() === null"
           step="any"
           [value]="audio.currentTime()"
           [style.--player-range-progress]="progressPercent()"

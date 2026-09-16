@@ -54,7 +54,9 @@
         </div>
       </div>
       @if (audio.activeQueueName(); as queueName) {
-        <div class="mt-4 w-full max-w-sm rounded-box border border-base-300 bg-base-200/60 p-3 text-left">
+        <div
+          class="mt-4 w-full max-w-sm rounded-box border border-base-300 bg-base-200/60 p-3 text-left"
+        >
           <button
             type="button"
             class="flex w-full items-center justify-between gap-3 text-sm"
@@ -62,10 +64,16 @@
             (click)="showUpcoming.set(!showUpcoming())"
           >
             <span class="flex min-w-0 items-center gap-2">
-              <lucide-icon name="list-music" class="h-4 w-4 shrink-0 text-primary" [strokeWidth]="1.8"></lucide-icon>
+              <lucide-icon
+                name="list-music"
+                class="h-4 w-4 shrink-0 text-primary"
+                [strokeWidth]="1.8"
+              ></lucide-icon>
               <span class="truncate font-medium">{{ queueName }}</span>
             </span>
-            <span class="text-xs text-base-content/60">{{ audio.remainingEntries().length }} remaining</span>
+            <span class="text-xs text-base-content/60"
+              >{{ audio.remainingEntries().length }} remaining</span
+            >
           </button>
           @if (showUpcoming()) {
             <div class="mt-3 space-y-2 border-t border-base-300 pt-3">
@@ -74,7 +82,9 @@
                   <span class="w-4 text-xs text-base-content/45">{{ index + 1 }}</span>
                   <div class="min-w-0 flex-1">
                     <p class="truncate text-sm">{{ entry.song.title }}</p>
-                    <p class="truncate text-xs text-base-content/60">{{ formatArtistNames(entry.song.primary_artists) }}</p>
+                    <p class="truncate text-xs text-base-content/60">
+                      {{ formatArtistNames(entry.song.primary_artists) }}
+                    </p>
                   </div>
                 </div>
               } @empty {
@@ -92,7 +102,8 @@
           type="range"
           class="range range-sm range-primary player-progress-range flex-1"
           [min]="0"
-          [max]="audio.duration()"
+          [attr.max]="audio.duration()"
+          [disabled]="audio.duration() === null"
           step="any"
           [value]="audio.currentTime()"
           [style.--player-range-progress]="progressPercent()"

@@ -6,6 +6,7 @@ import { LucideAngularModule } from 'lucide-angular';
 
 import { Song } from '../../_shared/models/song';
 import { AudioService } from '../../services/audio';
+import { formatTotalDuration, sumSongDurations } from '../../services/time-utils';
 import { TracklistComponent } from '../shared/tracklist/tracklist';
 
 @Component({
@@ -60,7 +61,7 @@ export class LanguageViewComponent {
     }
   }
 
-  totalDuration = computed(() => this.songs().reduce((sum, s) => sum + s.duration, 0));
+  totalDuration = computed(() => sumSongDurations(this.songs()));
 
   playSong(song: Song): void {
     void this.audio.startSource(this.songs(), song, {
@@ -69,15 +70,7 @@ export class LanguageViewComponent {
     });
   }
 
-  formatTotalDuration(seconds: number): string {
-    const hours = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
-
-    if (hours > 0) {
-      return `${hours} hr ${mins} min`;
-    }
-    return `${mins} min`;
-  }
+  readonly formatTotalDuration = formatTotalDuration;
 
   goBack() {
     this.router.navigate(['/']);

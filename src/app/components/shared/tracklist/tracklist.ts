@@ -1,3 +1,4 @@
+import { formatSongDuration, knownDuration } from '../../../services/time-utils';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -130,7 +131,13 @@ const MAX_IDEAL_WIDTH = 500;
 @Component({
   selector: 'app-tracklist',
   standalone: true,
-  imports: [SongTitleComponent, SongQueueActionsComponent, FormsModule, LucideAngularModule, DragDropModule],
+  imports: [
+    SongTitleComponent,
+    SongQueueActionsComponent,
+    FormsModule,
+    LucideAngularModule,
+    DragDropModule,
+  ],
   templateUrl: './tracklist.html',
   styleUrl: './tracklist.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -616,7 +623,10 @@ export class TracklistComponent {
         size: FIXED_COLUMN_SIZES['duration'],
         enableSorting: !this.disableSorting(),
         enableResizing: true,
-        accessorFn: (row) => row.duration,
+        accessorFn: (row) => knownDuration(row.duration) ?? undefined,
+        sortingFn: 'basic',
+        sortUndefined: 'last',
+        sortDescFirst: false,
       });
     }
 
@@ -863,11 +873,7 @@ export class TracklistComponent {
     return this.failedArtwork().has(albumId);
   }
 
-  formatDuration(seconds: number): string {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  }
+  readonly formatDuration = formatSongDuration;
 
   formatBpm(bpm: number | undefined): string {
     if (bpm == null) {

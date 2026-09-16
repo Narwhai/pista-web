@@ -25,7 +25,7 @@ export interface Song {
   year: number;
   genre: string;
   track_number: number;
-  duration: number;
+  duration: number | null;
   created_at: string;
 }
 

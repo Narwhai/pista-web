@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import type { Song } from '../_shared/models/song';
@@ -60,15 +62,31 @@ describe('AudioService', () => {
     );
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
 
-    TestBed.configureTestingModule({});
+    const historyMock = {
+      recordPlay: vi.fn<PlayHistoryService['recordPlay']>().mockResolvedValue(undefined),
+    } satisfies Pick<PlayHistoryService, 'recordPlay'>;
+    const lastfmMock = {
+      nowPlaying: vi.fn<LastfmService['nowPlaying']>(),
+      scrobble: vi.fn<LastfmService['scrobble']>(),
+    } satisfies Pick<LastfmService, 'nowPlaying' | 'scrobble'>;
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: PlayHistoryService, useValue: historyMock },
+        { provide: LastfmService, useValue: lastfmMock },
+      ],
+    });
     service = TestBed.inject(AudioService);
     lastfmService = TestBed.inject(LastfmService);
     playHistoryService = TestBed.inject(PlayHistoryService);
   });
 
   afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
     TestBed.resetTestingModule();
     vi.unstubAllGlobals();
+    vi.useRealTimers();
   });
 
   it('should be created', () => {
@@ -179,6 +197,36 @@ describe('AudioService', () => {
     scheduledAnimationFrame?.(16);
 
     expect(scrobble).toHaveBeenCalledOnce();
+  });
+
+  it('keeps catalog duration unknown while using native metadata for seeking, not scrobbling', async () => {
+    service.playSong(createSong({ duration: null }));
+    await service.play();
+    expect(service.duration()).toBeNull();
+
+    mockAudio.duration = 180;
+    mockAudio.dispatchEvent(new Event('loadedmetadata'));
+    expect(service.duration()).toBe(180);
+    service.seek(90);
+    expect(service.currentTime()).toBe(90);
+    expect(mockAudio.currentTime).toBe(90);
+
+    mockAudio.dispatchEvent(new Event('timeupdate'));
+    expect(lastfmService.scrobble).not.toHaveBeenCalled();
+    expect(lastfmService.nowPlaying).not.toHaveBeenCalled();
+    expect(playHistoryService.recordPlay).toHaveBeenCalledOnce();
+  });
+
+  it('does not clamp an unknown-duration seek to zero or persist an invalid seek', () => {
+    service.playSong(createSong({ duration: null }));
+    mockAudio.duration = NaN;
+    mockAudio.dispatchEvent(new Event('loadedmetadata'));
+    service.seek(75);
+    expect(mockAudio.currentTime).toBe(75);
+    expect(service.duration()).toBeNull();
+    service.seek(NaN);
+    expect(mockAudio.currentTime).toBe(75);
+    expect(service.currentTime()).toBe(75);
   });
 
   it('should never scrobble tracks of 30 seconds or less', () => {

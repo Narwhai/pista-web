@@ -4,6 +4,7 @@ import { LucideAngularModule } from 'lucide-angular';
 
 import { PlayHistoryService } from '../../services/play-history';
 import { AudioService } from '../../services/audio';
+import { formatSongDuration } from '../../services/time-utils';
 import { PlayHistoryEntry } from '../../_shared/models/play-history';
 import { formatArtistNames } from '../../services/artist-utils';
 
@@ -79,11 +80,7 @@ export class HistoryComponent implements OnInit {
     return this.formatDate(dateStr);
   }
 
-  formatDuration(seconds: number): string {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  }
+  readonly formatDuration = formatSongDuration;
 
   isCurrentSong(entry: PlayHistoryEntry): boolean {
     const current = this.audio.currentSong();

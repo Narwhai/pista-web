@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { knownDuration } from './time-utils';
 
 export interface LastfmStatus {
   configured: boolean;
@@ -18,10 +19,14 @@ export const MIN_SCROBBLE_DURATION_SECONDS = 30;
 /**
  * The point in playback at which a track may be scrobbled, per Last.fm rules:
  * half the duration or 4 minutes, whichever comes first.
- * Returns null for tracks Last.fm rejects entirely (≤ 30 s).
+ * Returns null for unknown catalog durations and tracks Last.fm rejects (≤ 30 s).
  */
-export function scrobbleThresholdSeconds(duration: number): number | null {
-  if (duration <= MIN_SCROBBLE_DURATION_SECONDS) {
+export function scrobbleThresholdSeconds(duration: number | null): number | null {
+  if (
+    duration === null ||
+    knownDuration(duration) === null ||
+    duration <= MIN_SCROBBLE_DURATION_SECONDS
+  ) {
     return null;
   }
   return Math.min(duration / 2, 240);

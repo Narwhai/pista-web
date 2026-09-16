@@ -5,6 +5,7 @@ import { QueueEntry } from '../../_shared/models/queue';
 import { formatArtistNames } from '../../services/artist-utils';
 import { ARTWORK_SIZE, songArtworkUrl } from '../../services/artwork-url';
 import { AudioService } from '../../services/audio';
+import { formatTotalDuration } from '../../services/time-utils';
 import { QueuesService } from '../../services/queues';
 import { QueueEntryListComponent } from '../shared/queue-entry-list/queue-entry-list';
 
@@ -53,14 +54,7 @@ export class ActiveSessionCardComponent implements OnInit {
     this.showArtworkFallback.set(true);
   }
 
-  protected formatDuration(seconds: number): string {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    if (hours > 0) {
-      return `${hours} hr ${minutes} min`;
-    }
-    return `${minutes} min`;
-  }
+  protected readonly formatDuration = formatTotalDuration;
 
   private loadActiveSession(): void {
     // The service records load errors (including expired sessions) on its own

@@ -8,6 +8,13 @@ import { Artist } from '../../_shared/models/artist';
 import { Song, CreditEntry } from '../../_shared/models/song';
 import { Album } from '../../_shared/models/album';
 import { AudioService } from '../../services/audio';
+import {
+  compareDurations,
+  durationGroup,
+  formatSongDuration,
+  knownDuration,
+  sumSongDurations,
+} from '../../services/time-utils';
 import { ViewConfigService, ViewConfig } from '../../services/view-config';
 import { formatArtistNames } from '../../services/artist-utils';
 import { AlbumCardComponent } from '../shared/album-card/album-card';
@@ -111,8 +118,11 @@ export class ArtistViewComponent {
           comparison = (a.year || 0) - (b.year || 0);
           break;
         case 'duration':
-          comparison = (a.duration || 0) - (b.duration || 0);
-          break;
+          return compareDurations(
+            knownDuration(a.duration),
+            knownDuration(b.duration),
+            sortDirection,
+          );
         default:
           // Default to album + track number
           comparison = (a.album || '').localeCompare(b.album || '');
@@ -221,10 +231,11 @@ export class ArtistViewComponent {
             comparison = a.songs.length - b.songs.length;
             break;
           case 'duration':
-            const durA = a.songs.reduce((sum, s) => sum + (s.duration || 0), 0);
-            const durB = b.songs.reduce((sum, s) => sum + (s.duration || 0), 0);
-            comparison = durA - durB;
-            break;
+            return compareDurations(
+              sumSongDurations(a.songs),
+              sumSongDurations(b.songs),
+              sortDirection,
+            );
           default:
             comparison = a.year - b.year;
         }
@@ -278,7 +289,7 @@ export class ArtistViewComponent {
       case 'track_count':
         return albums.sort((a, b) => multiplier * ((a.track_count || 0) - (b.track_count || 0)));
       case 'duration':
-        return albums.sort((a, b) => multiplier * ((a.duration || 0) - (b.duration || 0)));
+        return albums.sort((a, b) => compareDurations(a.duration, b.duration, sortDirection));
       default:
         return albums.sort((a, b) => {
           const artistA = formatArtistNames(a.artists || []);
@@ -339,8 +350,9 @@ export class ArtistViewComponent {
           year: albumGroup.year,
           artists: albumGroup.artists,
           track_count: albumGroup.songs.length,
+          duration: sumSongDurations(albumGroup.songs),
           songs: albumGroup.songs,
-        } as Album,
+        } satisfies Album,
         roles: albumGroup.roles,
       })),
     }));
@@ -383,10 +395,11 @@ export class ArtistViewComponent {
           comparison = titleA.localeCompare(titleB);
           break;
         case 'duration':
-          const durA = a.songs.reduce((sum, s) => sum + (s.duration || 0), 0);
-          const durB = b.songs.reduce((sum, s) => sum + (s.duration || 0), 0);
-          comparison = durA - durB;
-          break;
+          return compareDurations(
+            sumSongDurations(a.songs),
+            sumSongDurations(b.songs),
+            groupSortDirection,
+          );
         default:
           comparison = a.name.localeCompare(b.name);
       }
@@ -446,11 +459,7 @@ export class ArtistViewComponent {
           key = `${song.year || 0}`;
           break;
         case 'duration':
-          // Group by duration ranges (short < 3min, medium 3-5min, long > 5min)
-          const mins = Math.floor((song.duration || 0) / 60);
-          if (mins < 3) key = 'short';
-          else if (mins < 5) key = 'medium';
-          else key = 'long';
+          key = durationGroup(song.duration);
           break;
         case 'format':
           const ext = song.path.split('.').pop()?.toUpperCase() || 'Unknown';
@@ -506,6 +515,7 @@ export class ArtistViewComponent {
             short: 'Short (< 3 min)',
             medium: 'Medium (3-5 min)',
             long: 'Long (> 5 min)',
+            unknown: 'Unknown duration',
           };
           name = durationNames[key] || key;
           break;
@@ -599,11 +609,7 @@ export class ArtistViewComponent {
     });
   }
 
-  formatDuration(seconds: number): string {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  }
+  readonly formatDuration = formatSongDuration;
 
   navigateToArtist(artistName: string) {
     this.router.navigate(['/artist', artistName]);

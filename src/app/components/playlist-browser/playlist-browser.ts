@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 
 import { PlaylistsService } from '../../services/playlists';
+import { formatPlaybackTime } from '../../services/time-utils';
 import { PlaylistSummary } from '../../_shared/models/playlist';
 import { ViewConfigService } from '../../services/view-config';
 import { ViewControlsComponent } from '../view-controls/view-controls';
@@ -67,11 +68,7 @@ export class PlaylistBrowserComponent implements OnInit {
     this.router.navigate(['/library/playlist', playlist.id]);
   }
 
-  formatDuration(seconds: number): string {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  }
+  readonly formatDuration = formatPlaybackTime;
 
   getArtworkUrl(playlist: PlaylistSummary, index: number, size?: number): string {
     if (playlist.has_custom_cover) {
@@ -83,7 +80,7 @@ export class PlaylistBrowserComponent implements OnInit {
   }
 
   onArtworkError(url: string): void {
-    this.failedArtwork.update(set => {
+    this.failedArtwork.update((set) => {
       const next = new Set(set);
       next.add(url);
       return next;

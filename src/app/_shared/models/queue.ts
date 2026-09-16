@@ -12,7 +12,7 @@ export interface QueueSummary {
   source_id: number | null;
   source_display: string | null;
   item_count: number;
-  duration: number;
+  duration: number | null;
   history_count: number;
   content_revision: number;
   created_at: string;

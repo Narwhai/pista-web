@@ -8,6 +8,7 @@ import { PlayHistoryService } from './play-history';
 import { QueuesService } from './queues';
 import { FeatureFlagsService } from './feature-flags';
 import { AudioService } from './audio';
+import { sumSongDurations } from './time-utils';
 
 class QueueAudioElement extends EventTarget {
   src = '';
@@ -58,7 +59,7 @@ function queueWithEntries(entryIds: number[], revision: number): Queue {
     source_id: 4,
     source_display: 'Session album',
     item_count: entryIds.length,
-    duration: entryIds.length * duplicateSong.duration,
+    duration: sumSongDurations(entryIds.map(() => duplicateSong)),
     history_count: 0,
     content_revision: revision,
     created_at: '2026-01-01T00:00:00Z',
@@ -160,6 +161,31 @@ describe('AudioService persisted queues', () => {
     expect(queueService.advanceQueue).toHaveBeenCalledWith(10, 101, 1);
     expect(service.currentEntryId()).toBe(102);
     expect(service.currentSong()?.id).toBe(duplicateSong.id);
+  });
+
+  it('preserves an unknown track resume position until native metadata allows applying it', async () => {
+    const unknownSong: Song = { ...duplicateSong, duration: null };
+    activeQueue.set({
+      ...initialQueue,
+      duration: null,
+      resume_position_ms: 75000,
+      entries: [{ entry_id: 101, position: 0, song: unknownSong }],
+    });
+    await service.restoreActiveQueue();
+    expect(service.duration()).toBeNull();
+    expect(service.currentTime()).toBe(75);
+    audio.dispatchEvent(new Event('timeupdate'));
+    audio.pause();
+    expect(queueService.persistPlaybackState).toHaveBeenLastCalledWith(10, 101, 1, 75000);
+    expect(service.currentTime()).toBe(75);
+
+    audio.duration = NaN;
+    audio.dispatchEvent(new Event('loadedmetadata'));
+    expect(audio.currentTime).toBe(75);
+    audio.currentTime = 80;
+    audio.dispatchEvent(new Event('timeupdate'));
+    audio.pause();
+    expect(queueService.persistPlaybackState).toHaveBeenLastCalledWith(10, 101, 1, 80000);
   });
 
   it('uses the persisted previous command instead of matching duplicate song ids', async () => {

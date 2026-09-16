@@ -7,6 +7,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { Album } from '../../_shared/models/album';
 import { ViewConfigService, ViewConfig } from '../../services/view-config';
 import { formatArtistNames } from '../../services/artist-utils';
+import { compareDurations, formatTotalDuration, sumDurations } from '../../services/time-utils';
 import { ViewControlsComponent } from '../view-controls/view-controls';
 import { albumArtworkUrl, ARTWORK_SIZE } from '../../services/artwork-url';
 
@@ -56,7 +57,7 @@ export class LabelViewComponent {
       case 'track_count':
         return sorted.sort((a, b) => multiplier * ((a.track_count || 0) - (b.track_count || 0)));
       case 'duration':
-        return sorted.sort((a, b) => multiplier * ((a.duration || 0) - (b.duration || 0)));
+        return sorted.sort((a, b) => compareDurations(a.duration, b.duration, sortDirection));
       default:
         return sorted.sort((a, b) => {
           const artistA = formatArtistNames(a.artists || []);
@@ -107,7 +108,7 @@ export class LabelViewComponent {
   }
 
   onArtworkError(albumId: number): void {
-    this.failedArtwork.update(set => {
+    this.failedArtwork.update((set) => {
       const next = new Set(set);
       next.add(albumId);
       return next;
@@ -139,17 +140,9 @@ export class LabelViewComponent {
     return this.albums().reduce((sum, album) => sum + (album.track_count || 0), 0);
   }
 
-  getTotalDuration(): number {
-    return this.albums().reduce((sum, album) => sum + (album.duration || 0), 0);
+  getTotalDuration(): number | null {
+    return sumDurations(this.albums().map((album) => album.duration));
   }
 
-  formatTotalDuration(seconds: number): string {
-    const hours = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
-
-    if (hours > 0) {
-      return `${hours} hr ${mins} min`;
-    }
-    return `${mins} min`;
-  }
+  readonly formatTotalDuration = formatTotalDuration;
 }

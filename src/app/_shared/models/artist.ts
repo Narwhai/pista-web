@@ -8,5 +8,5 @@ export interface Artist {
   featured_song_count?: number;
   producer_song_count?: number;
   engineer_song_count?: number;
-  duration?: number;
+  duration?: number | null;
 }

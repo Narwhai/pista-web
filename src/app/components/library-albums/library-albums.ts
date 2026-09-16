@@ -3,6 +3,7 @@ import { Component, computed, effect, inject } from '@angular/core';
 import { LibraryService } from '../../services/library';
 import { ViewConfigService, ViewConfig } from '../../services/view-config';
 import { AudioService } from '../../services/audio';
+import { compareDurations, sumSongDurations } from '../../services/time-utils';
 import { Album } from '../../_shared/models/album';
 import { Song } from '../../_shared/models/song';
 import { formatArtistNames, getArtistSortKey } from '../../services/artist-utils';
@@ -20,7 +21,12 @@ interface AlbumGroup {
 @Component({
   selector: 'app-library-albums',
   standalone: true,
-  imports: [AlbumCardComponent, AlbumTracklistComponent, LibrarySearchComponent, ViewControlsComponent],
+  imports: [
+    AlbumCardComponent,
+    AlbumTracklistComponent,
+    LibrarySearchComponent,
+    ViewControlsComponent,
+  ],
   templateUrl: './library-albums.html',
   styleUrl: './library-albums.css',
 })
@@ -95,7 +101,6 @@ export class LibraryAlbumsComponent {
       }
 
       album.songs.push(song);
-      album.duration = (album.duration || 0) + (song.duration || 0);
     });
 
     const albums = Array.from(albumMap.values());
@@ -103,6 +108,7 @@ export class LibraryAlbumsComponent {
     albums.forEach((album) => {
       album.songs.sort((a, b) => a.track_number - b.track_number);
       album.track_count = album.songs.length;
+      album.duration = sumSongDurations(album.songs);
     });
 
     return albums;
@@ -187,8 +193,10 @@ export class LibraryAlbumsComponent {
           comparison = (a.track_count || a.songs.length) - (b.track_count || b.songs.length);
           break;
         case 'duration':
-          comparison = (a.duration || 0) - (b.duration || 0);
-          break;
+          return (
+            compareDurations(a.duration, b.duration, sortDirection) ||
+            multiplier * a.name.localeCompare(b.name)
+          );
         default:
           comparison = getArtistSortKey(a.artists || []).localeCompare(
             getArtistSortKey(b.artists || []),

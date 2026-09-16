@@ -152,7 +152,7 @@
           }
           <span>{{ trackCount() }} tracks</span>
         }
-        @if (showDuration() && totalDuration() > 0) {
+        @if (showDuration()) {
           <span class="text-base-content/50">•</span>
           <span>{{ formatTotalDuration(totalDuration()) }}</span>
         }

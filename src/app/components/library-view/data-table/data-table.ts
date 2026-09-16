@@ -1,3 +1,4 @@
+import { formatSongDuration } from '../../../services/time-utils';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
@@ -448,13 +449,12 @@ export class DataTableComponent {
     let songs: Song[];
 
     if (this.config.viewMode() === 'table') {
-      songs = this.config.groupBy() === 'none'
-        ? this.sortedSongs()
-        : this.tableGroups().flatMap((group) => group.songs);
+      songs =
+        this.config.groupBy() === 'none'
+          ? this.sortedSongs()
+          : this.tableGroups().flatMap((group) => group.songs);
     } else {
-      songs = this.artistGroups().flatMap((group) =>
-        group.albums.flatMap((album) => album.songs),
-      );
+      songs = this.artistGroups().flatMap((group) => group.albums.flatMap((album) => album.songs));
     }
 
     void this.audio.startSource(songs, song, {
@@ -487,7 +487,7 @@ export class DataTableComponent {
   failedArtwork = signal<Set<number>>(new Set());
 
   onArtworkError(albumId: number): void {
-    this.failedArtwork.update(set => {
+    this.failedArtwork.update((set) => {
       const next = new Set(set);
       next.add(albumId);
       return next;
@@ -498,11 +498,7 @@ export class DataTableComponent {
     return this.failedArtwork().has(albumId);
   }
 
-  formatDuration(seconds: number): string {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  }
+  readonly formatDuration = formatSongDuration;
 
   // Dynamic Background Logic (commented out ColorThief feature)
   albumStyles = new Map<string, { [key: string]: string }>();

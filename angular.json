@@ -42,6 +42,11 @@
               ],
               "outputHashing": "all"
             },
+            "media-spike": {
+              "browser": "src/media-spike/main.ts",
+              "index": "src/media-spike/index.html",
+              "outputPath": "dist/media-spike"
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,

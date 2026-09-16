@@ -7,6 +7,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import { Album } from '../../_shared/models/album';
 import { Song } from '../../_shared/models/song';
 import { AudioService } from '../../services/audio';
+import { formatSongDuration, formatTotalDuration } from '../../services/time-utils';
 import { formatArtistNames } from '../../services/artist-utils';
 import { TracklistComponent } from '../shared/tracklist/tracklist';
 import { albumArtworkUrl, ARTWORK_SIZE } from '../../services/artwork-url';
@@ -98,21 +99,8 @@ export class AlbumViewComponent {
     });
   }
 
-  formatDuration(seconds: number): string {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  }
-
-  formatTotalDuration(seconds: number): string {
-    const hours = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
-
-    if (hours > 0) {
-      return `${hours} hr ${mins} min`;
-    }
-    return `${mins} min`;
-  }
+  readonly formatDuration = formatSongDuration;
+  readonly formatTotalDuration = formatTotalDuration;
 
   navigateToArtist(artistName: string, event?: Event) {
     if (event) {

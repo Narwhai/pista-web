@@ -1,3 +1,4 @@
+import { formatTotalDuration } from '../../services/time-utils';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 
@@ -187,14 +188,7 @@ export class QueueSessionsComponent implements OnInit {
     return 'Temporary listening session';
   }
 
-  protected formatDuration(seconds: number): string {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    if (hours > 0) {
-      return `${hours} hr ${minutes} min`;
-    }
-    return `${minutes} min`;
-  }
+  protected readonly formatDuration = formatTotalDuration;
 
   protected formatResumePosition(resumePositionMS: number): string {
     const seconds = Math.floor(resumePositionMS / 1000);

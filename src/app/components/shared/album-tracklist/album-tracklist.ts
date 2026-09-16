@@ -7,6 +7,7 @@ import { Artist } from '../../../_shared/models/artist';
 import { Song } from '../../../_shared/models/song';
 import { TracklistComponent, TracklistColumn } from '../tracklist/tracklist';
 import { formatArtistNames } from '../../../services/artist-utils';
+import { formatPlaybackTime, sumSongDurations } from '../../../services/time-utils';
 import { albumArtworkUrl, ARTWORK_SIZE } from '../../../services/artwork-url';
 
 export type ArtworkSize = 'small' | 'medium' | 'large';
@@ -120,10 +121,7 @@ export class AlbumTracklistComponent {
 
   readonly trackCount = computed(() => this.resolvedSongs().length);
 
-  readonly totalDuration = computed(() => {
-    const songs = this.resolvedSongs();
-    return songs.reduce((total, song) => total + (song.duration || 0), 0);
-  });
+  readonly totalDuration = computed(() => sumSongDurations(this.resolvedSongs()));
 
   readonly coverGridUrls = computed(() => {
     const songs = this.resolvedSongs();
@@ -184,16 +182,7 @@ export class AlbumTracklistComponent {
   /**
    * Formats total duration for display
    */
-  formatTotalDuration(seconds: number): string {
-    const hours = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
-    const secs = Math.floor(seconds % 60);
-
-    if (hours > 0) {
-      return `${hours}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    }
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  }
+  readonly formatTotalDuration = formatPlaybackTime;
 
   /**
    * Handles play button click

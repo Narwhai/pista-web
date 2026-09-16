@@ -14,7 +14,7 @@ export interface Album {
   year: number;
   genre?: string;
   track_count?: number;
-  duration?: number;
+  duration?: number | null;
   record_label?: string; // Kept for backward compatibility
   release_type?: string;
   original_date?: string;

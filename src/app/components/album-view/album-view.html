@@ -72,10 +72,8 @@
                 <span class="text-base-content/70">•</span>
                 <span>{{ album.track_count }} tracks</span>
               }
-              @if (album.duration) {
-                <span class="text-base-content/70">•</span>
-                <span>{{ formatTotalDuration(album.duration) }}</span>
-              }
+              <span class="text-base-content/70">•</span>
+              <span>{{ formatTotalDuration(album.duration) }}</span>
               @if (album.release_type) {
                 <span class="text-base-content/70">•</span>
                 <span>{{ album.release_type }}</span>

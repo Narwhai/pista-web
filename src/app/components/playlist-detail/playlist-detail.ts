@@ -7,6 +7,7 @@ import { PlaylistsService } from '../../services/playlists';
 import { Playlist } from '../../_shared/models/playlist';
 import { Song } from '../../_shared/models/song';
 import { AudioService } from '../../services/audio';
+import { formatSongDuration } from '../../services/time-utils';
 import { BreakpointService } from '../../services/breakpoint';
 import { LibraryService } from '../../services/library';
 import { AlbumTracklistComponent } from '../shared/album-tracklist/album-tracklist';
@@ -75,7 +76,7 @@ export class PlaylistDetailComponent {
 
   songs = computed(() => (this.playlist()?.items ?? []).map((item) => item.song));
 
-  playlistDuration = computed(() => this.playlist()?.duration ?? 0);
+  playlistDuration = computed(() => this.playlist()?.duration ?? null);
 
   coverImageUrl = computed(() => {
     const playlist = this.playlist();
@@ -132,11 +133,7 @@ export class PlaylistDetailComponent {
     });
   }
 
-  formatDuration(seconds: number): string {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  }
+  readonly formatDuration = formatSongDuration;
 
   formatArtists(artists: Song['primary_artists']): string {
     return (artists ?? []).map((artist) => artist.name).join(', ');

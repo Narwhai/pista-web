@@ -1,0 +1,136 @@
+<main class="mx-auto flex max-w-5xl flex-col gap-6 p-6 text-base-content">
+  <header class="flex flex-wrap items-end justify-between gap-4 border-b border-base-300 pb-5">
+    <div>
+      <p class="mb-2 font-mono text-xs uppercase tracking-widest text-primary">
+        Phase 0 / Native media bench
+      </p>
+      <h1 class="text-3xl font-semibold">One window. Real audio. Ordinary HTTP.</h1>
+      <p class="mt-2 text-sm text-base-content/70">
+        Packaged Angular → native WebView → loopback byte-range stream.
+      </p>
+    </div>
+    @if (config(); as config) {
+      <span class="badge badge-outline font-mono">{{ config.platform }}</span>
+    }
+  </header>
+
+  <section class="card border border-base-300 bg-base-200">
+    <div class="card-body gap-4">
+      <h2 class="card-title">Playback & seeking</h2>
+      <audio
+        #player
+        controls
+        preload="metadata"
+        class="w-full"
+        aria-label="Native media test player"
+      ></audio>
+      <p role="status" class="font-mono text-sm">{{ status() }}</p>
+      <div>
+        <button
+          class="btn btn-primary"
+          (click)="runChecks()"
+          [disabled]="config() === null || running() || results().length > 0"
+        >
+          {{ running() ? 'Checking native events…' : 'Run playback, seek & transition checks' }}
+        </button>
+      </div>
+      <p class="text-xs text-base-content/60">
+        Use fixtures at least four seconds long. Checks seek forward, backward, then near the end
+        before advancing to the next track.
+      </p>
+    </div>
+  </section>
+
+  @if (error(); as error) {
+    <div class="alert alert-error" role="alert">{{ error }}</div>
+  }
+
+  @if (config(); as config) {
+    <section aria-label="User-installed tools" class="grid gap-3 sm:grid-cols-2">
+      <div class="rounded-box border border-base-300 p-4">
+        <h2 class="font-semibold">Duration probe / ffprobe</h2>
+        <p class="text-sm">{{ config.ffprobe.available ? 'Available' : 'Unavailable' }}</p>
+        @if (!config.ffprobe.available) {
+          <p class="mt-2 break-words text-xs text-warning">{{ config.ffprobe.reason }}</p>
+        }
+      </div>
+      <div class="rounded-box border border-base-300 p-4">
+        <h2 class="font-semibold">Tempo analysis / aubio</h2>
+        <p class="text-sm">{{ config.aubio.available ? 'Available' : 'Unavailable' }}</p>
+        @if (!config.aubio.available) {
+          <p class="mt-2 break-words text-xs text-warning">{{ config.aubio.reason }}</p>
+        }
+      </div>
+    </section>
+    <section class="overflow-x-auto" aria-label="Explicit test files">
+      <table class="table table-zebra">
+        <thead>
+          <tr>
+            <th>Test file</th>
+            <th>Container</th>
+            <th>Probed duration</th>
+            <th>Manual test</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (track of config.tracks; track track.id) {
+            <tr>
+              <td class="font-medium">{{ track.name }}</td>
+              <td class="font-mono text-xs">{{ track.content_type }}</td>
+              <td [title]="track.duration_error">{{ formatDuration(track.duration) }}</td>
+              <td>
+                <button
+                  class="btn btn-outline btn-xs"
+                  [disabled]="running()"
+                  (click)="playTrack(track)"
+                >
+                  Play
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  @if (results().length > 0) {
+    <section aria-label="Native test results" class="overflow-x-auto">
+      <h2 class="mb-3 text-lg font-semibold">Observed results</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Track ID</th>
+            <th>Play</th>
+            <th>Seek →</th>
+            <th>Seek ←</th>
+            <th>Ended</th>
+            <th>Transition in</th>
+            <th>Failure</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (result of results(); track result.id) {
+            <tr>
+              <td>{{ result.id }}</td>
+              <td>{{ result.played ? 'Pass' : 'Fail' }}</td>
+              <td>{{ result.seek_forward ? 'Pass' : 'Not passed' }}</td>
+              <td>{{ result.seek_backward ? 'Pass' : 'Not passed' }}</td>
+              <td>{{ result.ended ? 'Pass' : 'Not passed' }}</td>
+              <td>
+                {{
+                  result.transition_from_previous === null
+                    ? 'Not tested'
+                    : result.transition_from_previous
+                      ? 'Pass'
+                      : 'Fail'
+                }}
+              </td>
+              <td class="max-w-xs text-error">{{ result.error }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+</main>

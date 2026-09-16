@@ -1,8 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 
 import { LibraryService } from '../../services/library';
 import { ViewConfigService, ViewConfig } from '../../services/view-config';
 import { AudioService } from '../../services/audio';
+import {
+  compareDurations,
+  durationGroup,
+  knownDuration,
+  sumSongDurations,
+} from '../../services/time-utils';
 import { BpmService } from '../../services/bpm';
 import { PlaylistsService } from '../../services/playlists';
 import { Song } from '../../_shared/models/song';
@@ -92,7 +105,7 @@ export class LibrarySongsComponent {
     'engineers',
     'composers',
     'lyricists',
-    'play_count'
+    'play_count',
   ];
 
   availableColumns: TracklistColumn[] = [
@@ -153,7 +166,9 @@ export class LibrarySongsComponent {
         playlist.id,
         songs.map((song) => song.id),
       );
-      this.playlistSaveMessage.set(`Created playlist "${playlist.name}" with ${songs.length} songs.`);
+      this.playlistSaveMessage.set(
+        `Created playlist "${playlist.name}" with ${songs.length} songs.`,
+      );
     } catch (error) {
       console.error('Failed to create BPM playlist', error);
       this.playlistSaveError.set('Failed to create BPM playlist');
@@ -198,10 +213,11 @@ export class LibrarySongsComponent {
           comparison = (a.songs[0]?.title || '').localeCompare(b.songs[0]?.title || '');
           break;
         case 'duration':
-          comparison =
-            a.songs.reduce((sum, s) => sum + (s.duration || 0), 0) -
-            b.songs.reduce((sum, s) => sum + (s.duration || 0), 0);
-          break;
+          return compareDurations(
+            sumSongDurations(a.songs),
+            sumSongDurations(b.songs),
+            groupSortDirection,
+          );
         default:
           comparison = a.name.localeCompare(b.name);
       }
@@ -255,10 +271,7 @@ export class LibrarySongsComponent {
           key = `${song.year || 0}`;
           break;
         case 'duration':
-          const mins = Math.floor((song.duration || 0) / 60);
-          if (mins < 3) key = 'short';
-          else if (mins < 5) key = 'medium';
-          else key = 'long';
+          key = durationGroup(song.duration);
           break;
         case 'format':
           key = song.path.split('.').pop()?.toUpperCase() || 'Unknown';
@@ -300,6 +313,7 @@ export class LibrarySongsComponent {
           short: 'Short (< 3 min)',
           medium: 'Medium (3-5 min)',
           long: 'Long (> 5 min)',
+          unknown: 'Unknown duration',
         };
         name = durationNames[key] || key;
       }
@@ -329,8 +343,11 @@ export class LibrarySongsComponent {
           comparison = (a.title || '').localeCompare(b.title || '');
           break;
         case 'duration':
-          comparison = (a.duration || 0) - (b.duration || 0);
-          break;
+          return compareDurations(
+            knownDuration(a.duration),
+            knownDuration(b.duration),
+            sortDirection,
+          );
         case 'format':
           comparison = (a.path.split('.').pop()?.toUpperCase() || 'Unknown').localeCompare(
             b.path.split('.').pop()?.toUpperCase() || 'Unknown',
@@ -367,10 +384,7 @@ export class LibrarySongsComponent {
     });
   }
 
-  private applyBpmFilter(
-    songs: Song[],
-    range: BpmFilterRange | null,
-  ): Song[] {
+  private applyBpmFilter(songs: Song[], range: BpmFilterRange | null): Song[] {
     if (!range) {
       return songs;
     }
