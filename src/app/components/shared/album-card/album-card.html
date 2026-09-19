@@ -7,7 +7,11 @@
     <figure class="px-4 pt-4 relative">
       @if (imageError()) {
         <div class="w-full aspect-square bg-base-300 flex items-center justify-center">
-          <lucide-icon name="disc-album" class="w-16 h-16 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+          <svg
+            lucideIcon="disc-album"
+            class="w-16 h-16 text-base-content/30"
+            [strokeWidth]="1"
+          ></svg>
         </div>
       } @else {
         <img
@@ -27,7 +31,7 @@
           class="btn btn-circle btn-primary w-12 h-12 shadow-lg"
           (click)="onClick(); $event.stopPropagation()"
         >
-          <lucide-icon name="play" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
+          <svg lucideIcon="play" class="w-6 h-6" [strokeWidth]="1"></svg>
         </button>
       </div>
     </figure>
@@ -59,7 +63,7 @@
     <div class="relative flex-shrink-0">
       @if (imageError()) {
         <div class="w-12 h-12 bg-base-300 flex items-center justify-center">
-          <lucide-icon name="disc-album" class="w-6 h-6 text-base-content/30" [strokeWidth]="1"></lucide-icon>
+          <svg lucideIcon="disc-album" class="w-6 h-6 text-base-content/30" [strokeWidth]="1"></svg>
         </div>
       } @else {
         <img
@@ -75,7 +79,7 @@
       <div
         class="play-overlay-compact absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
       >
-        <lucide-icon name="play" class="w-5 h-5 text-white" [strokeWidth]="1"></lucide-icon>
+        <svg lucideIcon="play" class="w-5 h-5 text-white" [strokeWidth]="1"></svg>
       </div>
     </div>
     <div class="min-w-0 flex-1">

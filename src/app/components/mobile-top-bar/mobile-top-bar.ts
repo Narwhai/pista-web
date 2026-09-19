@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { ThemeService } from '../../services/theme';
 
@@ -11,7 +11,8 @@ import { ThemeService } from '../../services/theme';
 @Component({
   selector: 'app-mobile-top-bar',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './mobile-top-bar.html',
 })
 export class MobileTopBarComponent {

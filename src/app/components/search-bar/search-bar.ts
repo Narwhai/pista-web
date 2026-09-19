@@ -1,12 +1,13 @@
-import { Component, inject } from '@angular/core';
-import { LucideAngularModule } from 'lucide-angular';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { LibraryService } from '../../services/library';
 
 @Component({
   selector: 'app-search-bar',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
   templateUrl: './search-bar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './search-bar.css',
 })
 export class SearchBarComponent {

@@ -1,7 +1,7 @@
 import { formatSongDuration } from '../../../services/time-utils';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, computed, inject, input, signal } from '@angular/core';
-import { LucideAngularModule } from 'lucide-angular';
+import { Component, computed, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { Queue, QueueEntry } from '../../../_shared/models/queue';
 import { ARTWORK_SIZE, songArtworkUrl } from '../../../services/artwork-url';
@@ -12,7 +12,8 @@ import { QueuesService } from '../../../services/queues';
 @Component({
   selector: 'app-queue-entry-list',
   standalone: true,
-  imports: [DragDropModule, LucideAngularModule],
+  imports: [DragDropModule, LucideDynamicIcon],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './queue-entry-list.html',
 })
 export class QueueEntryListComponent {

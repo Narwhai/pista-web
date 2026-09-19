@@ -13,3 +13,24 @@ class ResizeObserverStub implements ResizeObserver {
 if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = ResizeObserverStub;
 }
+
+class MediaQueryListStub extends EventTarget implements MediaQueryList {
+  readonly matches = false;
+  readonly media: string;
+  onchange: ((this: MediaQueryList, event: MediaQueryListEvent) => void) | null = null;
+
+  constructor(media: string) {
+    super();
+    this.media = media;
+  }
+
+  addListener(): void {}
+  removeListener(): void {}
+}
+
+if (
+  typeof window.matchMedia === 'undefined' ||
+  typeof window.matchMedia('').addListener !== 'function'
+) {
+  window.matchMedia = (query: string) => new MediaQueryListStub(query);
+}

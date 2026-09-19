@@ -7,6 +7,7 @@ import {
   inject,
   signal,
   viewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { formatPlaybackTime } from '../app/services/time-utils';
@@ -28,6 +29,7 @@ interface SpikeConfig {
 @Component({
   selector: 'app-media-spike',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './media-spike.html',
 })
 export class MediaSpike implements OnInit {

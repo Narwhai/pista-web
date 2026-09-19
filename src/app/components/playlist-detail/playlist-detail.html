@@ -7,7 +7,7 @@
     <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
       <div>
         <button class="btn btn-ghost btn-sm" (click)="goBack()">
-          <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+          <svg lucideIcon="arrow-left" class="w-4 h-4" [strokeWidth]="1"></svg>
           Back to Playlists
         </button>
         <h1 class="text-3xl font-semibold mt-2">{{ playlist()?.name }}</h1>
@@ -26,7 +26,7 @@
           />
         </label>
         <button class="btn btn-ghost btn-sm" (click)="undo()">
-          <lucide-icon name="undo" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+          <svg lucideIcon="undo" class="w-4 h-4" [strokeWidth]="1"></svg>
           Undo
         </button>
       </div>
@@ -36,7 +36,7 @@
       <div class="card bg-base-100 p-4">
         <div class="text-sm text-base-content/60 mb-2">{{ reorderHint() }}</div>
         <app-album-tracklist
-          [albumName]="playlist()?.name"
+          [albumName]="$safeNavigationMigration(playlist()?.name)"
           [artists]="[]"
           [songs]="songs()"
           [columns]="['cover', 'album', 'format', 'bpm', 'duration']"
@@ -70,11 +70,11 @@
                   }}</span>
                   @if (hasArtworkFailed(item.song.album_id)) {
                     <div class="w-10 h-10 bg-base-300 flex items-center justify-center">
-                      <lucide-icon
-                        name="disc-album"
+                      <svg
+                        lucideIcon="disc-album"
                         class="w-5 h-5 text-base-content/30"
                         [strokeWidth]="1"
-                      ></lucide-icon>
+                      ></svg>
                     </div>
                   } @else {
                     <img
@@ -99,7 +99,7 @@
                   </div>
                 </div>
                 <button class="btn btn-ghost btn-xs" (click)="removeSong(item.song)">
-                  <lucide-icon name="x" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                  <svg lucideIcon="x" class="w-4 h-4" [strokeWidth]="1"></svg>
                 </button>
               </div>
             }
@@ -125,11 +125,11 @@
                 <div class="me-2">
                   @if (hasArtworkFailed(song.album_id)) {
                     <div class="w-10 h-10 bg-base-300 flex items-center justify-center">
-                      <lucide-icon
-                        name="disc-album"
+                      <svg
+                        lucideIcon="disc-album"
                         class="w-5 h-5 text-base-content/30"
                         [strokeWidth]="1"
-                      ></lucide-icon>
+                      ></svg>
                     </div>
                   } @else {
                     <img
@@ -154,7 +154,7 @@
                   </div>
                 </div>
                 <button class="btn btn-ghost btn-xs" (click)="addSong(song)">
-                  <lucide-icon name="plus" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                  <svg lucideIcon="plus" class="w-4 h-4" [strokeWidth]="1"></svg>
                 </button>
               </div>
             }
@@ -205,7 +205,7 @@
               </div>
             } @else {
               <div class="w-full h-full flex items-center justify-center">
-                <lucide-icon name="music" class="w-8 h-8" [strokeWidth]="1"></lucide-icon>
+                <svg lucideIcon="music" class="w-8 h-8" [strokeWidth]="1"></svg>
               </div>
             }
           </div>

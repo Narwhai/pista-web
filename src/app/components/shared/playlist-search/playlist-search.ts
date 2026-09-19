@@ -1,13 +1,21 @@
-import { Component, inject, signal, viewChild, ElementRef } from '@angular/core';
-import { LucideAngularModule } from 'lucide-angular';
+import {
+  Component,
+  inject,
+  signal,
+  viewChild,
+  ElementRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { PlaylistsService } from '../../../services/playlists';
 
 @Component({
   selector: 'app-playlist-search',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
   templateUrl: './playlist-search.html',
   styleUrl: './playlist-search.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     class: 'block w-full md:w-auto',
   },

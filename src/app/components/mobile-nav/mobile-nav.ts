@@ -1,8 +1,8 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 interface MobileNavTab {
   id: string;
@@ -21,7 +21,8 @@ interface MobileNavTab {
 @Component({
   selector: 'app-mobile-nav',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './mobile-nav.html',
 })
 export class MobileNavComponent {

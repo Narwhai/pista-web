@@ -1,45 +1,33 @@
-const tsParser = require('@typescript-eslint/parser');
-const tsPlugin = require('@typescript-eslint/eslint-plugin');
-const angularPlugin = require('@angular-eslint/eslint-plugin');
-const angularTemplatePlugin = require('@angular-eslint/eslint-plugin-template');
-const angularTemplateParser = require('@angular-eslint/template-parser');
+const tseslint = require('typescript-eslint');
+const angular = require('angular-eslint');
 const prettierConfig = require('eslint-config-prettier');
 
-module.exports = [
+module.exports = tseslint.config(
   {
     ignores: ['dist/**', 'node_modules/**', 'coverage/**', '**/*.min.*', '**/generated/**'],
   },
   {
     files: ['**/*.ts'],
+    extends: [...tseslint.configs.recommended, ...angular.configs.tsRecommended],
     languageOptions: {
-      parser: tsParser,
       parserOptions: {
         project: ['./tsconfig.json', './tsconfig.app.json', './tsconfig.spec.json'],
         tsconfigRootDir: __dirname,
         sourceType: 'module',
       },
     },
-    plugins: {
-      '@typescript-eslint': tsPlugin,
-      '@angular-eslint': angularPlugin,
-    },
+    processor: angular.processInlineTemplates,
     rules: {
-      ...tsPlugin.configs.recommended.rules,
-      ...angularPlugin.configs.recommended.rules,
+      // Angular 22's migration adds Eager to preserve pre-v22 change-detection behavior.
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
       ...prettierConfig.rules,
     },
   },
   {
     files: ['**/*.html'],
-    languageOptions: {
-      parser: angularTemplateParser,
-    },
-    plugins: {
-      '@angular-eslint/template': angularTemplatePlugin,
-    },
+    extends: [...angular.configs.templateRecommended],
     rules: {
-      ...angularTemplatePlugin.configs.recommended.rules,
       ...prettierConfig.rules,
     },
   },
-];
+);

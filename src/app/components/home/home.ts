@@ -1,6 +1,6 @@
-import { Component, inject, OnInit, computed } from '@angular/core';
+import { Component, inject, OnInit, computed, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { PlayHistoryService } from '../../services/play-history';
 import { AudioService } from '../../services/audio';
@@ -17,13 +17,14 @@ import { Album } from '../../_shared/models/album';
   standalone: true,
   imports: [
     RouterLink,
-    LucideAngularModule,
+    LucideDynamicIcon,
     TracklistComponent,
     AlbumCardComponent,
     QueueSessionsComponent,
     ActiveSessionCardComponent,
   ],
   templateUrl: './home.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './home.css',
 })
 export class HomeComponent implements OnInit {

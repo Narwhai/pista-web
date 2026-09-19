@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 import { DataTableComponent } from './data-table/data-table';
 
@@ -7,6 +7,7 @@ import { DataTableComponent } from './data-table/data-table';
   standalone: true,
   imports: [DataTableComponent],
   templateUrl: './library-view.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './library-view.css',
 })
 export class LibraryViewComponent {}

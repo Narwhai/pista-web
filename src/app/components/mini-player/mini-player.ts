@@ -1,5 +1,13 @@
-import { Component, computed, effect, inject, output, signal } from '@angular/core';
-import { LucideAngularModule } from 'lucide-angular';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  output,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { AudioService } from '../../services/audio';
 import { ARTWORK_SIZE, songArtworkUrl } from '../../services/artwork-url';
@@ -13,7 +21,8 @@ import { formatArtistNames } from '../../services/artist-utils';
 @Component({
   selector: 'app-mini-player',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './mini-player.html',
 })
 export class MiniPlayerComponent {

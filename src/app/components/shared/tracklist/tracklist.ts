@@ -35,7 +35,7 @@ import { PlaylistsService } from '../../../services/playlists';
 import { SongTitleComponent } from '../song-title/song-title';
 import { SongQueueActionsComponent } from '../song-queue-actions/song-queue-actions';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { CreditEntry } from '../../../_shared/models/song';
 import { PlaylistSummary } from '../../../_shared/models/playlist';
@@ -135,7 +135,7 @@ const MAX_IDEAL_WIDTH = 500;
     SongTitleComponent,
     SongQueueActionsComponent,
     FormsModule,
-    LucideAngularModule,
+    LucideDynamicIcon,
     DragDropModule,
   ],
   templateUrl: './tracklist.html',

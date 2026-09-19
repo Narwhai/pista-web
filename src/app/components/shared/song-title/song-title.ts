@@ -1,4 +1,4 @@
-import { Component, input, inject } from '@angular/core';
+import { Component, input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Song } from '../../../_shared/models/song';
 import { Artist } from '../../../_shared/models/artist';
@@ -7,6 +7,7 @@ import { Artist } from '../../../_shared/models/artist';
   selector: 'app-song-title',
   imports: [],
   templateUrl: './song-title.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './song-title.css',
 })
 export class SongTitleComponent {

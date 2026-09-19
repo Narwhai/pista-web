@@ -1,13 +1,21 @@
-import { Component, inject, signal, viewChild, ElementRef } from '@angular/core';
-import { LucideAngularModule } from 'lucide-angular';
+import {
+  Component,
+  inject,
+  signal,
+  viewChild,
+  ElementRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { LibraryService } from '../../../services/library';
 
 @Component({
   selector: 'app-library-search',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
   templateUrl: './library-search.html',
   styleUrl: './library-search.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     class: 'block w-full md:w-auto',
   },

@@ -1,7 +1,16 @@
-import { Component, effect, inject, input, signal, computed, HostListener } from '@angular/core';
+import {
+  Component,
+  effect,
+  inject,
+  input,
+  signal,
+  computed,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { PlaylistsService } from '../../services/playlists';
 import { Playlist } from '../../_shared/models/playlist';
@@ -16,8 +25,9 @@ import { albumArtworkUrl, playlistCoverUrl, ARTWORK_SIZE } from '../../services/
 @Component({
   selector: 'app-playlist-detail',
   standalone: true,
-  imports: [LucideAngularModule, AlbumTracklistComponent],
+  imports: [LucideDynamicIcon, AlbumTracklistComponent],
   templateUrl: './playlist-detail.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './playlist-detail.css',
 })
 export class PlaylistDetailComponent {

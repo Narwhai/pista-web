@@ -2,11 +2,7 @@
   <div class="card-body gap-5 p-4 md:p-5">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div class="flex items-center gap-2">
-        <lucide-icon
-          name="list-music"
-          class="h-5 w-5 text-primary"
-          [strokeWidth]="1.8"
-        ></lucide-icon>
+        <svg lucideIcon="list-music" class="h-5 w-5 text-primary" [strokeWidth]="1.8"></svg>
         <h2 class="card-title text-xl">{{ headerLabel() }}</h2>
       </div>
       @if (activeQueue(); as queue) {
@@ -44,11 +40,11 @@
               />
               @if (showArtworkFallback()) {
                 <div class="flex aspect-square w-full items-center justify-center">
-                  <lucide-icon
-                    name="music"
+                  <svg
+                    lucideIcon="music"
                     class="h-12 w-12 text-base-content/50"
                     [strokeWidth]="1.2"
-                  ></lucide-icon>
+                  ></svg>
                 </div>
               }
             </div>

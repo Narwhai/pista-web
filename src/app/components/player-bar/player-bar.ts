@@ -1,6 +1,13 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { AudioService } from '../../services/audio';
 import { songArtworkUrl, ARTWORK_SIZE } from '../../services/artwork-url';
@@ -9,8 +16,9 @@ import { formatPlaybackTime, formatProgressPercent } from '../../services/time-u
 @Component({
   selector: 'app-player-bar',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
   templateUrl: './player-bar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './player-bar.css',
 })
 export class PlayerBarComponent {
@@ -20,15 +28,11 @@ export class PlayerBarComponent {
   protected readonly formattedCurrentTime = computed(() =>
     formatPlaybackTime(this.audio.currentTime()),
   );
-  protected readonly formattedDuration = computed(() =>
-    formatPlaybackTime(this.audio.duration()),
-  );
+  protected readonly formattedDuration = computed(() => formatPlaybackTime(this.audio.duration()));
   protected readonly progressPercent = computed(() =>
     formatProgressPercent(this.audio.currentTime(), this.audio.duration()),
   );
-  protected readonly volumePercent = computed(() =>
-    formatProgressPercent(this.audio.volume(), 1),
-  );
+  protected readonly volumePercent = computed(() => formatProgressPercent(this.audio.volume(), 1));
 
   protected readonly artworkUrl = computed(() => {
     const song = this.audio.currentSong();

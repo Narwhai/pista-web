@@ -6,8 +6,9 @@ import {
   output,
   signal,
   viewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { Song } from '../../_shared/models/song';
 import { AudioService } from '../../services/audio';
@@ -22,8 +23,9 @@ import { TracklistComponent } from '../shared/tracklist/tracklist';
 @Component({
   selector: 'app-mobile-search',
   standalone: true,
-  imports: [LucideAngularModule, TracklistComponent],
+  imports: [LucideDynamicIcon, TracklistComponent],
   templateUrl: './mobile-search.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     '(keydown.escape)': 'closed.emit()',
   },

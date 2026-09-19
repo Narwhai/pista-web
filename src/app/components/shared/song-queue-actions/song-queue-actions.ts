@@ -1,5 +1,5 @@
-import { Component, inject, input, signal } from '@angular/core';
-import { LucideAngularModule } from 'lucide-angular';
+import { Component, inject, input, signal, ChangeDetectionStrategy } from '@angular/core';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { Queue, QueueSummary } from '../../../_shared/models/queue';
 import { Song } from '../../../_shared/models/song';
@@ -10,7 +10,8 @@ import { QueuesService } from '../../../services/queues';
 @Component({
   selector: 'app-song-queue-actions',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './song-queue-actions.html',
 })
 export class SongQueueActionsComponent {

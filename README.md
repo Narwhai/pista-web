@@ -1,6 +1,16 @@
 # Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.0.
+This project uses [Angular CLI](https://github.com/angular/angular-cli) 22.1.8.
+
+## Toolchain
+
+Use Node 24.15.0 from `.node-version` and npm 11.19.1 as declared by `packageManager` and enforced by `engines`. Install the locked tree with the pinned npm; unreviewed dependency scripts then fail closed, and reviewed packages are recorded in `allowScripts`.
+
+From the repository root:
+
+```bash
+npm exec --yes --package=npm@11.19.1 -- npm --prefix frontend ci
+```
 
 ## Development server
 
@@ -38,7 +48,7 @@ This will compile your project and store the build artifacts in the `dist/` dire
 
 ## Running unit tests
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+To execute unit tests with Vitest through Angular's unit-test builder, use the following command:
 
 ```bash
 ng test

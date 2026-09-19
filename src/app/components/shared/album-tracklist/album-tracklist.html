@@ -9,11 +9,11 @@
           class="bg-base-300 flex items-center justify-center rounded flex-shrink-0 cursor-pointer"
           (click)="onAlbumClick()"
         >
-          <lucide-icon
-            name="disc-album"
+          <svg
+            lucideIcon="disc-album"
             class="w-12 h-12 text-base-content/30"
             [strokeWidth]="1"
-          ></lucide-icon>
+          ></svg>
         </div>
       } @else {
         <img
@@ -45,7 +45,7 @@
                 alt=""
               />
             } @else {
-              <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+              <svg lucideIcon="music" class="w-4 h-4" [strokeWidth]="1"></svg>
             }
           </div>
         }
@@ -57,11 +57,11 @@
           class="bg-base-300 flex items-center justify-center rounded flex-shrink-0 cursor-pointer"
           (click)="onAlbumClick()"
         >
-          <lucide-icon
-            name="disc-album"
+          <svg
+            lucideIcon="disc-album"
             class="w-12 h-12 text-base-content/30"
             [strokeWidth]="1"
-          ></lucide-icon>
+          ></svg>
         </div>
       } @else {
         <img
@@ -106,7 +106,7 @@
               (click)="saveEditName()"
               aria-label="Save"
             >
-              <lucide-icon name="check" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+              <svg lucideIcon="check" class="w-4 h-4" [strokeWidth]="1"></svg>
             </button>
             <button
               class="btn btn-ghost btn-sm btn-square tooltip"
@@ -115,7 +115,7 @@
               (click)="cancelInlineEdit()"
               aria-label="Cancel"
             >
-              <lucide-icon name="x" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+              <svg lucideIcon="x" class="w-4 h-4" [strokeWidth]="1"></svg>
             </button>
           </div>
         } @else {
@@ -128,7 +128,7 @@
               (click)="startInlineEdit()"
               aria-label="Edit playlist name"
             >
-              <lucide-icon name="pencil" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+              <svg lucideIcon="pencil" class="w-4 h-4" [strokeWidth]="1"></svg>
             </button>
           </div>
         }
@@ -160,7 +160,7 @@
       <!-- Play Button -->
       @if (showPlayButton() && resolvedSongs().length > 0) {
         <button class="btn btn-sm btn-primary mt-4 px-8" (click)="onPlayClick($event)">
-          <lucide-icon name="play" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
+          <svg lucideIcon="play" class="w-6 h-6" [strokeWidth]="1"></svg>
           {{ playLabel() }}
         </button>
       }
@@ -173,7 +173,7 @@
         (click)="openEditModal()"
         [attr.aria-label]="editTitle()"
       >
-        <lucide-icon name="pencil" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+        <svg lucideIcon="pencil" class="w-4 h-4" [strokeWidth]="1"></svg>
       </button>
     }
   </div>

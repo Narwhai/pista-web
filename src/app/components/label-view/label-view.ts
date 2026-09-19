@@ -1,8 +1,17 @@
-import { Component, computed, effect, inject, input, signal, Signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  Signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { Album } from '../../_shared/models/album';
 import { ViewConfigService, ViewConfig } from '../../services/view-config';
@@ -14,8 +23,9 @@ import { albumArtworkUrl, ARTWORK_SIZE } from '../../services/artwork-url';
 @Component({
   selector: 'app-label-view',
   standalone: true,
-  imports: [ViewControlsComponent, LucideAngularModule],
+  imports: [ViewControlsComponent, LucideDynamicIcon],
   templateUrl: './label-view.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './label-view.css',
 })
 export class LabelViewComponent {

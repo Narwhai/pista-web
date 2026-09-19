@@ -11,7 +11,7 @@
       <p>{{ error() }}</p>
     </div>
     <button class="btn btn-primary mt-4 gap-2" (click)="goBack()">
-      <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+      <svg lucideIcon="arrow-left" class="w-4 h-4" [strokeWidth]="1"></svg>
       Back to Library
     </button>
   </div>
@@ -21,7 +21,7 @@
   <div class="p-4 md:p-8 max-w-full md:mx-8 mt-4 album-card bg-base-200">
     <div class="mb-1">
       <button class="btn btn-ghost btn-sm mb-6 gap-2" (click)="goBack()">
-        <lucide-icon name="arrow-left" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+        <svg lucideIcon="arrow-left" class="w-4 h-4" [strokeWidth]="1"></svg>
         Back
       </button>
 
@@ -30,11 +30,11 @@
           <div
             class="w-40 h-40 md:w-56 md:h-56 bg-base-300 flex items-center justify-center shadow-2xl shrink-0"
           >
-            <lucide-icon
-              name="disc-album"
+            <svg
+              lucideIcon="disc-album"
               class="w-20 h-20 text-base-content/30"
               [strokeWidth]="1"
-            ></lucide-icon>
+            ></svg>
           </div>
         } @else {
           <img
@@ -86,7 +86,7 @@
           </div>
 
           <button class="btn btn-primary px-8 gap-2" (click)="playAlbum()">
-            <lucide-icon name="play" class="w-5 h-5" [strokeWidth]="1"></lucide-icon>
+            <svg lucideIcon="play" class="w-5 h-5" [strokeWidth]="1"></svg>
             Play Album
           </button>
         </div>

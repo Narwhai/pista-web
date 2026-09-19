@@ -21,11 +21,11 @@
         [class.hidden]="showFallbackIcon()"
       />
       @if (showFallbackIcon()) {
-        <lucide-icon
-          name="music"
+        <svg
+          lucideIcon="music"
           class="w-5 h-5 text-base-content/60 absolute"
           [strokeWidth]="1"
-        ></lucide-icon>
+        ></svg>
       }
     </div>
 
@@ -43,9 +43,9 @@
       [attr.aria-label]="audio.isPlaying() ? 'Pause' : 'Play'"
     >
       @if (audio.isPlaying()) {
-        <lucide-icon name="pause" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
+        <svg lucideIcon="pause" class="w-6 h-6" [strokeWidth]="1"></svg>
       } @else {
-        <lucide-icon name="play" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
+        <svg lucideIcon="play" class="w-6 h-6" [strokeWidth]="1"></svg>
       }
     </button>
     <button
@@ -54,7 +54,7 @@
       (click)="onNext($event)"
       aria-label="Next track"
     >
-      <lucide-icon name="skip-forward" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
+      <svg lucideIcon="skip-forward" class="w-6 h-6" [strokeWidth]="1"></svg>
     </button>
   </div>
 }

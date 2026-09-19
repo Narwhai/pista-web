@@ -1,8 +1,17 @@
-import { Component, computed, effect, inject, input, signal, Signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  Signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { Artist } from '../../_shared/models/artist';
 import { Song, CreditEntry } from '../../_shared/models/song';
@@ -55,8 +64,9 @@ interface AlbumGroupHeader {
 @Component({
   selector: 'app-artist-view',
   standalone: true,
-  imports: [AlbumCardComponent, TracklistComponent, ViewControlsComponent, LucideAngularModule],
+  imports: [AlbumCardComponent, TracklistComponent, ViewControlsComponent, LucideDynamicIcon],
   templateUrl: './artist-view.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './artist-view.css',
 })
 export class ArtistViewComponent {
@@ -363,8 +373,7 @@ export class ArtistViewComponent {
       return [];
     }
 
-    const { groupBy, sortBy, sortDirection, groupSortDirection } = config;
-    const multiplier = sortDirection === 'desc' ? -1 : 1;
+    const { groupBy, sortBy, groupSortDirection } = config;
     const groupMultiplier = groupSortDirection === 'desc' ? -1 : 1;
 
     // Group songs

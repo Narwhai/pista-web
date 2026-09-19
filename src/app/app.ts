@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { PlayerBarComponent } from './components/player-bar/player-bar';
 import { SidebarComponent } from './components/sidebar/sidebar';
@@ -27,6 +27,7 @@ import { ThemeService } from './services/theme';
     SidebarComponent,
   ],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.css',
 })
 export class AppComponent {

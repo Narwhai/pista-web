@@ -1,6 +1,6 @@
-import { Component, input, inject, output, signal, computed } from '@angular/core';
+import { Component, input, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { Album } from '../../../_shared/models/album';
 import { formatArtistNames } from '../../../services/artist-utils';
 import { albumArtworkUrl, ARTWORK_SIZE } from '../../../services/artwork-url';
@@ -8,8 +8,9 @@ import { albumArtworkUrl, ARTWORK_SIZE } from '../../../services/artwork-url';
 @Component({
   selector: 'app-album-card',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
   templateUrl: './album-card.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './album-card.css',
 })
 export class AlbumCardComponent {

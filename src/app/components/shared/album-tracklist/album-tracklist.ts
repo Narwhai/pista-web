@@ -1,6 +1,15 @@
-import { Component, inject, computed, input, output, signal, effect } from '@angular/core';
+import {
+  Component,
+  inject,
+  computed,
+  input,
+  output,
+  signal,
+  effect,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { Album } from '../../../_shared/models/album';
 import { Artist } from '../../../_shared/models/artist';
@@ -16,8 +25,9 @@ export type ArtworkMode = 'single' | 'grid';
 @Component({
   selector: 'app-album-tracklist',
   standalone: true,
-  imports: [TracklistComponent, LucideAngularModule],
+  imports: [TracklistComponent, LucideDynamicIcon],
   templateUrl: './album-tracklist.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './album-tracklist.css',
 })
 export class AlbumTracklistComponent {

@@ -1,6 +1,13 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { LastfmService } from '../../services/lastfm';
 import { SettingsService } from '../../services/settings';
@@ -13,8 +20,9 @@ import { DirectoryPickerComponent } from './directory-picker/directory-picker';
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [LucideAngularModule, DirectoryPickerComponent],
+  imports: [LucideDynamicIcon, DirectoryPickerComponent],
   templateUrl: './settings.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './settings.css',
 })
 export class SettingsComponent implements OnInit {

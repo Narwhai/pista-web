@@ -1,5 +1,12 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { LucideAngularModule } from 'lucide-angular';
+import {
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { QueueEntry } from '../../_shared/models/queue';
 import { formatArtistNames } from '../../services/artist-utils';
@@ -18,7 +25,8 @@ import { QueueEntryListComponent } from '../shared/queue-entry-list/queue-entry-
 @Component({
   selector: 'app-active-session-card',
   standalone: true,
-  imports: [LucideAngularModule, QueueEntryListComponent],
+  imports: [LucideDynamicIcon, QueueEntryListComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './active-session-card.html',
 })
 export class ActiveSessionCardComponent implements OnInit {

@@ -2,7 +2,7 @@
   <!-- Header -->
   <div class="settings-header">
     <button class="btn btn-sm btn-square" (click)="goBack()" title="Back">
-      <lucide-icon name="arrow-left" class="w-5 h-5" [strokeWidth]="1"></lucide-icon>
+      <svg lucideIcon="arrow-left" class="w-5 h-5" [strokeWidth]="1"></svg>
     </button>
     <h1 class="text-xl font-semibold">Settings</h1>
   </div>
@@ -16,7 +16,7 @@
       <!-- Theme -->
       <section class="settings-section">
         <h2 class="settings-section__title">
-          <lucide-icon name="sun" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+          <svg lucideIcon="sun" class="w-4 h-4" [strokeWidth]="1.5"></svg>
           Appearance
         </h2>
         <div class="settings-section__body">
@@ -55,7 +55,7 @@
                       [class.btn-active]="themeFamily() === fam.id && themeMode() === 'light'"
                       (click)="selectTheme(fam.id, 'light')"
                     >
-                      <lucide-icon name="sun" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                      <svg lucideIcon="sun" class="w-4 h-4" [strokeWidth]="1.5"></svg>
                       Light
                     </button>
                     <button
@@ -63,7 +63,7 @@
                       [class.btn-active]="themeFamily() === fam.id && themeMode() === 'dark'"
                       (click)="selectTheme(fam.id, 'dark')"
                     >
-                      <lucide-icon name="moon" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                      <svg lucideIcon="moon" class="w-4 h-4" [strokeWidth]="1.5"></svg>
                       Dark
                     </button>
                     <button
@@ -72,11 +72,7 @@
                       (click)="selectTheme(fam.id, 'auto')"
                       title="Follows your system color scheme"
                     >
-                      <lucide-icon
-                        name="sun-moon"
-                        class="w-4 h-4"
-                        [strokeWidth]="1.5"
-                      ></lucide-icon>
+                      <svg lucideIcon="sun-moon" class="w-4 h-4" [strokeWidth]="1.5"></svg>
                       Auto
                     </button>
                   </div>
@@ -148,7 +144,7 @@
           <div class="settings-field">
             <div>
               <button class="btn btn-sm" (click)="resetAppearance()">
-                <lucide-icon name="rotate-ccw" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                <svg lucideIcon="rotate-ccw" class="w-4 h-4" [strokeWidth]="1.5"></svg>
                 Reset Appearance
               </button>
             </div>
@@ -159,7 +155,7 @@
       <!-- Playback -->
       <section class="settings-section">
         <h2 class="settings-section__title">
-          <lucide-icon name="play" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+          <svg lucideIcon="play" class="w-4 h-4" [strokeWidth]="1.5"></svg>
           Playback
         </h2>
         <div class="settings-section__body">
@@ -187,7 +183,7 @@
       <!-- Library -->
       <section class="settings-section">
         <h2 class="settings-section__title">
-          <lucide-icon name="turntable" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+          <svg lucideIcon="turntable" class="w-4 h-4" [strokeWidth]="1.5"></svg>
           Library
         </h2>
         <div class="settings-section__body">
@@ -207,14 +203,10 @@
                         (click)="scanSinglePath(path)"
                         [disabled]="scanStatus() === 'scanning'"
                       >
-                        <lucide-icon
-                          name="search"
-                          class="w-3.5 h-3.5"
-                          [strokeWidth]="1.5"
-                        ></lucide-icon>
+                        <svg lucideIcon="search" class="w-3.5 h-3.5" [strokeWidth]="1.5"></svg>
                       </button>
                       <button class="btn btn-xs btn-square" title="Remove" (click)="removePath(i)">
-                        <lucide-icon name="x" class="w-3.5 h-3.5" [strokeWidth]="1.5"></lucide-icon>
+                        <svg lucideIcon="x" class="w-3.5 h-3.5" [strokeWidth]="1.5"></svg>
                       </button>
                     </div>
                   </div>
@@ -227,7 +219,7 @@
             <!-- Add path -->
             <div class="flex gap-2 mt-2">
               <button class="btn btn-sm" (click)="openDirectoryPicker()">
-                <lucide-icon name="folder-open" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                <svg lucideIcon="folder-open" class="w-4 h-4" [strokeWidth]="1.5"></svg>
                 Browse…
               </button>
             </div>
@@ -244,10 +236,10 @@
                   <span class="loading loading-spinner loading-xs"></span>
                   Scanning…
                 } @else if (scanStatus() === 'done') {
-                  <lucide-icon name="check" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                  <svg lucideIcon="check" class="w-4 h-4" [strokeWidth]="1.5"></svg>
                   Scan Complete
                 } @else {
-                  <lucide-icon name="search" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                  <svg lucideIcon="search" class="w-4 h-4" [strokeWidth]="1.5"></svg>
                   Scan All Directories
                 }
               </button>
@@ -259,7 +251,7 @@
       <!-- BPM Analysis -->
       <section class="settings-section">
         <h2 class="settings-section__title">
-          <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+          <svg lucideIcon="music" class="w-4 h-4" [strokeWidth]="1.5"></svg>
           BPM Analysis
         </h2>
         <div class="settings-section__body">
@@ -305,7 +297,7 @@
                   <span class="loading loading-spinner loading-xs"></span>
                   Analyzing…
                 } @else {
-                  <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                  <svg lucideIcon="music" class="w-4 h-4" [strokeWidth]="1.5"></svg>
                   Analyze BPM
                 }
               </button>
@@ -317,7 +309,7 @@
       <!-- Last.fm -->
       <section class="settings-section">
         <h2 class="settings-section__title">
-          <lucide-icon name="radio" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+          <svg lucideIcon="radio" class="w-4 h-4" [strokeWidth]="1.5"></svg>
           Last.fm Scrobbling
         </h2>
         <div class="settings-section__body">
@@ -343,7 +335,7 @@
 
               <div class="settings-field">
                 <button class="btn btn-sm btn-outline" (click)="disconnectLastfm()">
-                  <lucide-icon name="unlink" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+                  <svg lucideIcon="unlink" class="w-4 h-4" [strokeWidth]="1.5"></svg>
                   Disconnect
                 </button>
               </div>
@@ -393,11 +385,7 @@
                       @if (lastfmConnecting()) {
                         <span class="loading loading-spinner loading-xs"></span>
                       } @else {
-                        <lucide-icon
-                          name="external-link"
-                          class="w-4 h-4"
-                          [strokeWidth]="1.5"
-                        ></lucide-icon>
+                        <svg lucideIcon="external-link" class="w-4 h-4" [strokeWidth]="1.5"></svg>
                       }
                       Connect to Last.fm
                     </button>
@@ -418,7 +406,7 @@
       <!-- About -->
       <section class="settings-section">
         <h2 class="settings-section__title">
-          <lucide-icon name="info" class="w-4 h-4" [strokeWidth]="1.5"></lucide-icon>
+          <svg lucideIcon="info" class="w-4 h-4" [strokeWidth]="1.5"></svg>
           About
         </h2>
         <div class="settings-section__body">

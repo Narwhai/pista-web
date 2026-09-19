@@ -1,8 +1,16 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { Album } from '../../_shared/models/album';
 import { Song } from '../../_shared/models/song';
@@ -15,8 +23,9 @@ import { albumArtworkUrl, ARTWORK_SIZE } from '../../services/artwork-url';
 @Component({
   selector: 'app-album-view',
   standalone: true,
-  imports: [TracklistComponent, LucideAngularModule],
+  imports: [TracklistComponent, LucideDynamicIcon],
   templateUrl: './album-view.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './album-view.css',
 })
 export class AlbumViewComponent {

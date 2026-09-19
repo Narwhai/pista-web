@@ -1,6 +1,13 @@
 import { formatTotalDuration } from '../../services/time-utils';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { LucideAngularModule } from 'lucide-angular';
+import {
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { Queue, QueueSummary } from '../../_shared/models/queue';
 import { AudioService } from '../../services/audio';
@@ -14,7 +21,8 @@ type QueueNameDialogMode = 'create' | 'rename' | 'save' | null;
 @Component({
   selector: 'app-queue-sessions',
   standalone: true,
-  imports: [LucideAngularModule, QueueEntryListComponent],
+  imports: [LucideDynamicIcon, QueueEntryListComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './queue-sessions.html',
 })
 export class QueueSessionsComponent implements OnInit {

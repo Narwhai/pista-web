@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { LibraryService } from '../../services/library';
 import { ViewConfigService, ViewConfig } from '../../services/view-config';
@@ -28,6 +28,7 @@ interface AlbumGroup {
     ViewControlsComponent,
   ],
   templateUrl: './library-albums.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './library-albums.css',
 })
 export class LibraryAlbumsComponent {

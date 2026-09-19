@@ -1,6 +1,13 @@
-import { Component, computed, inject, signal, OnInit } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  signal,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { PlaylistsService } from '../../services/playlists';
 import { formatPlaybackTime } from '../../services/time-utils';
@@ -13,8 +20,9 @@ import { albumArtworkUrl, playlistCoverUrl, ARTWORK_SIZE } from '../../services/
 @Component({
   selector: 'app-playlist-browser',
   standalone: true,
-  imports: [LucideAngularModule, ViewControlsComponent, PlaylistSearchComponent],
+  imports: [LucideDynamicIcon, ViewControlsComponent, PlaylistSearchComponent],
   templateUrl: './playlist-browser.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './playlist-browser.css',
 })
 export class PlaylistBrowserComponent implements OnInit {

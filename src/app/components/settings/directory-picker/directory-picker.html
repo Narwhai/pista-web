@@ -7,7 +7,7 @@
     <div class="dir-picker__breadcrumb">
       @if (parentPath()) {
         <button class="btn btn-xs btn-square" title="Go up" (click)="goUp()">
-          <lucide-icon name="arrow-up" class="w-3.5 h-3.5" [strokeWidth]="1.5"></lucide-icon>
+          <svg lucideIcon="arrow-up" class="w-3.5 h-3.5" [strokeWidth]="1.5"></svg>
         </button>
       }
       <span class="dir-picker__path" [title]="currentPath()">{{ currentPath() }}</span>
@@ -31,7 +31,7 @@
             (click)="onEntryClick(dir)"
             (dblclick)="onEntryDblClick(dir)"
           >
-            <lucide-icon name="folder" class="w-4 h-4 shrink-0 opacity-60" [strokeWidth]="1.5"></lucide-icon>
+            <svg lucideIcon="folder" class="w-4 h-4 shrink-0 opacity-60" [strokeWidth]="1.5"></svg>
             <span class="dir-picker__entry-name">{{ dir.name }}</span>
           </button>
         }
@@ -41,11 +41,7 @@
     <!-- Actions -->
     <div class="modal-action">
       <button class="btn btn-ghost btn-sm" (click)="cancel()">Cancel</button>
-      <button
-        class="btn btn-primary btn-sm"
-        (click)="confirm()"
-        [disabled]="loading()"
-      >
+      <button class="btn btn-primary btn-sm" (click)="confirm()" [disabled]="loading()">
         Select "{{ selectionLabel() }}"
       </button>
     </div>

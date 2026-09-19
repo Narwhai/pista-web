@@ -3,11 +3,7 @@
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
-          <lucide-icon
-            name="list-music"
-            class="h-5 w-5 text-primary"
-            [strokeWidth]="1.8"
-          ></lucide-icon>
+          <svg lucideIcon="list-music" class="h-5 w-5 text-primary" [strokeWidth]="1.8"></svg>
           <h2 class="card-title text-xl">Listening Sessions</h2>
         </div>
         <p class="mt-1 max-w-2xl text-sm text-base-content/65">
@@ -15,7 +11,7 @@
         </p>
       </div>
       <button type="button" class="btn btn-primary btn-sm" (click)="openCreateDialog()">
-        <lucide-icon name="plus" class="h-4 w-4" [strokeWidth]="2"></lucide-icon>
+        <svg lucideIcon="plus" class="h-4 w-4" [strokeWidth]="2"></svg>
         New Saved Queue
       </button>
     </div>
@@ -302,7 +298,7 @@
           aria-label="Close queue manager"
           (click)="showFullQueue.set(false)"
         >
-          <lucide-icon name="x" class="h-5 w-5" [strokeWidth]="2"></lucide-icon>
+          <svg lucideIcon="x" class="h-5 w-5" [strokeWidth]="2"></svg>
         </button>
       </div>
       <div class="mt-4 max-h-[65vh] overflow-y-auto pr-1">
@@ -340,7 +336,7 @@
           aria-label="Close queue preview"
           (click)="closeQueueView()"
         >
-          <lucide-icon name="x" class="h-5 w-5" [strokeWidth]="2"></lucide-icon>
+          <svg lucideIcon="x" class="h-5 w-5" [strokeWidth]="2"></svg>
         </button>
       </div>
       <div class="mt-4 max-h-[65vh] overflow-y-auto pr-1">

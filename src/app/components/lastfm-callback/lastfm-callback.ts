@@ -1,6 +1,6 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { LastfmService } from '../../services/lastfm';
 
@@ -11,7 +11,8 @@ import { LastfmService } from '../../services/lastfm';
 @Component({
   selector: 'app-lastfm-callback',
   standalone: true,
-  imports: [LucideAngularModule, RouterLink],
+  imports: [LucideDynamicIcon, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './lastfm-callback.html',
 })
 export class LastfmCallbackComponent implements OnInit {

@@ -17,7 +17,7 @@
         [showLayoutToggle]="true"
       ></app-view-controls>
       <button class="btn btn-primary btn-sm" (click)="createPlaylist()">
-        <lucide-icon name="plus" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+        <svg lucideIcon="plus" class="w-4 h-4" [strokeWidth]="1"></svg>
         New Playlist
       </button>
     </div>
@@ -45,11 +45,11 @@
                 <div class="aspect-square bg-base-200 rounded overflow-hidden">
                   @if (hasArtworkFailed(getArtworkUrl(playlist, 0))) {
                     <div class="w-full h-full flex items-center justify-center bg-base-300">
-                      <lucide-icon
-                        name="disc-album"
+                      <svg
+                        lucideIcon="disc-album"
                         class="w-12 h-12 text-base-content/30"
                         [strokeWidth]="1"
-                      ></lucide-icon>
+                      ></svg>
                     </div>
                   } @else {
                     <img
@@ -85,13 +85,13 @@
                       getArtworkUrl(playlist, cell) &&
                       hasArtworkFailed(getArtworkUrl(playlist, cell))
                     ) {
-                      <lucide-icon
-                        name="disc-album"
+                      <svg
+                        lucideIcon="disc-album"
                         class="w-4 h-4 text-base-content/30"
                         [strokeWidth]="1"
-                      ></lucide-icon>
+                      ></svg>
                     } @else {
-                      <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                      <svg lucideIcon="music" class="w-4 h-4" [strokeWidth]="1"></svg>
                     }
                   </div>
                 }
@@ -118,11 +118,11 @@
                 <div class="w-16 h-16 bg-base-200 rounded overflow-hidden">
                   @if (hasArtworkFailed(getArtworkUrl(playlist, 0, 100))) {
                     <div class="w-full h-full flex items-center justify-center bg-base-300">
-                      <lucide-icon
-                        name="disc-album"
+                      <svg
+                        lucideIcon="disc-album"
                         class="w-6 h-6 text-base-content/30"
                         [strokeWidth]="1"
-                      ></lucide-icon>
+                      ></svg>
                     </div>
                   } @else {
                     <img
@@ -157,13 +157,13 @@
                         getArtworkUrl(playlist, cell, 50) &&
                         hasArtworkFailed(getArtworkUrl(playlist, cell, 50))
                       ) {
-                        <lucide-icon
-                          name="disc-album"
+                        <svg
+                          lucideIcon="disc-album"
                           class="w-4 h-4 text-base-content/30"
                           [strokeWidth]="1"
-                        ></lucide-icon>
+                        ></svg>
                       } @else {
-                        <lucide-icon name="music" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+                        <svg lucideIcon="music" class="w-4 h-4" [strokeWidth]="1"></svg>
                       }
                     </div>
                   }
@@ -176,7 +176,7 @@
                 </div>
               </div>
             </div>
-            <lucide-icon name="chevron-right" class="w-4 h-4" [strokeWidth]="1"></lucide-icon>
+            <svg lucideIcon="chevron-right" class="w-4 h-4" [strokeWidth]="1"></svg>
           </div>
         }
       </div>

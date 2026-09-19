@@ -14,7 +14,7 @@
 
   @if (recentSongEntries().length === 0 && recentAlbumEntries().length === 0) {
     <div class="flex flex-col items-center justify-center gap-3 py-12 text-base-content/40">
-      <lucide-icon name="music" class="w-12 h-12" [strokeWidth]="1"></lucide-icon>
+      <svg lucideIcon="music" class="w-12 h-12" [strokeWidth]="1"></svg>
       <p class="text-sm">Nothing played yet — start listening!</p>
     </div>
   } @else {

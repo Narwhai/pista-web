@@ -1,7 +1,7 @@
 import { formatSongDuration } from '../../../services/time-utils';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { LibraryService } from '../../../services/library';
 import { ViewConfigService, GroupSortBy } from '../../../services/view-config';
@@ -33,8 +33,9 @@ interface SongGroup {
 @Component({
   selector: 'app-data-table',
   standalone: true,
-  imports: [SongTitleComponent, AlbumTracklistComponent, LucideAngularModule],
+  imports: [SongTitleComponent, AlbumTracklistComponent, LucideDynamicIcon],
   templateUrl: './data-table.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './data-table.css',
 })
 export class DataTableComponent {
@@ -500,7 +501,7 @@ export class DataTableComponent {
 
   readonly formatDuration = formatSongDuration;
 
-  // Dynamic Background Logic (commented out ColorThief feature)
+  // Dynamic background styles.
   albumStyles = new Map<string, { [key: string]: string }>();
 
   getAlbumStyle(album: Album): { [key: string]: string } {

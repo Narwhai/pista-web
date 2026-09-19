@@ -1,6 +1,14 @@
-import { Component, computed, effect, inject, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  output,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { AudioService } from '../../services/audio';
 import { ARTWORK_SIZE, songArtworkUrl } from '../../services/artwork-url';
@@ -14,8 +22,9 @@ import { formatPlaybackTime, formatProgressPercent } from '../../services/time-u
 @Component({
   selector: 'app-now-playing',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
   templateUrl: './now-playing.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     '(keydown.escape)': 'closed.emit()',
   },

@@ -1,6 +1,6 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, inject, output, signal, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';
 
 interface DirectoryEntry {
@@ -17,8 +17,9 @@ interface BrowseResponse {
 @Component({
   selector: 'app-directory-picker',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideDynamicIcon],
   templateUrl: './directory-picker.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './directory-picker.css',
 })
 export class DirectoryPickerComponent {

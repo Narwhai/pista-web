@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { LibraryService } from '../../../services/library';
 import { ViewConfigService } from '../../../services/view-config';
@@ -15,6 +15,7 @@ interface Group {
   standalone: true,
   imports: [],
   templateUrl: './group-view.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './group-view.css',
 })
 export class GroupViewComponent {
@@ -37,7 +38,8 @@ export class GroupViewComponent {
     songs.forEach((song) => {
       const key = groupBy as GroupableSongKey;
       const value = song[key];
-      const label = value === undefined || value === null || value === '' ? 'Unknown' : String(value);
+      const label =
+        value === undefined || value === null || value === '' ? 'Unknown' : String(value);
       if (!groupsMap.has(label)) {
         groupsMap.set(label, []);
       }

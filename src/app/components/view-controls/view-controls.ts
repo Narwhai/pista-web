@@ -1,6 +1,16 @@
-import { Component, inject, input, output, computed, signal, Signal, effect } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  output,
+  computed,
+  signal,
+  Signal,
+  effect,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import {
   ViewConfigService,
@@ -20,9 +30,10 @@ export interface BpmFilterRange {
 @Component({
   selector: 'app-view-controls',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule],
+  imports: [FormsModule, LucideDynamicIcon],
   templateUrl: './view-controls.html',
   styleUrl: './view-controls.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: {
     class: 'block max-w-full min-w-0',
   },

@@ -1,6 +1,13 @@
-import { Component, inject, OnInit, signal, computed } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  signal,
+  computed,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideAngularModule } from 'lucide-angular';
+import { LucideDynamicIcon } from '@lucide/angular';
 
 import { PlayHistoryService } from '../../services/play-history';
 import { AudioService } from '../../services/audio';
@@ -11,8 +18,9 @@ import { formatArtistNames } from '../../services/artist-utils';
 @Component({
   selector: 'app-history',
   standalone: true,
-  imports: [RouterLink, LucideAngularModule],
+  imports: [RouterLink, LucideDynamicIcon],
   templateUrl: './history.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './history.css',
 })
 export class HistoryComponent implements OnInit {

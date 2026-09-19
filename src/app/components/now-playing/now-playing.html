@@ -10,7 +10,7 @@
         (click)="closed.emit()"
         aria-label="Close now playing"
       >
-        <lucide-icon name="x" class="w-6 h-6" [strokeWidth]="1"></lucide-icon>
+        <svg lucideIcon="x" class="w-6 h-6" [strokeWidth]="1"></svg>
       </button>
     </header>
 
@@ -30,11 +30,11 @@
           [class.hidden]="showFallbackIcon()"
         />
         @if (showFallbackIcon()) {
-          <lucide-icon
-            name="music"
+          <svg
+            lucideIcon="music"
             class="w-16 h-16 text-base-content/40 absolute inset-0 m-auto"
             [strokeWidth]="1"
-          ></lucide-icon>
+          ></svg>
         }
       </div>
 
@@ -64,11 +64,11 @@
             (click)="showUpcoming.set(!showUpcoming())"
           >
             <span class="flex min-w-0 items-center gap-2">
-              <lucide-icon
-                name="list-music"
+              <svg
+                lucideIcon="list-music"
                 class="h-4 w-4 shrink-0 text-primary"
                 [strokeWidth]="1.8"
-              ></lucide-icon>
+              ></svg>
               <span class="truncate font-medium">{{ queueName }}</span>
             </span>
             <span class="text-xs text-base-content/60"
@@ -120,7 +120,7 @@
           (click)="audio.previous()"
           aria-label="Previous track"
         >
-          <lucide-icon name="skip-back" class="w-8 h-8" [strokeWidth]="1"></lucide-icon>
+          <svg lucideIcon="skip-back" class="w-8 h-8" [strokeWidth]="1"></svg>
         </button>
         <button
           type="button"
@@ -129,9 +129,9 @@
           [attr.aria-label]="audio.isPlaying() ? 'Pause' : 'Play'"
         >
           @if (audio.isPlaying()) {
-            <lucide-icon name="pause" class="w-9 h-9" [strokeWidth]="1"></lucide-icon>
+            <svg lucideIcon="pause" class="w-9 h-9" [strokeWidth]="1"></svg>
           } @else {
-            <lucide-icon name="play" class="w-9 h-9" [strokeWidth]="1"></lucide-icon>
+            <svg lucideIcon="play" class="w-9 h-9" [strokeWidth]="1"></svg>
           }
         </button>
         <button
@@ -140,7 +140,7 @@
           (click)="audio.next()"
           aria-label="Next track"
         >
-          <lucide-icon name="skip-forward" class="w-8 h-8" [strokeWidth]="1"></lucide-icon>
+          <svg lucideIcon="skip-forward" class="w-8 h-8" [strokeWidth]="1"></svg>
         </button>
       </div>
     </div>
