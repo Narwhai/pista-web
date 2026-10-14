@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { provideLucideIcons } from '../../../testing/provide-icons';
 import { GroupViewComponent } from './group-view';
@@ -11,7 +12,7 @@ describe('GroupViewComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [GroupViewComponent],
-      providers: [provideLucideIcons(), provideHttpClient()],
+      providers: [provideLucideIcons(), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(GroupViewComponent);

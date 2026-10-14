@@ -3,7 +3,7 @@ import { runMediaChecks, type SpikeTrack } from './media-checks';
 const tracks: SpikeTrack[] = [0, 1].map((id) => ({
   id,
   name: `synthetic-${id}.flac`,
-  url: `http://127.0.0.1:12345/test/media/${id}`,
+  url: `data:audio/flac;base64,c3ludGhldGljLSR7aWR9`,
   content_type: 'audio/flac',
   size: 100,
   duration: null,
